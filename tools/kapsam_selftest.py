@@ -160,16 +160,16 @@ def _kod_ici_gerekce_ekle(kok):
 
 def _istisna_ekle(kok):
     yol = kok / "tools" / "kapsam.py"
-    eski = "KAPSAM_ISTISNA = {}\n"
+    eski = "KAPSAM_ISTISNA = {\n"
     yeni = (
         "KAPSAM_ISTISNA = {\n"
         "    ('%s', 'ORN-99'):\n"
         "        'kapsam_selftest: gecici kural; gercek kapi degil ve '\n"
         "        'mutasyonu yok.',\n"
-        "}\n" % GECICI_KURAL)
+        % GECICI_KURAL)
     metin = yol.read_text(encoding="utf-8")
     if metin.count(eski) != 1:
-        raise RuntimeError("KAPSAM_ISTISNA bos sozluk olarak bulunamadi")
+        raise RuntimeError("KAPSAM_ISTISNA baslangici bulunamadi")
     yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
 
 
