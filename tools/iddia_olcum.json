@@ -1,6 +1,6 @@
 {
   "_aciklama": "Her OLCULDU iddiasinin son olculen HAM cikti satiri. tools/iddia.py bu satirin guncel komut ciktisinda birebir ayni olmasini ve beyanla tutmasini ister. girdi_haritasi olculen dosya/dizini onu kullanan IDD-* satirlarina baglar.",
-  "zaman": "2026-12-12T20:14:21Z",
+  "zaman": "2026-12-12T22:14:39Z",
   "girdi_haritasi": {
     "tools/dogrula.py": [
       "IDD-01",
@@ -116,7 +116,7 @@
       "ham": "dogrula kalem=8 · gecen=8 · kalan=0 · calistirilmadi=0",
       "deger": "8/8",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-02": {
@@ -129,7 +129,7 @@
       "ham": "KOD OZ-TEST: 174/174 gecti",
       "deger": "174/174",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e",
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
         "KOD_SABLONLAR/scripts/kod_selftest.py": "24bc85aa8cadc1e18c079da45b22708c6ce04caba4b26e5f458b90a4def5f8bc"
       }
     },
@@ -140,10 +140,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "OZ-TEST: 146/146 gecti · KANIT commit=dfb00e5 tree=748001d",
+      "ham": "OZ-TEST: 146/146 gecti · KANIT commit=7c9826f tree=debdd5d",
       "deger": "146/146",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e",
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
         "ATLAS_SABLONLAR/scripts/atlas_selftest.py": "372240380e423a75fe4e44695e4a924a6c1e89cb95c92eaf9bbd9cbe490f501b"
       }
     },
@@ -259,7 +259,7 @@
       "ham": "kalem=8",
       "deger": "8",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-13": {
@@ -272,7 +272,7 @@
       "ham": "gecen=8 kalan=0 calistirilmadi=0",
       "deger": "8/0/0",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-14": {
@@ -285,7 +285,7 @@
       "ham": "dogrula H1 PASS 0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-15": {
@@ -298,7 +298,7 @@
       "ham": "dogrula H2 PASS 92",
       "deger": "92",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-16": {
@@ -311,7 +311,7 @@
       "ham": "dogrula H3 PASS 8",
       "deger": "8",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-17": {
@@ -324,7 +324,7 @@
       "ham": "dogrula H4 PASS 0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e"
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }
     },
     "IDD-18": {
@@ -337,7 +337,7 @@
       "ham": "dogrula H5 PASS 19/19",
       "deger": "19/19",
       "girdi_sha256": {
-        "tools/dogrula.py": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e",
+        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
         "tools/sir_kapisi_selftest.py": "b26a7f7e245bf577b198618bfd80f81f26b9d72ebd9bb6298c305eddb3b5a5fd"
       }
     },
@@ -392,7 +392,7 @@
       "ham": "rc=2",
       "deger": "2",
       "girdi_sha256": {
-        "Makefile": "ed4e12ed79ac557ae9e8164c9d5b776259d2fb2c15d85f3f5323f04c7758f659",
+        "Makefile": "de11913c19d5ef3320767e12a77ff6ed57798657b884c318bbf4607dd0508b8d",
         "demo": "1bff7623c7ee3893d9e01f2967aaacc175298fd5ca39646f0dbe8ca39a65a134",
         "tools/demo.py": "55ea44acb5b9ea2fc7b1de0942c84ff14836862e58f98b57172e61526f72bd64",
         "DENEME": "9e4a5e657d4b026c50bdea7f58f9b88988026b421023c4f9273d7968446a2ecb"
