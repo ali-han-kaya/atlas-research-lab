@@ -1,5 +1,5 @@
 {
-  "commit": "cd782c9c149d2d888770647c669bd3bb2f150ca8",
+  "commit": "49f1dc128adf5fc65a04417d7b1eebfa127fe902",
   "file_count": 309,
   "files": [
     {
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "01fbec69f1efab18d903e74005aacb52cbe0da53d2217f42c6d44496dcd62adb",
-      "size": 40544
+      "sha256": "d3cf4c6f442421d08efc4cd160dd4ad2dd61ad0c72e8af784d6cf4a550124b4a",
+      "size": 41058
     },
     {
       "mode": "100644",
@@ -1559,8 +1559,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia.py",
-      "sha256": "cead7f51a1edf01bef3f80d7a11b74b04afb4a26665149209da8244219aaae9e",
-      "size": 61625
+      "sha256": "da29a54a576f1fcaba19185e4985d5f94a2734515b93a95cd29eb848573d3576",
+      "size": 63507
     },
     {
       "mode": "100644",
@@ -1583,14 +1583,14 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "43d1a97304f65d942aba203dfef28133c7ed1d8d570f77b2870562fce979ddfe",
-      "size": 16872
+      "sha256": "da4281e325bf476bb6e77ad0ad40b8e288dce91d2c0299a2f85fd260a3c480b0",
+      "size": 18750
     },
     {
       "mode": "100644",
       "path": "tools/iddia_selftest.py",
-      "sha256": "0039f2c42275e277f37a9327e9097f3883675a66d5a0018ed5aadc8096c64075",
-      "size": 21526
+      "sha256": "ad33598d990e73243d65b02aefb636602b7e9cf69c4160e62c82c8f7b3751f22",
+      "size": 24420
     },
     {
       "mode": "100644",
@@ -1857,7 +1857,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-12T20:16:51Z",
+  "generated_at": "2026-12-12T20:36:31Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1872,6 +1872,6 @@
     "platform": "macOS-27.2-arm64-arm-64bit",
     "python": "3.9.6"
   },
-  "tree": "b600a69a7a4b6cef663c5159c3ff8f12b7aedbed",
-  "tree_sha256": "b7a449aae3ff55e9daa08775602e27c8545db46f0343de70bf0e1d586ace1dd8"
+  "tree": "4375142aa9c73a7200e1649500fc9cb548c7ec74",
+  "tree_sha256": "728c9a20e6cd45212cad4aca533607de2f59798fff44b5d141b7b93f51523029"
 }
