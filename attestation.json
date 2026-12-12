@@ -1,5 +1,5 @@
 {
-  "commit": "49f1dc128adf5fc65a04417d7b1eebfa127fe902",
+  "commit": "6eb42ff4c14614bf51d459caff0e62785ed38d66",
   "file_count": 309,
   "files": [
     {
@@ -23,8 +23,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/iddia-bozma.yml",
-      "sha256": "76bb0dbc9ff6c0adf49282dc5aa31b115be7a0eaa06ef277985c7765dc5da893",
-      "size": 1568
+      "sha256": "5a2b8507dac9849bb75b06c2054fa83649aacb8c236de31eb6ff43cfa24e1b51",
+      "size": 1631
     },
     {
       "mode": "100644",
@@ -1565,8 +1565,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia_bozma_selftest.py",
-      "sha256": "47ca12b8f8c3b6bf61abbdffa792385a38b7d6ac29c23c80e83ef3dcb0d80858",
-      "size": 7808
+      "sha256": "d6ba7826f741eb4b56e8c7cfd83e5ddc1156e73ff29fb40d9ee7d91294a5c581",
+      "size": 11167
     },
     {
       "mode": "100644",
@@ -1857,7 +1857,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-12T20:36:31Z",
+  "generated_at": "2026-12-12T21:13:37Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1872,6 +1872,6 @@
     "platform": "macOS-27.2-arm64-arm-64bit",
     "python": "3.9.6"
   },
-  "tree": "4375142aa9c73a7200e1649500fc9cb548c7ec74",
-  "tree_sha256": "728c9a20e6cd45212cad4aca533607de2f59798fff44b5d141b7b93f51523029"
+  "tree": "0dc2e099a2c1b983305638fd846cb55407d3809d",
+  "tree_sha256": "a9d420ba42aabb4a9dfe51725c89b0ecbe164e74f27bc92d3f463ccaf0e0049a"
 }
