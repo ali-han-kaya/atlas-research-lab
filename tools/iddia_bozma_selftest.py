@@ -278,8 +278,12 @@ def main(argv):
         print('HUKUM: FAIL — %s'
               % (', '.join(kirik) if kirik else 'ana agac degisti'))
         return 1
-    print('HUKUM: PASS — alti sahtecilik beklendigi gibi kirmizi; '
-          'temiz taban yesil.')
+    if a.hizli:
+        print('HUKUM: PASS (alti saldiri) — temiz taban ATLANDI; '
+              'tam kip temiz tabani da olcer.')
+    else:
+        print('HUKUM: PASS — alti sahtecilik beklendigi gibi kirmizi; '
+              'temiz taban yesil.')
     return 0
 
 
