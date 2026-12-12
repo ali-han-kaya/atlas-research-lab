@@ -636,6 +636,24 @@ def _kalan_satirlari(metin, satirlar):
     return [s for s in satirlar if re.match(r'\s*KALDI', s)][:20]
 
 
+def ortam_farki():
+    """Attestation ortam parmak izi ile bu kosunun farkini dondur.
+
+    None = attestation okunamadi; [] = ayni; liste = farkli alanlar.
+    Uyari amaclidir: agac kaniti gecerli kalir, rc'yi degistirmez.
+    """
+    try:
+        with open(os.path.join(KOK, 'attestation.json'), encoding='utf-8') as f:
+            veri = json.load(f)
+        kayitli = veri.get('tool_versions')
+        if not isinstance(kayitli, dict):
+            return None
+        from kanit import ortam_farklari
+        return ortam_farklari(kayitli)
+    except (OSError, ValueError, ImportError):
+        return None
+
+
 def _kanit_capasi():
     """T1'in dayandigi attestation commit/tree capasi; okunamazsa 'yok' der."""
     try:
@@ -963,6 +981,19 @@ def main():
         print('model katalogu: depo sabiti (tools/model_katalog.json)')
     else:
         print('model katalogu: YOK — model kalemleri CALISTIRILMADI olur')
+
+    fark = ortam_farki()
+    if fark is None:
+        print('  %-24s %-12s %s' % ('ortam parmak izi', 'ATLANDI',
+                                   'attestation okunamadi'))
+    elif fark:
+        print('  %-24s %-12s %s' % ('ortam parmak izi', 'ORTAM_FARKLI',
+                                   ', '.join(ad for ad, _, _ in fark)))
+        for ad, kayitli, guncel in fark:
+            print('        | %s: kayitli=%s guncel=%s'
+                  % (ad, kayitli, guncel))
+    else:
+        print('  %-24s %-12s %s' % ('ortam parmak izi', 'PASS', 'ayni'))
     print()
 
     parite, parite_not = parite_kontrolu()

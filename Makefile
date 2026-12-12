@@ -14,7 +14,7 @@ yardim:
 	@echo "make kanit-yaz  tracked attestation.json'i acikca yenile (commit oncesi)"
 	@echo "make proof  PROOF.md'yi attestation, canli komutlar ve CI durumundan uret"
 	@echo "make kanit-dogrula  attestation.json'i gercek commit/agac ile dogrula"
-	@echo "make kanit-negatif  KANIT-00..06 kodlarinin her birini gercek bozulmayla sinar"
+	@echo "make kanit-negatif  KANIT-00..07 kodlarinin her birini gercek bozulmayla/ortam farkiyla sinar"
 	@echo "make kanit-paket-dogrula  kanit-paketi/ icindeki sema, attestation, manifest ve ham kayitlari dogrula"
 	@echo "make kanit-paket-selftest  paket semasi ve bulgu kimliklerinin sessizce gevşemediğini gecici paketle sinar"
 	@echo "make makbuz-dogrula  kanit-paketi/makbuz.json icindeki komut/rc/ham satir bagini commit/agac kanitina karsi denetle"

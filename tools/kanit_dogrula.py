@@ -10,6 +10,10 @@ Fail-closed kurallar:
   KANIT-04  tree_sha256 yeniden hesapla tutmuyor   -> FAIL
   KANIT-05  guncel HEAD agaci kayitli agactan farkli -> FAIL
   KANIT-06  izlenen agac kirli (attestation disinda) -> FAIL
+  KANIT-07  ortam parmak izi farkli                -> UYARI ORTAM_FARKLI
+
+KANIT-07 bir uyaridir: agac kaniti gecerli kalir; farkli ortamda kosuldugu
+olusuyle gorunur olur. Bu betik farki basar ve rc=0 doner.
 
 Neyi KANITLAMAZ: imza/koken/degistirilemezlik, testlerin gectigini, icerigin
 dogru oldugunu veya zamani. Ayrintili sinirlar docs/README.md'dedir.
@@ -32,7 +36,9 @@ ATTESTATION = "attestation.json"
 UST_ALANLAR = {"schema", "generated_at", "commit", "tree", "file_count",
                "files", "tree_sha256", "tool_versions", "scope"}
 DOSYA_ALANLARI = {"path", "mode", "size", "sha256"}
-ARAC_ALANLARI = {"python", "git", "make", "platform"}
+ARAC_ALANLARI = {"python", "git", "make", "platform", "os", "arch",
+                 "requirements_dev_sha256", "pip_freeze_sha256"}
+HASH_ALANLARI = {"requirements_dev_sha256", "pip_freeze_sha256"}
 KAPSAM_ALANLARI = {"source", "excludes", "note"}
 MODLAR = {"100644", "100755", "120000"}
 
@@ -241,6 +247,10 @@ def main():
         if not isinstance(deger, str) or not deger.strip():
             hata("KANIT-01", "SEMA — tool_versions.%s bos" % ad)
             return 1
+        if ad in HASH_ALANLARI and deger != "YOK" \
+                and not re.fullmatch(r"[0-9a-f]{64}", deger):
+            hata("KANIT-01", "SEMA — tool_versions.%s sha256/YOK" % ad)
+            return 1
 
     kapsam = veri.get("scope")
     if not isinstance(kapsam, dict) or set(kapsam) != KAPSAM_ALANLARI:
@@ -286,6 +296,21 @@ def main():
     except RuntimeError as e:
         hata("KANIT-06", "GIT_STATUS — %s" % e)
         return 1
+
+    try:
+        from kanit import ortam_farklari
+        farklar = ortam_farklari(araclar)
+    except Exception as e:
+        hata("KANIT-07", "ORTAM_OKUNAMADI — %s" % type(e).__name__)
+        return 1
+    if farklar:
+        for ad, kayitli, guncel in farklar:
+            print("ORTAM FARKI: %s kayitli=%r guncel=%r"
+                  % (ad, kayitli, guncel))
+        print("KANIT-07 ORTAM_FARKLI — agac kaniti gecerli; ortam kayitli "
+              "ortamdan farkli.")
+    else:
+        print("ORTAM: PASS — parmak izi kayitli ortamla ayni.")
 
     print("PASS KANIT commit=%s tree=%s dosya=%d tree_sha256=%s"
           % (veri["commit"], veri["tree"], len(dosyalar), veri["tree_sha256"]))

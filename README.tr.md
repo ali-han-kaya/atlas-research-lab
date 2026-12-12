@@ -411,7 +411,7 @@ tools/             bu deponun kendi araçları (doğrulama, yayın aktarımı)
 | Sentetik temiz teslim | `make temiz-teslim` → makale metni taşımayan temiz kök `rc=0`; 5 kenar kökü beklenen kodlarla sınanır |
 | Mutasyon kapsamı | `make kapsam` → `docs/MUTASYON_KAPSAM.md` güncel mi (üretilmiş tablo) |
 | Kamu temizliği | `make kamu-lint` → özel mutlak yol, kaldırılmış alan ve sahte hash taraması; `make kamu-selftest` → negatif fikstürler PASS; `make dogrula` ön koşulu |
-| Kanıt kapısı negatifi | `make kanit-negatif` → KANIT-00..06 kodlarının her biri gerçek bozulmayla; ana ağaç değişmez |
+| Kanıt kapısı negatifi | `make kanit-negatif` → KANIT-00..07'nin her biri; KANIT-07 ortam farkını `ORTAM_FARKLI` ile gösterir, ağaç kanıtı geçerli kalır; ana ağaç değişmez |
 | Bedava canlı katalog kanaryası | `.github/workflows/katalog-canary.yml` → haftalık, required değil; canlı `python3 tools/katalog_kontrol.py` (`--kayit` yok; deftere satır yazmaz); bulgu varsa issue açar. Defter kaydı için: `make katalog-kontrol` |
 | Ağsız katalog negatifi | `.github/workflows/katalog-agsiz-kaniti.yml` → yalnız `workflow_dispatch`; erişilemeyen `--api-url` ile `OLCULMEDI`/`rc=2` beklenir. Kapi kırmızı döner; iş, bu kırmızının doğru oluştuğunu doğrularsa yeşil kalır |
 | İddia defteri | `make iddia` → README/docs sayısal iddialarını üreten komutla ve ham kanıt satırıyla yeniden ölçer; tutmayan satır `IDD-*` ile kırmızı |

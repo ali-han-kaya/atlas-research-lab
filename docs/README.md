@@ -206,6 +206,9 @@ HEAD'in atası olduğunu `git` ile doğrular; **sahte commit çıpası yoktur**.
 | `KANIT-05` | Güncel HEAD ağacı kayıtlı ağaçtan farklı (sürüklenme) |
 | `KANIT-06` | İzlenen ağaç kirli (`attestation.json` dışında) |
 
+`KANIT-07 ORTAM_FARKLI` bir uyarıdır: ortam parmak izi kayıtlı ortamdan
+farklıysa `make dogrula` farkı gösterir; ağaç kanıtı geçerli kalır.
+
 **Ne kanıtlar:** kayıt gerçek bir commit'ten üretilmiştir; o commit'in ağacındaki
 dosyaların sha256'ları kayıttakiyle aynıdır; kapı çalıştığı anda güncel HEAD
 aynı ağacı taşır (attestation dosyası hariç); araç sürümleri kayıtlıdır.
@@ -213,9 +216,11 @@ aynı ağacı taşır (attestation dosyası hariç); araç sürümleri kayıtlı
 **Ne kanıtlamaz:** imza, yazar/köken, dış zaman damgası veya değiştirilemezlik
 yoktur; yazma yetkisi olan biri kanıtı yeniden üretebilir. Testlerin geçtiğini,
 içeriğin doğru olduğunu, üretilen makalelerin varlığını veya `.git` dışındaki
-izlenmeyen dosyaları kapsamaz. `tool_versions` üretim ortamını **tanımlar**;
-doğrulayıcının sürümleriyle eşit olması istenmez. `generated_at` bir beyandır;
-dış saatle doğrulanmaz.
+izlenmeyen dosyaları kapsamaz. `tool_versions` üretim ortamını **tanımlar**: Python, OS/mimari,
+`requirements-dev.txt` SHA-256'sı, `pip freeze` hash'i ile `make` ve `git`
+sürümleri. Doğrulayıcı farkı `ORTAM_FARKLI` olarak gösterir; fark ağaç
+kanıtını geçersiz kılmaz, yalnız ortamın aynı olmadığını görünür kılar.
+`generated_at` bir beyandır; dış saatle doğrulanmaz.
 
 ### Taşınabilir doğrulama paketi
 

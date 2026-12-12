@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""KANIT-00..06 negatif bataryasi — kanit kapisi sessizce gevşemesin.
+"""KANIT-00..07 negatif bataryasi — kanit kapisi sessizce gevşemesin.
 
 Her vaka ana agactan uretilen gecici bir klonda gercek bir bozulma yapar ve
 `tools/kanit_dogrula.py`'nin beklenen `FAIL KANIT-xx` satirini ve cikis kodunu
@@ -14,6 +14,7 @@ Kapsanan kodlar:
   KANIT-04  file_count veya tree_sha256 uyusmuyor
   KANIT-05  guncel HEAD agaci kayitli agactan farkli
   KANIT-06  izlenen agac kirli
+  KANIT-07  ortam parmak izi farkli (uyari; rc=0, agac kaniti gecerli)
 
 Ayrica `kanit.py`'nin paket hedefi korumasini sinar: var olan yabanci bir
 dizin reddedilmeli, icindeki dosyalar silinmemelidir; yeni yol kabul edilir.
@@ -152,6 +153,22 @@ def senaryo(klon, head, bekle):
         )
         sifirla(klon, head)
 
+    def calistir_uyari(ad, kod, parca, hazirla):
+        """Uyari vakasi: rc=0, ama beklenen kod ve iz ciktida olmali."""
+        hazirla()
+        sonuc, hata = kos([sys.executable, str(klon / ARAC)], klon, timeout=120)
+        metin = cikti(sonuc)
+        bekle(
+            ad,
+            sonuc is not None and sonuc.returncode == 0
+            and kod in metin and parca in metin,
+            "rc=%s beklenen=0 kod=%s parca=%r\n%s" % (
+                None if sonuc is None else sonuc.returncode,
+                kod, parca, hata or metin,
+            ),
+        )
+        sifirla(klon, head)
+
     # KANIT-00: dosya yok ve bozuk JSON.
     calistir(
         "KANIT-00 attestation yok", 2, "KANIT-00", "KANIT_YOK",
@@ -235,6 +252,17 @@ def senaryo(klon, head, bekle):
 
     calistir("KANIT-06 agac kirli", 1, "KANIT-06",
              "AGAC_KIRLI", kirli_agac)
+
+    # KANIT-07: ortam parmak izi farki gorunur olmali; agac kaniti gecerli.
+    def ortam_farkli():
+        veri = kopya(temel)
+        alan = ('os' if veri['tool_versions'].get('os') != 'ORTAM-TEST'
+                else 'arch')
+        veri['tool_versions'][alan] = 'ORTAM-TEST'
+        yaz(klon, veri)
+
+    calistir_uyari("KANIT-07 ortam farkli", "KANIT-07", "ORTAM_FARKLI",
+                   ortam_farkli)
 
     # Temel PASS, butun negatiflerden sonra da temiz olmali.
     sifirla(klon, head)

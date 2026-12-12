@@ -187,6 +187,55 @@ def sha256_metin(metin):
     return hashlib.sha256(metin.encode("utf-8")).hexdigest()
 
 
+def dosya_sha256(yol):
+    """Dosyanin sha256'si; yoksa YOK (ortam farki olarak gorunur)."""
+    try:
+        return hashlib.sha256(Path(yol).read_bytes()).hexdigest()
+    except OSError:
+        return "YOK"
+
+
+def pip_freeze_sha256():
+    """Aktif Python'un `pip freeze` ciktisinin sha256'si; kosamazsa YOK."""
+    try:
+        r = subprocess.run([sys.executable, "-m", "pip", "freeze"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return "YOK"
+    if r.returncode != 0:
+        return "YOK"
+    metin = (r.stdout or "").replace("\r\n", "\n")
+    return hashlib.sha256(metin.encode("utf-8")).hexdigest()
+
+
+def ortam_parmak_izi():
+    """Attestation'a yazilan ortam parmak izi.
+
+    `tool_versions` adi geriye uyum icin korunur; alanlar artik Python, OS,
+    mimari, requirements-dev ve pip freeze ozetlerini de tasir. Degerler
+    uretim anindaki ortamdan olculur; dogrulayici farki ORTAM_FARKLI olarak
+    gosterir, agac kanitini gecersiz kilmaz.
+    """
+    return {
+        "python": platform.python_version(),
+        "os": platform.system() or "YOK",
+        "arch": platform.machine() or "YOK",
+        "platform": platform.platform() or "YOK",
+        "requirements_dev_sha256": dosya_sha256(KOK / "requirements-dev.txt"),
+        "pip_freeze_sha256": pip_freeze_sha256(),
+        "make": arac_surumu(["make", "--version"]),
+        "git": arac_surumu(["git", "--version"]),
+    }
+
+
+def ortam_farklari(kayitli, guncel=None):
+    """Kayitli ve guncel parmak izi arasindaki alan farklarini dondur."""
+    guncel = ortam_parmak_izi() if guncel is None else guncel
+    return [(ad, kayitli.get(ad), guncel.get(ad))
+            for ad in sorted(set(kayitli) | set(guncel))
+            if kayitli.get(ad) != guncel.get(ad)]
+
+
 # Makbuzda komutun "ham cikti satiri" olarak hukum/ozet satiri saklanir;
 # yoksa son anlamli satir kullanilir. Boylece satir keyfi degil, komutun
 # gercek ciktisindan secilir.
@@ -445,12 +494,7 @@ def attestation_verisi(commit, tree, dosyalar):
         "file_count": len(dosyalar),
         "files": dosyalar,
         "tree_sha256": agac_ozeti(dosyalar),
-        "tool_versions": {
-            "python": platform.python_version(),
-            "git": arac_surumu(["git", "--version"]),
-            "make": arac_surumu(["make", "--version"]),
-            "platform": platform.platform(),
-        },
+        "tool_versions": ortam_parmak_izi(),
         "scope": {
             "source": "git ls-tree -r --full-tree HEAD",
             "excludes": [ATTESTATION],
