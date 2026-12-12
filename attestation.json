@@ -1,5 +1,5 @@
 {
-  "commit": "330126fb00009e21367019f537ba025584b7b83d",
+  "commit": "dfb00e567b8067f4f0086e359ce5029d89cb9ff9",
   "file_count": 309,
   "files": [
     {
@@ -1187,8 +1187,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "54e2ebc99193a66c6ecc0d6ccb45cf22ee9fa3deb25e432ddadb18e0b65d6d55",
-      "size": 12294
+      "sha256": "ed4e12ed79ac557ae9e8164c9d5b776259d2fb2c15d85f3f5323f04c7758f659",
+      "size": 12320
     },
     {
       "mode": "100644",
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "20b56a856b582454ca4c8985383cc4190247bae3d09eefaf2db720eb66756600",
-      "size": 39850
+      "sha256": "01fbec69f1efab18d903e74005aacb52cbe0da53d2217f42c6d44496dcd62adb",
+      "size": 40544
     },
     {
       "mode": "100644",
@@ -1559,8 +1559,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia.py",
-      "sha256": "1fb45da2fc863fd7199dd6b3c1d8e9751c7dc72afcee48814202750886aa2fec",
-      "size": 55018
+      "sha256": "cead7f51a1edf01bef3f80d7a11b74b04afb4a26665149209da8244219aaae9e",
+      "size": 61625
     },
     {
       "mode": "100644",
@@ -1571,14 +1571,14 @@
     {
       "mode": "100644",
       "path": "tools/iddia_defteri.json",
-      "sha256": "f82f394ed909b37f43d81ad51ce25ed6496ea039b78c5ba253cf6386c1922dfc",
-      "size": 49374
+      "sha256": "42015bed6dedef6a680bd2d21cd5f3a0275b6493f78c448fa064ead0fc0d605b",
+      "size": 52446
     },
     {
       "mode": "100644",
       "path": "tools/iddia_entegrasyon_selftest.py",
-      "sha256": "5dc04dec9f3da17fd3820f1dc23d419c506a36e336fbfa348ac9e13bda792674",
-      "size": 5315
+      "sha256": "80bf274a4995e4cea485bd866e466194ac40fd050268f9a0a02973998f04f05c",
+      "size": 5612
     },
     {
       "mode": "100644",
@@ -1589,8 +1589,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia_selftest.py",
-      "sha256": "999e0c7076a229db833c18b404c23381a8a3b3db28d865e46a9a6fda30752109",
-      "size": 17307
+      "sha256": "0039f2c42275e277f37a9327e9097f3883675a66d5a0018ed5aadc8096c64075",
+      "size": 21526
     },
     {
       "mode": "100644",
@@ -1649,8 +1649,8 @@
     {
       "mode": "100644",
       "path": "tools/kapsam_selftest.py",
-      "sha256": "d9916838090158abee718404361c40871b6a73eb7ffc6f2ee8dae4e3a457b82a",
-      "size": 13408
+      "sha256": "575eaefc6f348fd346c70f19bde30ff478eb119d48759aab2318679a829387e4",
+      "size": 13394
     },
     {
       "mode": "100644",
@@ -1857,7 +1857,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-11-27T22:37:54Z",
+  "generated_at": "2026-12-12T20:03:33Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1872,6 +1872,6 @@
     "platform": "macOS-27.2-arm64-arm-64bit",
     "python": "3.9.6"
   },
-  "tree": "441e8d39fc7b9f9441ea0dda1008a009b98b2916",
-  "tree_sha256": "2f930ba2eacd70439b38b9f851b8f2febb12ddf3508ad716f3e59bea6c3d58cb"
+  "tree": "748001df6e1f46585fa728efd9e05b4707133f0f",
+  "tree_sha256": "6d88b9579462c0f8d4575555d27e6ee6336429062d7953a197cacdb7fb34ab4b"
 }
