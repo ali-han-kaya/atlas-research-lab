@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       hizli:
-        description: "Agir vakayi (gercek mutasyon kosusu) atla"
+        description: "Temiz tabanin tam kosusunu atla; alti saldiriyi kos"
         type: boolean
         default: false
 
@@ -32,9 +32,10 @@ jobs:
       - name: Bagimliliklar
         run: python3 -m pip install --quiet -r requirements-dev.txt
 
-      # Araç kendi gecici kopyasini kurar, IDD-04'u bozar, gercek kapiyi kosar
-      # ve sonunda ana agacin `git status` ciktisinin degismedigini olcer.
-      - name: IDD-04 bozma oz-testi
+      # Arac kendi gecici klonunu kurar; alti sahtecilikten her birinin
+      # beklenen rc/IDD-* ile kirmizi yandigini ve degismemis klonun tam
+      # kosuda yesil kaldigini olcer. Ana agac yalniz okunur.
+      - name: Iddia saldiri bataryasi
         run: |
           if [ "${{ inputs.hizli }}" = "true" ]; then
             python3 tools/iddia_bozma_selftest.py --hizli
@@ -42,7 +43,7 @@ jobs:
             python3 tools/iddia_bozma_selftest.py
           fi
 
-      # Kopya calismasi ana agaci kirletmediyse bu adim yesil kalir.
+      # Klon calismasi ana agaci kirletmediyse bu adim yesil kalir.
       - name: Ana agac temiz kaldi mi
         run: |
           test -z "$(git status --porcelain)" || {

@@ -1,31 +1,46 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""iddia_bozma_selftest — gercek depo kopyasinda IDD-04'u boz, kapiyi kirmizi gor.
+"""iddia_bozma_selftest — iddia zincirine alti sahtecilik saldirisi.
 
 NEDEN VAR
   Kapiyi "gercekten yakaliyor mu" diye sinamanin en dogrudan yolu, gercek
   defteri bozup gercek kapinin kirmizi yandigini gormektir. Bunu main uzerinde
-  yapmak TEST commit'leri birakir. Bu arac isi GECICI KOPYADA yapar:
-  ana agac okunur, kopya bozulur, kapi kopyada kosar, kopya silinir.
+  yapmak TEST commit'leri birakir. Bu arac isi GECICI KLONDA yapar: ana agac
+  okunur, klon bozulur, kapi klonda kosar, klon silinir.
 
-  Iki vaka:
-    1. KANITSIZ  — IDD-04'un ham kanit satiri kopyadan silinir. Kapi komut
-                   kosmadan, `DEFTER BOZUK` ile rc=2 vermelidir (hizli vaka).
-    2. BEYAN     — IDD-04'un beklenen degeri 999/999 yapilir. Bu ancak gercek
-                   kosuyla yakalanir; kapi rc=1 ile `beyan=999/999` demelidir.
-                   `--hizli` bu agir vakayi atlar ve OLCULMEDI basar.
+  Vakalar (her biri beklenen rc ve iz ile):
+    0 TEMIZ TABAN  — klon degismez; tam kosu rc=0 ve HUKUM: PASS vermeli.
+                     (--hizli bu agir vakayi atlar.)
+    1 HAM SATIR    — IDD-48'in saklanan ham satiri degistirilir; rc=1, IDD-48.
+    2 DEFTER ALINTISI — IDD-48'in alintisi kaynakta olmayan metne cevrilir;
+                     rc=2, IDD-48.
+    3 OZET SAYISI  — docs/IDDIA-OZET.md sayaci bozulur; rc=2, "ozet drift".
+                     Ozet tum deftere ait oldugu icin tek IDD-* yoktur.
+    4 OLCUM_DOSYASI — defterdeki yol baska dosyaya cevrilir; rc=2,
+                     "olcum_dosyasi". Yol da tek IDD-* tasimaz.
+    5 BEKLENEN DEGER — IDD-48'in beklenen degeri 999/999 yapilir; rc=1,
+                     IDD-48 ve beyan=999/999.
+    6 YINELENEN ID — IDD-48 kaydi ikinci kez eklenir; rc=2, "yinelenen id",
+                     IDD-48.
 
-  Her iki vakadan sonra ana agacin `git status` ciktisi degismemis olmalidir:
-  "main gecmisi temiz kalir" iddiasi olcumle dogrulanir, sozle degil.
+  Saldiri vakalari `--sadece IDD-48` ile kosar: kapi butun sema/ozet/kapsam
+  kapilarini yine denetler, yalniz pahali komutlari kosmaz. Temiz taban ise
+  tam kosudur; "sessiz temiz taban yesil kalsin" iddiasi boyle olculur.
+
+  Her vakadan sonra klon `git checkout -- .` ile geri alinir. Ana agacin
+  defterleri ve HEAD'i degismemis olmalidir; bu sozle degil olcumle dogrulanir.
 
 KULLANIM
-  python3 tools/iddia_bozma_selftest.py            # iki vaka (agir dahil)
-  python3 tools/iddia_bozma_selftest.py --hizli    # yalniz kanitsiz vaka
+  python3 tools/iddia_bozma_selftest.py            # temiz taban + alti saldiri
+  python3 tools/iddia_bozma_selftest.py --hizli    # yalniz alti saldiri
 
-CIKIS: 0 = iki vaka da beklendigi gibi kirmizi · 1 = beklenti tutmadi
+CIKIS: 0 = temiz taban yesil, alti saldiri beklendigi gibi kirmizi,
+        ana agac degismedi · 1 = en az bir beklenti tutmadi
 """
 import argparse
+import copy
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -34,17 +49,11 @@ import time
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
-HEDEF = 'IDD-04'
+HEDEF = 'IDD-48'
 
 
 def _imza():
-    """Ana agacin DOKUNULMAMASI gereken izleri.
-
-    Tum agacin `git status`'u degil, aracin yazabilecegi iki defterin icerigi
-    ve HEAD karsilastirilir. Boylece baska birinin eszamanli duzenlemesi bu
-    vakanin kirmizisi gibi gorunmez; buna karsilik gecmisin (HEAD) ve
-    defterlerin degismedigi kesin olarak olculur.
-    """
+    """Ana agacin DOKUNULMAMASI gereken izleri."""
     import hashlib
     defter = _defter_oku(KOK)
     defterler = ('tools/iddia_defteri.json', defter['olcum_dosyasi'])
@@ -59,17 +68,7 @@ def _imza():
 
 
 def _kopya(tmp):
-    """Commit'li agacin klonu — CI checkout'uyla ayni gorunum.
-
-    Klasor kopyasi YETMEZ: bazi kapilar (or. `model_kimlik`) git kokunde
-    `git ls-files` kullanir, `.git` olmayan kopyada dosya sistemini tarar ve
-    sayilar tutmaz; o zaman kapi alakasiz bir satirdan kirmizi yanar ve vaka
-    kaniti bulanir. Klon, izlenen agaci birebir getirir; `.gitignore` edilmis
-    calisma dizinleri (or. `kanit-paketi/`) CI'da da yoktur.
-
-    Sonuc: commit edilmemis degisiklikler kapsam disidir; kanit, commit'li
-    agacin kanitidir.
-    """
+    """Commit'li agacin tek klonu; butun vakalar bu klonda kosar."""
     hedef = tmp / 'depo'
     hedef.parent.mkdir(parents=True, exist_ok=True)
     r = subprocess.run(['git', 'clone', '--quiet', '--no-hardlinks',
@@ -80,92 +79,183 @@ def _kopya(tmp):
     return hedef
 
 
-def _kos(kopya, zaman_asimi):
+def _geri_al(kopya):
+    """Vaka sonrasi klonu commit'li hale dondur."""
+    r = subprocess.run(['git', '-C', str(kopya), 'checkout', '--', '.'],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError('klon geri alinamadi: %s'
+                           % ((r.stderr or r.stdout).strip()[:200]))
+
+
+def _kos(kopya, argumanlar, zaman_asimi):
     basladi = time.time()
-    r = subprocess.run([sys.executable, 'tools/iddia.py'], cwd=str(kopya),
-                       capture_output=True, text=True, timeout=zaman_asimi)
+    r = subprocess.run([sys.executable, 'tools/iddia.py'] + list(argumanlar),
+                       cwd=str(kopya), capture_output=True, text=True,
+                       timeout=zaman_asimi)
     return r.returncode, (r.stdout or '') + (r.stderr or ''), time.time() - basladi
 
 
-def _defter_oku(kopya):
-    return json.loads((kopya / 'tools' / 'iddia_defteri.json')
+def _defter_oku(kok):
+    return json.loads((Path(kok) / 'tools' / 'iddia_defteri.json')
                       .read_text(encoding='utf-8'))
 
 
-def _defter_yaz(kopya, veri):
-    (kopya / 'tools' / 'iddia_defteri.json').write_text(
+def _defter_yaz(kok, veri):
+    (Path(kok) / 'tools' / 'iddia_defteri.json').write_text(
         json.dumps(veri, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
-def vaka_kanitsiz(tmp, zaman_asimi):
-    """Ham kanit satiri silinince kapi komut kosmadan kirmizi olmali."""
-    kopya = _kopya(tmp)
-    defter = _defter_oku(kopya)
-    yol = kopya / defter['olcum_dosyasi']
+def _kanit_yolu(kok):
+    return Path(kok) / _defter_oku(kok)['olcum_dosyasi']
+
+
+def _bekle(rc, cikti, beklenen_rc, izler, eid=None):
+    """Bir saldiri vaksinin rc ve izlerini denetle."""
+    if rc != beklenen_rc:
+        return False, 'rc=%d (beklenen %d) · %s' % (
+            rc, beklenen_rc, ' '.join(cikti.split())[-300:])
+    eksik = [iz for iz in izler if iz not in cikti]
+    if eksik:
+        return False, 'iz yok: %s · %s' % (
+            ', '.join(eksik), ' '.join(cikti.split())[-300:])
+    if eid and eid not in cikti:
+        return False, 'kirmizi cikti %s adini basmiyor · %s' % (
+            eid, ' '.join(cikti.split())[-300:])
+    return True, 'rc=%d · %s' % (rc, ' · '.join(izler))
+
+
+def vaka_temiz_taban(kopya, zaman_asimi):
+    """Degismemis klonda tam kosu yesil kalmali."""
+    rc, cikti, sure = _kos(kopya, [], zaman_asimi)
+    if rc != 0:
+        return False, 'rc=%d (beklenen 0) · %s' % (
+            rc, ' '.join(cikti.split())[-400:]), sure
+    if 'HUKUM: PASS' not in cikti:
+        return False, 'HUKUM: PASS yok · %s' % ' '.join(cikti.split())[-400:], sure
+    if 'IDDIA FAIL' in cikti:
+        return False, 'temiz tabanda IDDIA FAIL var', sure
+    return True, 'rc=0 · HUKUM: PASS · temiz taban yesil', sure
+
+
+def vaka_ham_satir(kopya, zaman_asimi):
+    """Saklanan ham satir sahtelenince rc=1 ve IDD-48."""
+    yol = _kanit_yolu(kopya)
     veri = json.loads(yol.read_text(encoding='utf-8'))
     if HEDEF not in veri['olcumler']:
-        return False, '%s kaydi zaten yok; vaka kurulamadi' % HEDEF, 0.0
-    veri['olcumler'].pop(HEDEF)
+        return False, '%s kaydi yok; vaka kurulamadi' % HEDEF, 0.0
+    veri['olcumler'][HEDEF]['ham'] = 'LIMIT: 1/1'
     yol.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + '\n',
                    encoding='utf-8')
-    rc, cikti, sure = _kos(kopya, zaman_asimi)
-    if rc != 2:
-        return False, 'rc=%d (beklenen 2) · %s' % (rc, cikti.strip()[-200:]), sure
-    if 'DEFTER BOZUK' not in cikti or 'ham kanit yok' not in cikti:
-        return False, 'DEFTER BOZUK/ham kanit yok izi yok · %s' % cikti.strip()[-200:], sure
-    if HEDEF not in cikti:
-        return False, 'kirmizi cikti %s adini basmiyor' % HEDEF, sure
-    return True, 'rc=2 · DEFTER BOZUK · %s adlandirildi' % HEDEF, sure
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 1, ['ham kanit beyanla celisiyor'], HEDEF)
+    return ok, ayrinti, sure
 
 
-def vaka_beyan(tmp, zaman_asimi):
-    """Beklenen deger bozulunca gercek kosu kirmizi olmali ve beyani basmali."""
-    kopya = _kopya(tmp)
+def vaka_defter_alintisi(kopya, zaman_asimi):
+    """Defter alintisi kaynakta yoksa rc=2 ve IDD-48."""
+    defter = _defter_oku(kopya)
+    kayit = next((k for k in defter['iddialar'] if k['id'] == HEDEF), None)
+    if kayit is None or not kayit.get('kaynaklar'):
+        return False, '%s kaydi/alintisi yok; vaka kurulamadi' % HEDEF, 0.0
+    kayit['kaynaklar'][0]['alinti'] = 'SAHTE ALINTI — KAYNAKTA YOK'
+    _defter_yaz(kopya, defter)
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 2, ['birebir yok'], HEDEF)
+    return ok, ayrinti, sure
+
+
+def vaka_ozet_sayisi(kopya, zaman_asimi):
+    """Ozet sayaci bozulunca rc=2 ve ozet drift."""
+    yol = kopya / 'docs' / 'IDDIA-OZET.md'
+    metin = yol.read_text(encoding='utf-8')
+    yeni, sayi = re.subn(r'olculdu=\d+', 'olculdu=999', metin, count=1)
+    if sayi != 1:
+        return False, 'ozet blogunda olculdu sayaci yok; vaka kurulamadi', 0.0
+    yol.write_text(yeni, encoding='utf-8')
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 2, ['ozet drift'])
+    return ok, ayrinti, sure
+
+
+def vaka_olcum_dosyasi(kopya, zaman_asimi):
+    """Defterdeki ham kanit yolu degistirilince rc=2."""
+    defter = _defter_oku(kopya)
+    defter['olcum_dosyasi'] = 'tools/baska.json'
+    _defter_yaz(kopya, defter)
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 2, ['olcum_dosyasi'])
+    return ok, ayrinti, sure
+
+
+def vaka_beklenen_deger(kopya, zaman_asimi):
+    """Beklenen deger sahtelenince rc=1, IDD-48 ve beyan."""
     defter = _defter_oku(kopya)
     kayit = next((k for k in defter['iddialar'] if k['id'] == HEDEF), None)
     if kayit is None:
-        return False, '%s defterde yok; vaka kurulamadi' % HEDEF, 0.0
-    gercek = kayit.get('beklenen')
+        return False, '%s kaydi yok; vaka kurulamadi' % HEDEF, 0.0
     kayit['beklenen'] = '999/999'
     _defter_yaz(kopya, defter)
-    rc, cikti, sure = _kos(kopya, zaman_asimi)
-    if rc != 1:
-        return False, 'rc=%d (beklenen 1) · %s' % (rc, cikti.strip()[-200:]), sure
-    if '%s:' % HEDEF not in cikti:
-        return False, 'kirmizi cikti %s adini basmiyor' % HEDEF, sure
-    if 'beyan=999/999' not in cikti:
-        return False, 'beyan=999/999 izi yok · %s' % cikti.strip()[-200:], sure
-    if str(gercek) not in cikti:
-        return False, 'olculen gercek deger (%s) ciktida yok' % gercek, sure
-    return True, 'rc=1 · beyan=999/999 · olcum=%s' % gercek, sure
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 1, ['beyan=999/999'], HEDEF)
+    return ok, ayrinti, sure
+
+
+def vaka_yinelenen_id(kopya, zaman_asimi):
+    """Ayni ID iki kez girilince rc=2 ve IDD-48."""
+    defter = _defter_oku(kopya)
+    kayit = next((k for k in defter['iddialar'] if k['id'] == HEDEF), None)
+    if kayit is None:
+        return False, '%s kaydi yok; vaka kurulamadi' % HEDEF, 0.0
+    defter['iddialar'].append(copy.deepcopy(kayit))
+    _defter_yaz(kopya, defter)
+    rc, cikti, sure = _kos(kopya, ['--sadece', HEDEF], zaman_asimi)
+    ok, ayrinti = _bekle(rc, cikti, 2, ['yinelenen id'], HEDEF)
+    return ok, ayrinti, sure
+
+
+VAKALAR = (
+    ('HAM SATIR (IDD-48)', vaka_ham_satir),
+    ('DEFTER ALINTISI (IDD-48)', vaka_defter_alintisi),
+    ('OZET SAYISI (global)', vaka_ozet_sayisi),
+    ('OLCUM_DOSYASI (global)', vaka_olcum_dosyasi),
+    ('BEKLENEN DEGER (IDD-48)', vaka_beklenen_deger),
+    ('YINELENEN ID (IDD-48)', vaka_yinelenen_id),
+)
 
 
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--hizli', action='store_true',
-                    help='agir (gercek kosu) vakayi atla')
+                    help='temiz tabanin tam kosusunu atla; alti saldiri kosar')
     a = ap.parse_args(argv)
 
     once = _imza()
     sonuclar = []
-    tmp = Path(tempfile.mkdtemp(prefix='iddia_bozma_'))
+    tmp = Path(tempfile.mkdtemp(prefix='iddia_saldiri_'))
     try:
-        print('IDDIA BOZMA OZ-TESTI — gecici kopyada gercek kapi')
+        print('IDDIA SALDIRI BATARYASI — gecici klonda gercek kapi')
         print('kaynak: %s' % KOK.name)
         print()
 
-        ok, ayrinti, sure = vaka_kanitsiz(tmp / 'a', 300)
-        sonuclar.append(('KANITSIZ (ham kanit silindi)', ok))
-        print('  %-5s KANITSIZ (ham kanit silindi) %.1fs · %s'
-              % ('PASS' if ok else 'FAIL', sure, ayrinti))
-
+        kopya = _kopya(tmp)
         if a.hizli:
-            print('  ATLANDI BEYAN (beklenen 999/999) — agir vaka, --hizli')
+            print('  ATLANDI TEMIZ TABAN — tam kosu, --hizli')
         else:
-            ok, ayrinti, sure = vaka_beyan(tmp / 'b', 1800)
-            sonuclar.append(('BEYAN (beklenen 999/999)', ok))
-            print('  %-5s BEYAN (beklenen 999/999) %.1fs · %s'
+            ok, ayrinti, sure = vaka_temiz_taban(kopya, 1800)
+            sonuclar.append(('TEMIZ TABAN', ok))
+            print('  %-5s TEMIZ TABAN %.1fs · %s'
                   % ('PASS' if ok else 'FAIL', sure, ayrinti))
+            _geri_al(kopya)
+
+        for ad, fonk in VAKALAR:
+            try:
+                ok, ayrinti, sure = fonk(kopya, 300)
+            finally:
+                _geri_al(kopya)
+            sonuclar.append((ad, ok))
+            print('  %-5s %s %.1fs · %s'
+                  % ('PASS' if ok else 'FAIL', ad, sure, ayrinti))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -188,7 +278,8 @@ def main(argv):
         print('HUKUM: FAIL — %s'
               % (', '.join(kirik) if kirik else 'ana agac degisti'))
         return 1
-    print('HUKUM: PASS — bozulan defter kirmizi yakildi; ana agac ve gecmis temiz.')
+    print('HUKUM: PASS — alti sahtecilik beklendigi gibi kirmizi; '
+          'temiz taban yesil.')
     return 0
 
 
