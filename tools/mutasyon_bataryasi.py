@@ -2262,6 +2262,11 @@ def vakalar():
 
 def hazirla(kok, opsiyon=None):
     """Temiz kopya + vakalarin temiz taban fiksturleri."""
+    if opsiyon and opsiyon.get('meta') == 'kanit':
+        # Kanit meta vakasi yalniz gercek git/attestation tabani ister; yayin
+        # kapsami fiksturleri bu tabani kirletir (YAYIN-01).
+        opsiyon['kur'](kok)
+        return
     yaz(kok / 'sandbox' / 'notlar.md', '# Notlar\n\nBu dosyada sir yok.\n')
     yaz(kok / 'sandbox' / 'MASTER.md', dec_govde(DEC_BASLIKLAR))
     yaz(kok / 'sandbox' / 'makale.md', qr_govde(uzun_mu=False))

@@ -161,7 +161,9 @@ def senaryo(klon, head, bekle):
         bekle(
             ad,
             sonuc is not None and sonuc.returncode == 0
-            and kod in metin and parca in metin,
+            and kod in metin and parca in metin
+            and "PASS KANIT" in metin
+            and not any(s.startswith("FAIL ") for s in metin.splitlines()),
             "rc=%s beklenen=0 kod=%s parca=%r\n%s" % (
                 None if sonuc is None else sonuc.returncode,
                 kod, parca, hata or metin,
@@ -186,6 +188,27 @@ def senaryo(klon, head, bekle):
         yaz(klon, veri)
 
     calistir("KANIT-01 sema", 1, "KANIT-01", "SEMA", sema_bozuk)
+
+    # KANIT-01 eski kayit: 4 alanli v1 kabul edilir; parmak izi yok uyarisi.
+    def eski_kayit():
+        veri = kopya(temel)
+        for alan in ('os', 'arch', 'requirements_dev_sha256',
+                     'pip_freeze_sha256'):
+            veri['tool_versions'].pop(alan, None)
+        yaz(klon, veri)
+
+    eski_kayit()
+    sonuc, hata = kos([sys.executable, str(klon / ARAC)], klon, timeout=120)
+    metin = cikti(sonuc)
+    bekle(
+        "KANIT-01 eski kayit",
+        sonuc is not None and sonuc.returncode == 0
+        and "PASS KANIT" in metin and "ESKI_PARMAK_IZI" in metin
+        and not any(s.startswith("FAIL ") for s in metin.splitlines()),
+        "rc=%s beklenen=0\n%s" % (
+            None if sonuc is None else sonuc.returncode, hata or metin),
+    )
+    sifirla(klon, head)
 
     # KANIT-02: var olmayan commit, ata olmayan commit, tree uyusmazligi.
     def commit_yok():
@@ -263,6 +286,28 @@ def senaryo(klon, head, bekle):
 
     calistir_uyari("KANIT-07 ortam farkli", "KANIT-07", "ORTAM_FARKLI",
                    ortam_farkli)
+
+    # KANIT-07 yuzeyi: make dogrula farki gormeli; agac kaniti gecerli.
+    def dogrula_ortam():
+        veri = kopya(temel)
+        alan = ('os' if veri['tool_versions'].get('os') != 'ORTAM-TEST'
+                else 'arch')
+        veri['tool_versions'][alan] = 'ORTAM-TEST'
+        yaz(klon, veri)
+
+    dogrula_ortam()
+    sonuc, hata = kos([sys.executable, str(klon / "tools/dogrula.py"),
+                       "--hizli"], klon, timeout=180)
+    metin = cikti(sonuc)
+    bekle(
+        "KANIT-07 dogrula yuzeyi",
+        sonuc is not None and sonuc.returncode == 0
+        and "ortam parmak izi" in metin and "ORTAM_FARKLI" in metin
+        and "HUKUM: PASS" in metin and "kalan=0" in metin,
+        "rc=%s beklenen=0\n%s" % (
+            None if sonuc is None else sonuc.returncode, hata or metin),
+    )
+    sifirla(klon, head)
 
     # Temel PASS, butun negatiflerden sonra da temiz olmali.
     sifirla(klon, head)

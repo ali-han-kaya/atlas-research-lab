@@ -38,6 +38,7 @@ UST_ALANLAR = {"schema", "generated_at", "commit", "tree", "file_count",
 DOSYA_ALANLARI = {"path", "mode", "size", "sha256"}
 ARAC_ALANLARI = {"python", "git", "make", "platform", "os", "arch",
                  "requirements_dev_sha256", "pip_freeze_sha256"}
+ESKI_ARAC_ALANLARI = {"python", "git", "make", "platform"}
 HASH_ALANLARI = {"requirements_dev_sha256", "pip_freeze_sha256"}
 KAPSAM_ALANLARI = {"source", "excludes", "note"}
 MODLAR = {"100644", "100755", "120000"}
@@ -240,7 +241,13 @@ def main():
         return 1
 
     araclar = veri.get("tool_versions")
-    if not isinstance(araclar, dict) or set(araclar) != ARAC_ALANLARI:
+    if not isinstance(araclar, dict):
+        hata("KANIT-01", "SEMA — tool_versions alanlari")
+        return 1
+    if set(araclar) == ESKI_ARAC_ALANLARI:
+        print("UYARI ESKI_PARMAK_IZI — tool_versions 4 alanli eski kayit; "
+              "ortam parmak izi yok.")
+    elif set(araclar) != ARAC_ALANLARI:
         hata("KANIT-01", "SEMA — tool_versions alanlari")
         return 1
     for ad, deger in araclar.items():

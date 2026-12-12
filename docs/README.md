@@ -186,7 +186,7 @@ ağaçta** çalışır: `attestation.json` dışında commit edilmemiş değişi
 | `tree` | O commit'in Git ağaç nesnesi (40 hex) |
 | `files[]` | İzlenen her dosya: `path`, `mode`, `size`, `sha256` |
 | `tree_sha256` | `files[]` üzerinden deterministik sha256 |
-| `tool_versions` | Üretim ortamının Python/Git/Make/platform sürümleri |
+| `tool_versions` | Üretim ortamının Python, OS, mimari, platform, `requirements-dev.txt` SHA-256'sı, `pip freeze` hash'i ile Make/Git sürümleri |
 | `scope` | Kapsam ve `attestation.json` istisnası |
 
 `attestation.json` kendini kapsamaz. `commit` alanı, dosyayı ekleyen commit
@@ -207,7 +207,9 @@ HEAD'in atası olduğunu `git` ile doğrular; **sahte commit çıpası yoktur**.
 | `KANIT-06` | İzlenen ağaç kirli (`attestation.json` dışında) |
 
 `KANIT-07 ORTAM_FARKLI` bir uyarıdır: ortam parmak izi kayıtlı ortamdan
-farklıysa `make dogrula` farkı gösterir; ağaç kanıtı geçerli kalır.
+farklıysa `make dogrula` farkı gösterir; ağaç kanıtı geçerli kalır. Dört eski
+alanlı (`python`, `git`, `make`, `platform`) v1 kayıtlar `ESKI_PARMAK_IZI`
+uyarısıyla kabul edilir; bu kayıtlarda parmak izi yoktur.
 
 **Ne kanıtlar:** kayıt gerçek bir commit'ten üretilmiştir; o commit'in ağacındaki
 dosyaların sha256'ları kayıttakiyle aynıdır; kapı çalıştığı anda güncel HEAD
