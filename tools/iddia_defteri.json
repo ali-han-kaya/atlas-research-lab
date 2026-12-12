@@ -198,7 +198,10 @@
       "beklenen": "8/8",
       "kapi": {
         "kontrol": "RAPOR"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-02",
@@ -222,7 +225,11 @@
       "beklenen": "174/174",
       "kapi": {
         "kontrol": "T2"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py",
+        "KOD_SABLONLAR/scripts/kod_selftest.py"
+      ]
     },
     {
       "id": "IDD-03",
@@ -244,7 +251,11 @@
       "kapi": {
         "kontrol": "T1"
       },
-      "not": "ham kanit T1 ciktisinin TAM satiridir (commit/tree dahil); karsilastirmada yalniz commit/tree normalize edilir"
+      "not": "ham kanit T1 ciktisinin TAM satiridir (commit/tree dahil); karsilastirmada yalniz commit/tree normalize edilir",
+      "girdiler": [
+        "tools/dogrula.py",
+        "ATLAS_SABLONLAR/scripts/atlas_selftest.py"
+      ]
     },
     {
       "id": "IDD-04",
@@ -281,7 +292,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "SONUC:\\s*(\\d+/\\d+) kural atesledi",
-      "beklenen": "117/117"
+      "beklenen": "117/117",
+      "girdiler": [
+        "tools/mutasyon_bataryasi.py"
+      ]
     },
     {
       "id": "IDD-05",
@@ -314,7 +328,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "(\\d+/\\d+) beklenen bulgu",
-      "beklenen": "29/29"
+      "beklenen": "29/29",
+      "girdiler": [
+        "tools/mutasyon_bataryasi.py"
+      ]
     },
     {
       "id": "IDD-06",
@@ -342,7 +359,10 @@
       "beklenen": "93",
       "kapi": {
         "kontrol": "KAPSAM.test_edilen"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-07",
@@ -366,7 +386,10 @@
       "beklenen": "118",
       "kapi": {
         "kontrol": "KAPSAM.toplam_dogrulanan"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-08",
@@ -390,7 +413,10 @@
       "beklenen": "3",
       "kapi": {
         "kontrol": "KAPSAM.olu_kimlik"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-09",
@@ -418,7 +444,10 @@
       "beklenen": "0",
       "kapi": {
         "kontrol": "KAPSAM.bosluk"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-10",
@@ -442,7 +471,10 @@
       "beklenen": "0",
       "kapi": {
         "kontrol": "KAPSAM.oz_anilan"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-11",
@@ -466,7 +498,10 @@
       "beklenen": "0",
       "kapi": {
         "kontrol": "KAPSAM.testte_gecmeyen"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-12",
@@ -498,7 +533,10 @@
       "beklenen": "8",
       "kapi": {
         "kontrol": "RAPOR_TOPLAM"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-13",
@@ -518,7 +556,10 @@
       "beklenen": "8/0/0",
       "kapi": {
         "kontrol": "RAPOR_SAYIM"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-14",
@@ -538,7 +579,10 @@
       "beklenen": "0",
       "kapi": {
         "kontrol": "H1"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-15",
@@ -558,7 +602,10 @@
       "beklenen": "92",
       "kapi": {
         "kontrol": "H2"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-16",
@@ -578,7 +625,10 @@
       "beklenen": "8",
       "kapi": {
         "kontrol": "H3"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-17",
@@ -598,7 +648,10 @@
       "beklenen": "0",
       "kapi": {
         "kontrol": "H4"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py"
+      ]
     },
     {
       "id": "IDD-18",
@@ -618,7 +671,11 @@
       "beklenen": "19/19",
       "kapi": {
         "kontrol": "H5"
-      }
+      },
+      "girdiler": [
+        "tools/dogrula.py",
+        "tools/sir_kapisi_selftest.py"
+      ]
     },
     {
       "id": "IDD-19",
@@ -672,7 +729,11 @@
       ],
       "ayikla": "manifesto iddiasi\\s*:\\s*(\\d+) FIX",
       "beklenen": "8",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-20",
@@ -714,7 +775,11 @@
       ],
       "ayikla": "MASTER'da gorunen\\s*:\\s*(\\d+) FIX",
       "beklenen": "2",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-21",
@@ -744,7 +809,12 @@
         "./demo >/dev/null 2>&1; printf 'rc=%s\\n' $?"
       ],
       "ayikla": "rc=(\\d+)",
-      "beklenen": "1"
+      "beklenen": "1",
+      "girdiler": [
+        "demo",
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-22",
@@ -766,7 +836,13 @@
         "make demo >/dev/null 2>&1; printf 'rc=%s\\n' $?"
       ],
       "ayikla": "rc=(\\d+)",
-      "beklenen": "2"
+      "beklenen": "2",
+      "girdiler": [
+        "Makefile",
+        "demo",
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-23",
@@ -784,7 +860,10 @@
         "import pathlib; p=pathlib.Path('ATLAS_SABLONLAR/scripts'); print(sum(1 for f in p.iterdir() if f.suffix in ('.py','.sh')))"
       ],
       "ayikla": "^(\\d+)$",
-      "beklenen": "22"
+      "beklenen": "22",
+      "girdiler": [
+        "ATLAS_SABLONLAR/scripts"
+      ]
     },
     {
       "id": "IDD-24",
@@ -802,7 +881,10 @@
         "import json; d=json.load(open('tools/model_katalog.json')); print(sum(len(v.get('models',{})) for k,v in d.items() if not k.startswith('_')))"
       ],
       "ayikla": "^(\\d+)$",
-      "beklenen": "9"
+      "beklenen": "9",
+      "girdiler": [
+        "tools/model_katalog.json"
+      ]
     },
     {
       "id": "IDD-25",
@@ -832,7 +914,10 @@
       "borc": {
         "son_inceleme": "2026-11-27",
         "omur_gun": 30
-      }
+      },
+      "girdiler": [
+        "tools/katalog_kontrol.py"
+      ]
     },
     {
       "id": "IDD-26",
@@ -994,7 +1079,10 @@
       ],
       "ayikla": "(OLGU-LINT PASS)",
       "beklenen": "OLGU-LINT PASS",
-      "ham_grup": true
+      "ham_grup": true,
+      "girdiler": [
+        "ATLAS_SABLONLAR/scripts/olgu_lint.py"
+      ]
     },
     {
       "id": "IDD-34",
@@ -1012,7 +1100,11 @@
       ],
       "ayikla": "PASS REC-01:\\s*FAZ1 (\\d+) bulgu == FAZ2 (\\d+) FIX",
       "beklenen": "8/8",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-35",
@@ -1030,7 +1122,11 @@
       ],
       "ayikla": "REC-02: oncelik dagilimi ayni \\{'P0': (\\d+), 'P1': (\\d+)\\}",
       "beklenen": "3/5",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-36",
@@ -1048,7 +1144,11 @@
       ],
       "ayikla": "REC-04:\\s*(\\d+/\\d+) 'UYGULANMIS' FIX MASTER'da yok",
       "beklenen": "6/8",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-37",
@@ -1065,7 +1165,12 @@
         "tools/demo_selftest.py"
       ],
       "ayikla": "GECTI yesil: rc=(\\d+)",
-      "beklenen": "0"
+      "beklenen": "0",
+      "girdiler": [
+        "tools/demo_selftest.py",
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-38",
@@ -1111,7 +1216,10 @@
         "import sys; sys.path.insert(0, 'tools'); import mutasyon_bataryasi as m; print('VAKA: %d' % len(m.vakalar()))"
       ],
       "ayikla": "VAKA: (\\d+)",
-      "beklenen": "146"
+      "beklenen": "146",
+      "girdiler": [
+        "tools/mutasyon_bataryasi.py"
+      ]
     },
     {
       "id": "IDD-40",
@@ -1132,7 +1240,12 @@
         "tools/temiz_teslim_selftest.py"
       ],
       "ayikla": "SONUC: (\\d+/\\d+) fikstur gecti \\(1 temiz \\+ (\\d+) kenar\\)",
-      "beklenen": "6/6/5"
+      "beklenen": "6/6/5",
+      "girdiler": [
+        "tools/temiz_teslim_selftest.py",
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-41",
@@ -1150,7 +1263,11 @@
       ],
       "ayikla": "PASS REC-03: (\\d+) bulgunun tamami",
       "beklenen": "8",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-42",
@@ -1168,7 +1285,11 @@
       ],
       "ayikla": "REC-05: gate 2B '(\\d+)' FIX'i KANITLI",
       "beklenen": "6",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-43",
@@ -1186,7 +1307,11 @@
       ],
       "ayikla": "PASS REC-06: MASTER'daki (\\d+) FIX-ID",
       "beklenen": "2",
-      "rc_beklenen": 1
+      "rc_beklenen": 1,
+      "girdiler": [
+        "tools/demo.py",
+        "DENEME"
+      ]
     },
     {
       "id": "IDD-44",
@@ -1213,7 +1338,11 @@
       ],
       "ayikla": "incelenmedi=(\\d+) dosya \\(onayli=(\\d+) · onaysiz=(\\d+)\\)[^\\n]*onay=(\\d+) kayit",
       "beklenen": "0/0/0/1",
-      "ham_maske": "(?:aday|gorulmedi)=\\d+ dosya(?: \\(\\d+ gerekce\\))?"
+      "ham_maske": "(?:aday|gorulmedi)=\\d+ dosya(?: \\(\\d+ gerekce\\))?",
+      "girdiler": [
+        "tools/model_kimlik.py",
+        "tools/model_kimlik_istisna.json"
+      ]
     },
     {
       "id": "IDD-45",
@@ -1283,7 +1412,10 @@
         "import json; d=json.load(open('KOD_SABLONLAR/routing.profiles.json')); a=d['bedava_politika']['asgari_limit']; print('LIMIT: %d/%d' % (a['context'], a['output']))"
       ],
       "ayikla": "LIMIT: (\\d+/\\d+)",
-      "beklenen": "200000/32768"
+      "beklenen": "200000/32768",
+      "girdiler": [
+        "KOD_SABLONLAR/routing.profiles.json"
+      ]
     },
     {
       "id": "IDD-49",
@@ -1301,7 +1433,10 @@
         "import sys; sys.path.insert(0, 'tools'); import temiz_teslim_selftest as t; print('SCOPE: %d' % len(t.SCOPE_IDLERI))"
       ],
       "ayikla": "SCOPE: (\\d+)",
-      "beklenen": "22"
+      "beklenen": "22",
+      "girdiler": [
+        "tools/temiz_teslim_selftest.py"
+      ]
     },
     {
       "id": "IDD-50",
@@ -1350,7 +1485,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "SOZLESME: (\\d+/\\d+) HATA",
-      "beklenen": "109/109"
+      "beklenen": "109/109",
+      "girdiler": [
+        "tools/mutasyon_bataryasi.py"
+      ]
     },
     {
       "id": "IDD-53",
@@ -1390,7 +1528,10 @@
       "beklenen": "118",
       "kapi": {
         "kontrol": "KAPSAM.toplam_dogrulanan"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-54",
@@ -1414,7 +1555,10 @@
       "beklenen": "1",
       "kapi": {
         "kontrol": "KAPSAM.referans"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-55",
@@ -1434,7 +1578,10 @@
       "beklenen": "120",
       "kapi": {
         "kontrol": "KAPSAM.bildirilen"
-      }
+      },
+      "girdiler": [
+        "tools/kapsam.py"
+      ]
     },
     {
       "id": "IDD-56",
@@ -1452,7 +1599,11 @@
         "--json"
       ],
       "ayikla": "\"tarihsel\": \"(\\d+/\\d+/\\d+)\"",
-      "beklenen": "109/91/18"
+      "beklenen": "109/91/18",
+      "girdiler": [
+        "tools/mutasyon_anlatim_kapisi.py",
+        "tools/mutasyon_bataryasi.py"
+      ]
     }
   ]
 }

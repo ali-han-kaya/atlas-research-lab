@@ -19,6 +19,12 @@ Varsayilan kosu uc seyi birden ister:
 Kanit bayat veya bozuksa satir kirmizi olur; `--yaz` yeni anlik goruntuyu
 uretir. Boylece iddia -> komut -> ham kanit zinciri defterden okunur.
 
+GIRDI HARITASI: her OLCULDU satiri `girdiler` alaninda komutunun okudugu
+dosya/dizinleri tasir. `--yaz` bunlarin sha256 ozetini de saklar; bir girdi
+olcumden sonra degistiyse tam kosu komutlari kosmadan `GIRDI BAYAT` ile rc=2
+doner. Icerik ozeti kullanilir: taze klonda dosya mtime'i checkout zamanidir,
+bu yuzden mtime guvenilir bir bayatlik olcusu degildir.
+
 DURUMLAR
   OLCULDU    komut kosar; ham kanit + desen + beklenen deger ucu de tutmali
   AG_GEREKLI ag ister; varsayilan kosuda ATLANIR, --ag ile olculur. --ag'da
@@ -48,8 +54,9 @@ istisna da kirmizidir.
 CIKIS: 0 = olculen OLCULDU satirlari ham kanitiyla tuttu (--hizli'da agir
        satirlar ATLANDI) · 1 = en az bir iddia tutmadi (veya --yaz sirasinda
        bir satir kirmizi) · 2 = defter/olcum dosyasi bozuk (sema, dosya,
-       alinti, eksik/fazla kanit), kapsam istisnasi gecersiz, kapsanmayan
-       sayisal iddia var veya hizli kipte olculecek satir yok
+       alinti, eksik/fazla kanit, girdi ozeti), kapsam istisnasi gecersiz,
+       kapsanmayan sayisal iddia var, girdi bayat veya hizli kipte
+       olculecek satir yok
 
 KULLANIM
   python3 tools/iddia.py                  # agsiz tam dogrulama
@@ -63,6 +70,7 @@ KULLANIM
 """
 import concurrent.futures
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -155,6 +163,53 @@ def yukle():
     return defter
 
 
+def _girdi_ozeti(yol):
+    """Bir girdi dosyasinin ya da dizinin icerik ozeti (sha256).
+
+    Dosya: ham baytlarin ozeti. Dizin: sirali (goreli yol, dosya ozeti)
+    ciftlerinin ozeti; boylece ekleme, silme ve icerik degisimi ayni kapidadir.
+    Klon/checkout mtime'i degistirdigi icin mtime karsilastirilmaz.
+    """
+    tam = KOK / yol
+    if tam.is_file():
+        return hashlib.sha256(tam.read_bytes()).hexdigest()
+    if tam.is_dir():
+        ozet = hashlib.sha256()
+        for dosya in sorted(tam.rglob('*')):
+            if not dosya.is_file():
+                continue
+            if ('__pycache__' in dosya.parts or dosya.name == '.DS_Store'
+                    or dosya.suffix == '.pyc'):
+                continue
+            rel = dosya.relative_to(tam).as_posix()
+            ozet.update(rel.encode('utf-8') + b'\x00')
+            ozet.update(hashlib.sha256(dosya.read_bytes()).digest())
+        return ozet.hexdigest()
+    raise DefterHatasi('girdi yok: %s' % yol)
+
+
+def _girdileri_denetle(kayit, yer):
+    """`girdiler` alanini fail-closed denetle: bos liste ve kok disi yol yok."""
+    girdiler = kayit.get('girdiler')
+    if not isinstance(girdiler, list) or not girdiler:
+        raise DefterHatasi('%s: "girdiler" listesi yok' % yer)
+    gorulen = set()
+    for girdi in girdiler:
+        if not isinstance(girdi, str) or not girdi:
+            raise DefterHatasi('%s: girdi yolu dize degil' % yer)
+        yol = Path(girdi)
+        if yol.is_absolute() or '..' in yol.parts or girdi != yol.as_posix():
+            raise DefterHatasi('%s: girdi yolu kok disina cikamaz: %r'
+                               % (yer, girdi))
+        if girdi in gorulen:
+            raise DefterHatasi('%s: yinelenen girdi: %s' % (yer, girdi))
+        gorulen.add(girdi)
+        tam = KOK / girdi
+        if not (tam.is_file() or tam.is_dir()):
+            raise DefterHatasi('%s: girdi yok: %s' % (yer, girdi))
+    return girdiler
+
+
 def ozet_satiri(defter):
     """Defterin durum dagilimini belgelenen tek satir biciminde dondur."""
     sayim = {durum: 0 for durum in DURUMLAR}
@@ -222,6 +277,7 @@ def denetle(defter):
                     '%s (%s): alinti %s icinde birebir yok: %r'
                     % (yer, eid, kaynak['dosya'], kaynak['alinti'][:70]))
         if kayit['durum'] in ('OLCULDU', 'AG_GEREKLI'):
+            _girdileri_denetle(kayit, '%s (%s)' % (yer, eid))
             komut = kayit.get('komut')
             if not (isinstance(komut, list) and komut
                     and all(isinstance(a, str) for a in komut)):
@@ -477,6 +533,10 @@ def olcum_yukle(kanit_yolu, gerekli=True):
         raise DefterHatasi('olcum dosyasi okunamadi: %s' % e)
     if not isinstance(veri, dict) or not isinstance(veri.get('olcumler'), dict):
         raise DefterHatasi('olcum semasi: "olcumler" nesnesi yok')
+    zaman = veri.get('zaman')
+    if not isinstance(zaman, str) or not re.fullmatch(
+            r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z', zaman):
+        raise DefterHatasi('olcum semasi: "zaman" UTC ISO-8601 degil')
     return veri
 
 
@@ -491,6 +551,7 @@ def denetle_olcum(defter, olcum, hizli=False):
     fazla (bayat) kanit da kabul edilmez. --hizli'da kosulmayan agir satirin
     kaniti zorunlu degildir; varsa semasi yine denetlenir."""
     kayitlar = olcum['olcumler']
+    iddialar = {k['id']: k for k in defter['iddialar'] if k['durum'] == 'OLCULDU'}
     tum = {k['id'] for k in defter['iddialar'] if k['durum'] == 'OLCULDU'}
     beklenen = {k['id'] for k in defter['iddialar']
                 if k['durum'] == 'OLCULDU' and not (hizli and agir_mi(k))}
@@ -512,6 +573,58 @@ def denetle_olcum(defter, olcum, hizli=False):
             raise DefterHatasi('%s: ham kanit bos' % eid)
         if not isinstance(kanit['komut'], list):
             raise DefterHatasi('%s: ham kanit komutu liste degil' % eid)
+        kayit = iddialar.get(eid)
+        if kayit is None:
+            raise DefterHatasi('%s: olcum kaydi OLCULDU satirina bagli degil' % eid)
+        ozetler = kanit.get('girdi_sha256')
+        if not isinstance(ozetler, dict):
+            raise DefterHatasi('%s: girdi_sha256 yok — `make iddia-yaz`' % eid)
+        if set(ozetler) != set(kayit['girdiler']):
+            raise DefterHatasi(
+                '%s: girdi_sha256 anahtarlari defterdeki girdilerle ayni degil'
+                % eid)
+        for girdi, ozet in ozetler.items():
+            if not isinstance(ozet, str) or not re.fullmatch(r'[0-9a-f]{64}', ozet):
+                raise DefterHatasi('%s: %s girdi ozeti gecersiz'
+                                   % (eid, girdi))
+
+
+def girdi_bayat(defter, olcum, sadece=None, hizli=False):
+    """Olcumden sonra degisen girdileri dondur: (zaman, [(ID, yol, once, sonra)]).
+
+    --hizli kosuda agir satirlar atlandigi icin onlarin girdisi de denenmez;
+    tam kosu bu satirlari ayni kapidan gecirir. AG satirlarinin kalici girdi
+    ozeti yoktur; canli kosuda zaten her seferinde olculur.
+    """
+    sadece = sadece or set()
+    kayitlar = {k['id']: k for k in defter['iddialar']}
+    bayat = []
+    for eid, kanit in (olcum.get('olcumler') or {}).items():
+        kayit = kayitlar.get(eid)
+        if kayit is None or kayit['durum'] != 'OLCULDU':
+            continue
+        if sadece and eid not in sadece:
+            continue
+        if hizli and agir_mi(kayit):
+            continue
+        for girdi in kayit['girdiler']:
+            once = kanit['girdi_sha256'][girdi]
+            simdi = _girdi_ozeti(girdi)
+            if once != simdi:
+                bayat.append((eid, girdi, once, simdi))
+    return olcum.get('zaman', '?'), bayat
+
+
+def bayat_yaz(zaman, bayat):
+    """Bayat girdi hukmunu satir satir bas; hicbir olcum PASS sayilmaz."""
+    satir = len({b[0] for b in bayat})
+    print('GIRDI BAYAT — %d satir, %d girdi olcumden sonra degisti '
+          '(olcum %s):' % (satir, len(bayat), zaman))
+    for eid, girdi, once, simdi in bayat:
+        print('  %s · %s · %s -> %s'
+              % (eid, girdi, once[:12], simdi[:12]))
+    print('  Cozum: `make iddia-yaz` ham kaniti ve girdi ozetlerini yeniler.')
+    print('HUKUM: BAYAT — tam kosu baslamadi; hicbir iddia PASS sayilmadi')
 
 
 def _komut_calistir(argv):
@@ -930,7 +1043,7 @@ def _komut_goster(argv):
     return ' '.join(shlex.quote(a) for a in goster)
 
 
-def _kanit_denetle(eid, kanit):
+def _kanit_denetle(eid, kanit, girdiler):
     """Tek kayit icin ham kanit semasini fail-closed denetle."""
     if not isinstance(kanit, dict):
         raise DefterHatasi('%s: olcum kaydi nesne degil' % eid)
@@ -943,6 +1056,13 @@ def _kanit_denetle(eid, kanit):
         raise DefterHatasi('%s: ham kanit bos' % eid)
     if not isinstance(kanit['deger'], str):
         raise DefterHatasi('%s: ham kanit degeri dize degil' % eid)
+    ozetler = kanit.get('girdi_sha256')
+    if not isinstance(ozetler, dict) or set(ozetler) != set(girdiler):
+        raise DefterHatasi('%s: girdi_sha256 eksik/uyumsuz — `make iddia-yaz`'
+                           % eid)
+    for girdi, ozet in ozetler.items():
+        if not isinstance(ozet, str) or not re.fullmatch(r'[0-9a-f]{64}', ozet):
+            raise DefterHatasi('%s: %s girdi ozeti gecersiz' % (eid, girdi))
 
 
 def tek_iz(eid, ag=False):
@@ -977,6 +1097,7 @@ def tek_iz(eid, ag=False):
                  _kisa(kaynak['alinti'], 82)))
     if kayit['durum'] in ('OLCULDU', 'AG_GEREKLI'):
         print('  komut     : %s' % _komut_goster(kayit['komut']))
+        print('  girdi     : %s' % ', '.join(kayit['girdiler']))
 
     durum = kayit['durum']
     if durum == 'BEYAN':
@@ -1000,7 +1121,20 @@ def tek_iz(eid, ag=False):
             print('  ham kanit : YOK')
             print('  HUKUM: FAIL — ham kanit yok; once `make iddia-yaz`')
             return 2
-        _kanit_denetle(eid, kanit)
+        _kanit_denetle(eid, kanit, kayit['girdiler'])
+        bayat = []
+        for girdi in kayit['girdiler']:
+            once = kanit['girdi_sha256'][girdi]
+            simdi = _girdi_ozeti(girdi)
+            if once != simdi:
+                bayat.append((girdi, once, simdi))
+        if bayat:
+            for girdi, once, simdi in bayat:
+                print('  girdi     : BAYAT %s · %s -> %s'
+                      % (girdi, once[:12], simdi[:12]))
+            print('  HUKUM: BAYAT — girdi olcumden sonra degisti; once '
+                  '`make iddia-yaz`')
+            return 2
 
     onbellek = {}
     taze_ok, _, taze_ayrinti, guncel, rc = taze(kayit, onbellek)
@@ -1138,6 +1272,12 @@ def main(argv):
         print('kip: HIZLI — dogrula/mutasyon satirlari atlanir (PASS degil)')
     print()
 
+    if not yaz:
+        zaman, bayat = girdi_bayat(defter, olcum, sadece, hizli)
+        if bayat:
+            bayat_yaz(zaman, bayat)
+            return 2
+
     onbellek = {}
     komutlar = _tekil_komutlar(defter, sadece, ag, yaz, hizli)
     if komutlar:
@@ -1160,8 +1300,15 @@ def main(argv):
             if yaz:
                 gecti, deger, ayrinti, ham, rc = taze(kayit, onbellek)
                 if gecti:
+                    try:
+                        girdi_ozetleri = {g: _girdi_ozeti(g)
+                                          for g in kayit['girdiler']}
+                    except DefterHatasi as e:
+                        print('  HAM KANIT YAZILMADI: %s' % e)
+                        return 2
                     yeni_olcum[eid] = {'komut': kayit['komut'], 'rc': rc,
-                                       'ham': ham, 'deger': deger}
+                                       'ham': ham, 'deger': deger,
+                                       'girdi_sha256': girdi_ozetleri}
                     kanit_metni = ham
             else:
                 gecti, deger, ayrinti = olc(kayit, onbellek,

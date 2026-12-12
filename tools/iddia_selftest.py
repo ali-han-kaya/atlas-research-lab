@@ -16,6 +16,7 @@ Vakalar:
 
 CIKIS: 0 = butun vakalar gecti · 1 = en az bir vaka kirmizi
 """
+import hashlib
 import json
 import shutil
 import subprocess
@@ -30,7 +31,9 @@ KAPI_SEMA = KOK / "schemas" / "atlas-kapi-cikti.schema.json"
 OZET = ("<!-- IDDIA-OZET:BASLA -->\n"
         "olculdu=3 · ag=0 · beyan=0 · olculmedi=0\n"
         "<!-- IDDIA-OZET:BITIR -->\n")
-HIZLI_KOMUT = ["{py}", "-c", "print('HIZLI 7/7')"]
+HIZLI_KOMUT = ["{py}", "-c",
+               "import pathlib; pathlib.Path('hizli.marker').write_text('x'); "
+               "print('HIZLI 7/7')"]
 AGIR_DOGRULA = ["{py}", "tools/dogrula.py"]
 AGIR_MUTASYON = ["{py}", "tools/mutasyon_bataryasi.py"]
 
@@ -81,6 +84,7 @@ def _defter(kok):
                 "iddia": "hizli satir",
                 "kaynaklar": [{"dosya": "README.md", "alinti": "HIZLI 7/7"}],
                 "durum": "OLCULDU",
+                "girdiler": ["veri"],
                 "komut": HIZLI_KOMUT,
                 "ayikla": "HIZLI (\\d+/\\d+)",
                 "beklenen": "7/7",
@@ -90,6 +94,7 @@ def _defter(kok):
                 "iddia": "agir dogrula",
                 "kaynaklar": [{"dosya": "README.md", "alinti": "AGIR 3/3"}],
                 "durum": "OLCULDU",
+                "girdiler": ["tools/dogrula.py"],
                 "komut": AGIR_DOGRULA,
                 "ayikla": "AGIR (\\d+/\\d+)",
                 "beklenen": "3/3",
@@ -99,6 +104,7 @@ def _defter(kok):
                 "iddia": "agir mutasyon",
                 "kaynaklar": [{"dosya": "README.md", "alinti": "AGIR 3/3"}],
                 "durum": "OLCULDU",
+                "girdiler": ["tools/mutasyon_bataryasi.py"],
                 "komut": AGIR_MUTASYON,
                 "ayikla": "AGIR (\\d+/\\d+)",
                 "beklenen": "3/3",
@@ -107,21 +113,47 @@ def _defter(kok):
     }
 
 
-def _hizli_kanit():
+def _girdi_ozeti(kok, rel):
+    p = kok / rel
+    if p.is_file():
+        return hashlib.sha256(p.read_bytes()).hexdigest()
+    h = hashlib.sha256()
+    for f in sorted(p.rglob("*")):
+        if (not f.is_file() or "__pycache__" in f.parts
+                or f.suffix == ".pyc" or f.name == ".DS_Store"):
+            continue
+        h.update(f.relative_to(p).as_posix().encode("utf-8") + b"\x00")
+        h.update(hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def _girdi_haritasi(kok, defter, idler=None):
     return {
+        k["id"]: {g: _girdi_ozeti(kok, g) for g in k["girdiler"]}
+        for k in defter["iddialar"]
+        if k["durum"] == "OLCULDU" and (not idler or k["id"] in idler)
+    }
+
+
+def _hizli_kanit(kok, defter):
+    harita = _girdi_haritasi(kok, defter, {"IDD-01"})
+    return {
+        "zaman": "2026-11-27T19:15:00Z",
         "olcumler": {
             "IDD-01": {
                 "komut": HIZLI_KOMUT,
                 "rc": 0,
                 "ham": "HIZLI 7/7",
                 "deger": "7/7",
+                "girdi_sha256": harita["IDD-01"],
             }
         }
     }
 
 
-def _tam_kanit():
-    kanit = _hizli_kanit()
+def _tam_kanit(kok, defter):
+    kanit = _hizli_kanit(kok, defter)
+    harita = _girdi_haritasi(kok, defter)
     for eid, komut in (("IDD-02", AGIR_DOGRULA),
                        ("IDD-03", AGIR_MUTASYON)):
         kanit["olcumler"][eid] = {
@@ -129,6 +161,7 @@ def _tam_kanit():
             "rc": 0,
             "ham": "AGIR 3/3",
             "deger": "3/3",
+            "girdi_sha256": harita[eid],
         }
     return kanit
 
@@ -147,13 +180,14 @@ def _kapsam_kok(gecici, ad, metin, istisna=None, dahil=None):
     _kapi_modulu(kok)
     _yaz(kok / "README.md", metin)
     _ozet_yaz(kok)
+    _yaz(kok / "veri" / "deger.txt", "deger=7\n")
     defter = _defter(kok)
     defter["kapsam"] = {"dahil": dahil or ["README.md"],
                         "sayisal_istisna": istisna or []}
     _json_yaz(kok / "tools" / "iddia_defteri.json", defter)
-    _json_yaz(_kanit_yolu(kok, defter), _hizli_kanit())
     _sahte_agir(kok, "dogrula")
     _sahte_agir(kok, "mutasyon_bataryasi")
+    _json_yaz(_kanit_yolu(kok, defter), _hizli_kanit(kok, defter))
     return kok
 
 
@@ -163,11 +197,12 @@ def _hazirla(kok):
     _kapi_modulu(kok)
     _yaz(kok / "README.md", "HIZLI 7/7\nAGIR 3/3\n")
     _ozet_yaz(kok)
+    _yaz(kok / "veri" / "deger.txt", "deger=7\n")
     defter = _defter(kok)
     _json_yaz(kok / "tools" / "iddia_defteri.json", defter)
-    _json_yaz(_kanit_yolu(kok, defter), _hizli_kanit())
     _sahte_agir(kok, "dogrula")
     _sahte_agir(kok, "mutasyon_bataryasi")
+    _json_yaz(_kanit_yolu(kok, defter), _hizli_kanit(kok, defter))
 
 
 def _calistir(kok, *argumanlar):
@@ -285,7 +320,7 @@ def main():
               and "IDD-03" in cikti, cikti)
 
         # Kanit tamamsa varsayilan kosu iki agir komutu da kosar.
-        _json_yaz(_kanit_yolu(kok), _tam_kanit())
+        _json_yaz(_kanit_yolu(kok), _tam_kanit(kok, _defter_oku(kok)))
         r = _calistir(kok)
         cikti = _cikti(r)
         bekle("tam kosu tam kanitta rc=0", r.returncode == 0, cikti)
@@ -426,6 +461,63 @@ def main():
         bekle("kapsam disi dosya yoksa rc=2", r.returncode == 2, _cikti(r))
         bekle("eksik kapsam dosyasi adlandirilir",
               "docs/YOK.md" in _cikti(r), _cikti(r))
+
+        # --- GIRDI HARITASI: olcumden sonra degisen girdi tam kosuyu durdurur.
+        girdi_kok = _kapsam_kok(gecici, "girdi-bayat", temel)
+        _json_yaz(_kanit_yolu(girdi_kok),
+                  _tam_kanit(girdi_kok, _defter_oku(girdi_kok)))
+        for ad in ("hizli.marker", "dogrula.marker",
+                   "mutasyon_bataryasi.marker"):
+            (girdi_kok / ad).unlink(missing_ok=True)
+        (girdi_kok / "veri" / "deger.txt").write_text(
+            "deger=9\n", encoding="utf-8")
+        r = _calistir(girdi_kok)
+        cikti = _cikti(r)
+        bekle("degisen girdi tam kosuda rc=2", r.returncode == 2, cikti)
+        bekle("degisen girdi IDD-01 ile adlandirildi",
+              "GIRDI BAYAT" in cikti and "IDD-01" in cikti
+              and "veri" in cikti, cikti)
+        bekle("degisen girdi HUKUM BAYAT", "HUKUM: BAYAT" in cikti, cikti)
+        bekle("bayat girdide hicbir komut kosmadi",
+              not (girdi_kok / "hizli.marker").exists()
+              and not (girdi_kok / "dogrula.marker").exists()
+              and not (girdi_kok / "mutasyon_bataryasi.marker").exists(),
+              cikti)
+
+        r = _calistir(girdi_kok, "--iz", "IDD-01")
+        cikti = _cikti(r)
+        bekle("--iz bayat girdide rc=2", r.returncode == 2, cikti)
+        bekle("--iz bayat girdiyi adlandirdi",
+              "HUKUM: BAYAT" in cikti and "veri" in cikti, cikti)
+        bekle("--iz bayat girdide komut kosmadi",
+              not (girdi_kok / "hizli.marker").exists(), cikti)
+
+        r = _calistir(girdi_kok, "--yaz")
+        bekle("--yaz degisen girdiyi tazeledi", r.returncode == 0, _cikti(r))
+        r = _calistir(girdi_kok)
+        bekle("tazelenen girdiyle tam kosu rc=0", r.returncode == 0, _cikti(r))
+
+        # Girdi dosyasi kaybolursa sema fail-closed olmali.
+        eksik_girdi = _kapsam_kok(gecici, "girdi-eksik", temel)
+        (eksik_girdi / "tools" / "dogrula.py").unlink()
+        r = _calistir(eksik_girdi, "--hizli")
+        cikti = _cikti(r)
+        bekle("eksik girdi dosyasi rc=2", r.returncode == 2, cikti)
+        bekle("eksik girdi dosyasi adlandirildi",
+              "girdi yok" in cikti and "tools/dogrula.py" in cikti, cikti)
+
+        # Sahte ozet: icerik degismese de kayitli hash uymuyorsa BAYAT.
+        sahte = _kapsam_kok(gecici, "girdi-sahte", temel)
+        _json_yaz(_kanit_yolu(sahte),
+                  _tam_kanit(sahte, _defter_oku(sahte)))
+        sahte_yolu = _kanit_yolu(sahte)
+        sahte_veri = json.loads(sahte_yolu.read_text(encoding="utf-8"))
+        sahte_veri["olcumler"]["IDD-01"]["girdi_sha256"]["veri"] = "0" * 64
+        _json_yaz(sahte_yolu, sahte_veri)
+        r = _calistir(sahte)
+        cikti = _cikti(r)
+        bekle("sahte girdi ozeti rc=2", r.returncode == 2, cikti)
+        bekle("sahte girdi ozeti BAYAT", "HUKUM: BAYAT" in cikti, cikti)
 
     if hatalar:
         print("\nIDDIA OZ-TEST: FAIL — %d/%d" % (len(hatalar), toplam))

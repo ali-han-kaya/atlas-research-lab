@@ -442,7 +442,15 @@ Sözleşme **birebirdir**: satırın tamamı saklanır ve tamamı karşılaştı
 Tek dar istisna, satırın kendi doğası gereği her commit'te değişen
 **provenance** parçasıdır (`commit=<sha>` · `tree=<sha>`); karşılaştırmada
 yalnız bu iki alan normalize edilir, satırın geri kalanı harfi harfine aynı
-olmak zorundadır. Sayısal parçaya indirme yoktur: `T1` kanıtı
+olmak zorundadır.
+
+Her `OLCULDU` satırı `girdiler` alanında komutunun okuduğu dosya ve dizinleri
+taşır. `make iddia-yaz` bunların sha256 özetini `tools/iddia_olcum.json` içine
+yazar. Bir girdi ölçümden sonra değişirse `make iddia` komutları koşmadan
+`GIRDI BAYAT` satırını ve `rc=2` döner; hiçbir satır PASS sayılmaz. Düzeltme
+`make iddia-yaz` ile ham kanıtı ve girdi özetlerini yenilemektir. Dizin girdisi
+ekleme, silme ve içerik değişimini birlikte yakalar; taze klonda mtime checkout
+zamanı olduğu için karşılaştırma içerik özetiyle yapılır. Sayısal parçaya indirme yoktur: `T1` kanıtı
 `OZ-TEST: <N>/<N> gecti · KANIT commit=… tree=…` satırının tamamıdır, böylece
 hangi ağacın ölçüldüğü kanıtta görünür. Kanıt
 bayatsa veya bozulursa satır kırmızıdır; `make iddia-yaz` anlık görüntüyü yeniler.
@@ -512,6 +520,8 @@ hedefinde `IDD=` kısa yolu kullanılır. Komut tek ekranda şu zinciri basar:
   beklenen değeri.
 - **Kaynak:** her `kaynaklar` alıntısının dosyası, satır numarası ve birebir
   metni.
+- **Girdi:** kaydın `girdiler` listesi; ölçümden sonra değişen girdi
+  `BAYAT` olarak adlandırılır ve komut koşmaz.
 - **Komut:** defterdeki komutun çalıştırılabilir biçimi.
 - **Ham kanıt:** `tools/iddia_olcum.json` içindeki saklanan `ham` satırı,
   `rc` ve `deger`.

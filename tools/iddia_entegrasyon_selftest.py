@@ -60,10 +60,17 @@ def _kopyala(kok):
         for kaynak in kayit.get("kaynaklar", []):
             if kaynak.get("dosya"):
                 kaynaklar.add(kaynak["dosya"])
+        # Girdi dosyalari sema denetiminde var olmali; bu vakada komut kosmaz.
+        for girdi in kayit.get("girdiler", []):
+            kaynaklar.add(girdi)
     for rel in sorted(kaynaklar) + list(DESTEK):
+        kaynak = KOK / rel
         hedef = kok / rel
-        hedef.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(KOK / rel, hedef)
+        if kaynak.is_dir():
+            shutil.copytree(kaynak, hedef, dirs_exist_ok=True)
+        else:
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(kaynak, hedef)
 
 
 def _sha(yol):
