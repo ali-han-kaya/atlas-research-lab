@@ -1,5 +1,5 @@
 {
-  "commit": "61431ffb493ba9c552f219deeed298cda9d29162",
+  "commit": "17e58f0f1277a6ea50af6ac0c14d80b6f3ef5661",
   "file_count": 309,
   "files": [
     {
@@ -1241,8 +1241,8 @@
     {
       "mode": "100644",
       "path": "README.en.md",
-      "sha256": "1d31cfa4898edecf83e08dbcf09f4ece0c41fea6b8e91a7db0f3212e1f8aa0ea",
-      "size": 10548
+      "sha256": "a78bd61bc30f9461c2a18567062c5c4b4ec319250147e691817e8c3e7c5fee7e",
+      "size": 10815
     },
     {
       "mode": "100644",
@@ -1349,8 +1349,8 @@
     {
       "mode": "100644",
       "path": "docs/EN/QUICKSTART.md",
-      "sha256": "125e28b5e8623ef602e3921951d87febccf127658b01ca33df386d63ea8c02f0",
-      "size": 14712
+      "sha256": "ce78dde848baf8d1c77b8b1824331e2bd75bcc59ab9f2dc3d7291695e2399979",
+      "size": 14956
     },
     {
       "mode": "100644",
@@ -1451,8 +1451,8 @@
     {
       "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "b7f4d762989dca378c26abeb8fc91e579efe7cf5f9dfeec0a9bc1869b91f3030",
-      "size": 38736
+      "sha256": "56b7fc998c3362aa9abf087c745c0be24457e331fdc66c314cb01b8af9f7b113",
+      "size": 38959
     },
     {
       "mode": "100644",
@@ -1583,7 +1583,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "ed6792d12fe1cab458e6375b9596b7fa806c5de1cb13abfa3764c068266646fe",
+      "sha256": "e42a0ae36bc8c3107379a9b5f3e1d8218968b39c982bac989c31b21eedba3f45",
       "size": 18750
     },
     {
@@ -1607,14 +1607,14 @@
     {
       "mode": "100644",
       "path": "tools/kanit_dogrula.py",
-      "sha256": "24c9eb0b9f3c3f02c796f08a504ade782f835a2bdbcc5df685d360cbf0f6aa61",
-      "size": 12262
+      "sha256": "587bff513e91504e8a4530527d347b5ae4313df4199fd2929ab8c9a6e4c77e6c",
+      "size": 12565
     },
     {
       "mode": "100644",
       "path": "tools/kanit_negatif.py",
-      "sha256": "e3ae900ebc36fc5ca514e3b62ae2d764c580b357371b2bd76ed6baf751a2f0b8",
-      "size": 17461
+      "sha256": "f1a3f192b40209db11096eabfca86f45b085401f38cd238416165fb3b4c44da0",
+      "size": 19206
     },
     {
       "mode": "100644",
@@ -1739,8 +1739,8 @@
     {
       "mode": "100644",
       "path": "tools/mutasyon_bataryasi.py",
-      "sha256": "0f76b274a03a8109d0a71b104289b4c71e7a0f36be8eeccad46e4128e30a0a47",
-      "size": 119522
+      "sha256": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7",
+      "size": 119755
     },
     {
       "mode": "100644",
@@ -1751,7 +1751,7 @@
     {
       "mode": "100644",
       "path": "tools/mutasyon_sonuc.json",
-      "sha256": "770a324ecce6b87c873f6d169b9e659ed30ce0b3de54b9b3f90467ce3c7352fd",
+      "sha256": "491293bcdd6a49a2fac488d4241eb60d9a2be916d42214e7c41a705c81defbdd",
       "size": 54729
     },
     {
@@ -1857,7 +1857,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-12T22:15:06Z",
+  "generated_at": "2026-12-12T23:22:04Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1876,6 +1876,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "d8164fbb72cf32e4d793ef39456069f5f0be2d2c",
-  "tree_sha256": "1ebd68baff2bceac5dc2297e3f89a48058d7032a6308220c794f5c84d6d5d157"
+  "tree": "482f3d755a93a2dc50b36ce9cd8fb23f23708d79",
+  "tree_sha256": "4082621b60a5b267524b04bfb28c1cac3466d3c5cf8984969c2c0be16f46eb70"
 }
