@@ -1,5 +1,5 @@
 {
-  "commit": "a6f35a9864a68a4b7979a20d13f28f7547eceef2",
+  "commit": "61431ffb493ba9c552f219deeed298cda9d29162",
   "file_count": 309,
   "files": [
     {
@@ -17,8 +17,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "baa3b8a2eb34211a1d565100b75340e4fb6f0bd6ed44a2d9dc13fdf455e664a8",
-      "size": 16075
+      "sha256": "e8f8245130951a1681c8813f1906df1b947f61bfff1baa37ff67703244ba8f13",
+      "size": 16131
     },
     {
       "mode": "100644",
@@ -1187,8 +1187,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "ed4e12ed79ac557ae9e8164c9d5b776259d2fb2c15d85f3f5323f04c7758f659",
-      "size": 12320
+      "sha256": "de11913c19d5ef3320767e12a77ff6ed57798657b884c318bbf4607dd0508b8d",
+      "size": 12335
     },
     {
       "mode": "100644",
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "d3cf4c6f442421d08efc4cd160dd4ad2dd61ad0c72e8af784d6cf4a550124b4a",
-      "size": 41058
+      "sha256": "3a7e24370db758934ad35b5d2bbabdabda17e5b032543e9489f7e3e1eaabeb4e",
+      "size": 41118
     },
     {
       "mode": "100644",
@@ -1451,8 +1451,8 @@
     {
       "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "b229ae5d2f4aa4bada9067d631caea234898644b94d7854310f33fc1c1f426cd",
-      "size": 38377
+      "sha256": "b7f4d762989dca378c26abeb8fc91e579efe7cf5f9dfeec0a9bc1869b91f3030",
+      "size": 38736
     },
     {
       "mode": "100644",
@@ -1529,8 +1529,8 @@
     {
       "mode": "100644",
       "path": "tools/dogrula.py",
-      "sha256": "7ac2daacb6d3ee3c3007c564ea2b74a8c651b343238764375e07474000768b1e",
-      "size": 50650
+      "sha256": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
+      "size": 51818
     },
     {
       "mode": "100644",
@@ -1583,7 +1583,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "da4281e325bf476bb6e77ad0ad40b8e288dce91d2c0299a2f85fd260a3c480b0",
+      "sha256": "ed6792d12fe1cab458e6375b9596b7fa806c5de1cb13abfa3764c068266646fe",
       "size": 18750
     },
     {
@@ -1601,20 +1601,20 @@
     {
       "mode": "100644",
       "path": "tools/kanit.py",
-      "sha256": "a207aa438232fb23bcff2f27bd79e1c8ca48456bc3d223344dea72cc87ac0d2f",
-      "size": 32402
+      "sha256": "7b935d33239e0d59b6b45f53233f2e7d59163be1c4f11e5edbd1bab915b11d5f",
+      "size": 34018
     },
     {
       "mode": "100644",
       "path": "tools/kanit_dogrula.py",
-      "sha256": "67995b90a43675a2d6f1836ce99f844d770eb38761241490a71ba632cd2e1bbc",
-      "size": 11146
+      "sha256": "24c9eb0b9f3c3f02c796f08a504ade782f835a2bdbcc5df685d360cbf0f6aa61",
+      "size": 12262
     },
     {
       "mode": "100644",
       "path": "tools/kanit_negatif.py",
-      "sha256": "10812e5fb7fd88f4c619044be0e6cefe4a1d5bdbcb604ae8fb9c957086fb42c6",
-      "size": 16380
+      "sha256": "e3ae900ebc36fc5ca514e3b62ae2d764c580b357371b2bd76ed6baf751a2f0b8",
+      "size": 17461
     },
     {
       "mode": "100644",
@@ -1857,7 +1857,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-12T21:25:27Z",
+  "generated_at": "2026-12-12T22:15:06Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1867,11 +1867,15 @@
     "source": "git ls-tree -r --full-tree HEAD"
   },
   "tool_versions": {
+    "arch": "arm64",
     "git": "git version 2.54.0 (Apple Git-157)",
     "make": "GNU Make 3.81",
+    "os": "Darwin",
+    "pip_freeze_sha256": "d194e076bd91d4d8311e5b1711c5194d2af63c895f317a769c23a1af9f5cdd8b",
     "platform": "macOS-27.2-arm64-arm-64bit",
-    "python": "3.9.6"
+    "python": "3.9.6",
+    "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "16df4dbe3a91a2d4c16be7535ebd1c4dcf4170a0",
-  "tree_sha256": "9d185cbbe5962b9c8b5580888a508bc4b717a1ac38e9468bb734b130c62b6996"
+  "tree": "d8164fbb72cf32e4d793ef39456069f5f0be2d2c",
+  "tree_sha256": "1ebd68baff2bceac5dc2297e3f89a48058d7032a6308220c794f5c84d6d5d157"
 }
