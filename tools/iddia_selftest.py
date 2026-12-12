@@ -127,7 +127,7 @@ def _girdi_ozeti(kok, rel):
     return h.hexdigest()
 
 
-def _girdi_haritasi(kok, defter, idler=None):
+def _girdi_ozet_haritasi(kok, defter, idler=None):
     return {
         k["id"]: {g: _girdi_ozeti(kok, g) for g in k["girdiler"]}
         for k in defter["iddialar"]
@@ -135,10 +135,21 @@ def _girdi_haritasi(kok, defter, idler=None):
     }
 
 
+def _girdi_haritasi(defter):
+    harita = {}
+    for k in defter["iddialar"]:
+        if k["durum"] != "OLCULDU":
+            continue
+        for g in k["girdiler"]:
+            harita.setdefault(g, []).append(k["id"])
+    return harita
+
+
 def _hizli_kanit(kok, defter):
-    harita = _girdi_haritasi(kok, defter, {"IDD-01"})
+    harita = _girdi_ozet_haritasi(kok, defter, {"IDD-01"})
     return {
         "zaman": "2026-11-27T19:15:00Z",
+        "girdi_haritasi": _girdi_haritasi(defter),
         "olcumler": {
             "IDD-01": {
                 "komut": HIZLI_KOMUT,
@@ -153,7 +164,7 @@ def _hizli_kanit(kok, defter):
 
 def _tam_kanit(kok, defter):
     kanit = _hizli_kanit(kok, defter)
-    harita = _girdi_haritasi(kok, defter)
+    harita = _girdi_ozet_haritasi(kok, defter)
     for eid, komut in (("IDD-02", AGIR_DOGRULA),
                        ("IDD-03", AGIR_MUTASYON)):
         kanit["olcumler"][eid] = {
@@ -518,6 +529,58 @@ def main():
         cikti = _cikti(r)
         bekle("sahte girdi ozeti rc=2", r.returncode == 2, cikti)
         bekle("sahte girdi ozeti BAYAT", "HUKUM: BAYAT" in cikti, cikti)
+
+        # --hizli komutu kosmasa da agir satirin girdisini denetler.
+        agir_bayat = _kapsam_kok(gecici, "agir-bayat", temel)
+        _json_yaz(_kanit_yolu(agir_bayat),
+                  _tam_kanit(agir_bayat, _defter_oku(agir_bayat)))
+        (agir_bayat / "tools" / "dogrula.py").write_text(
+            "print('AGIR 3/3')\n", encoding="utf-8")
+        for ad in ("hizli.marker", "dogrula.marker",
+                   "mutasyon_bataryasi.marker"):
+            (agir_bayat / ad).unlink(missing_ok=True)
+        r = _calistir(agir_bayat, "--hizli")
+        cikti = _cikti(r)
+        bekle("--hizli agir girdi bayatligini gorur", r.returncode == 2, cikti)
+        bekle("--hizli agir girdiyi IDD-02 ile adlandirir",
+              "GIRDI BAYAT" in cikti and "IDD-02" in cikti
+              and "tools/dogrula.py" in cikti, cikti)
+        bekle("--hizli bayatta komut kosmaz",
+              not (agir_bayat / "dogrula.marker").exists()
+              and not (agir_bayat / "mutasyon_bataryasi.marker").exists(),
+              cikti)
+
+        # --yaz, komut kendi girdisini degistirdiyse kaniti yazmaz.
+        yaz_degisim = _kapsam_kok(gecici, "yaz-degisim", temel)
+        d = _defter_oku(yaz_degisim)
+        d["iddialar"][0]["komut"] = [
+            "{py}", "-c",
+            "import pathlib; "
+            "pathlib.Path('veri/deger.txt').write_text('deger=9\\n'); "
+            "print('HIZLI 7/7')"]
+        _json_yaz(yaz_degisim / "tools" / "iddia_defteri.json", d)
+        kanit_once = _kanit_yolu(yaz_degisim).read_bytes()
+        r = _calistir(yaz_degisim, "--yaz")
+        cikti = _cikti(r)
+        bekle("--yaz girdi degisimini yakalar", r.returncode == 2, cikti)
+        bekle("--yaz girdi degisimini adlandirir",
+              "olcum sirasinda degisti" in cikti and "IDD-01" in cikti, cikti)
+        bekle("--yaz degisimde kaniti yazmaz",
+              _kanit_yolu(yaz_degisim).read_bytes() == kanit_once, cikti)
+
+        # Ust duzey girdi haritasi defterin tersiyle birebir olmali.
+        harita = _kapsam_kok(gecici, "harita-eksik", temel)
+        _json_yaz(_kanit_yolu(harita),
+                  _tam_kanit(harita, _defter_oku(harita)))
+        harita_yolu = _kanit_yolu(harita)
+        harita_veri = json.loads(harita_yolu.read_text(encoding="utf-8"))
+        harita_veri["girdi_haritasi"].pop("veri")
+        _json_yaz(harita_yolu, harita_veri)
+        r = _calistir(harita)
+        cikti = _cikti(r)
+        bekle("eksik girdi haritasi rc=2", r.returncode == 2, cikti)
+        bekle("eksik girdi haritasi adlandirilir",
+              "girdi_haritasi" in cikti, cikti)
 
     if hatalar:
         print("\nIDDIA OZ-TEST: FAIL — %d/%d" % (len(hatalar), toplam))

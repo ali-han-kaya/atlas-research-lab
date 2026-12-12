@@ -37,8 +37,9 @@ ozet satirinda ayri ayri sayilir, gerekceleri ve "ham kanit yok" durumu
 yaninda basilir.
 
 HIZLI KIP: --hizli, AGIR_BETIKLER'deki (dogrula, mutasyon) komutlari kosmaz;
-bu satirlari ATLANDI basar ve PASS saymaz. --yaz ile birlesemez (kismi anlik
-goruntu tam kaniti silerdi); varsayilan tam kosu aynen kalir.
+bu satirlari ATLANDI basar ve PASS saymaz. Girdi ozetleri ucuz oldugu icin
+agir satirlarin girdisi --hizli'da da denetlenir. --yaz ile birlesemez (kismi
+anlik goruntu tam kaniti silerdi); varsayilan tam kosu aynen kalir.
 
 KAPSAM KAPISI: defter yalniz kendi satirlarini degil kapsamini da denetler.
 README.en.md, README.md, README.tr.md, docs/README.md ve docs/EN/QUICKSTART.md
@@ -563,6 +564,24 @@ def denetle_olcum(defter, olcum, hizli=False):
     if eksik:
         raise DefterHatasi('OLCULDU satiri icin ham kanit yok: %s — '
                            '`make iddia-yaz`' % ', '.join(sorted(eksik)))
+    harita = olcum.get('girdi_haritasi')
+    if not isinstance(harita, dict):
+        raise DefterHatasi('olcum semasi: "girdi_haritasi" yok — '
+                           '`make iddia-yaz`')
+    beklenen_harita = {}
+    for kayit in defter['iddialar']:
+        if kayit['durum'] != 'OLCULDU':
+            continue
+        for girdi in kayit['girdiler']:
+            beklenen_harita.setdefault(girdi, set()).add(kayit['id'])
+    if set(harita) != set(beklenen_harita):
+        raise DefterHatasi('girdi_haritasi: dosya kumesi defterle ayni degil — '
+                           '`make iddia-yaz`')
+    for girdi, idler in harita.items():
+        if (not isinstance(idler, list) or len(idler) != len(set(idler))
+                or set(idler) != beklenen_harita[girdi]):
+            raise DefterHatasi('girdi_haritasi: %s -> %r defterle uyusmuyor'
+                               % (girdi, idler))
     for eid, kanit in kayitlar.items():
         if not isinstance(kanit, dict):
             raise DefterHatasi('%s: olcum kaydi nesne degil' % eid)
@@ -589,12 +608,12 @@ def denetle_olcum(defter, olcum, hizli=False):
                                    % (eid, girdi))
 
 
-def girdi_bayat(defter, olcum, sadece=None, hizli=False):
+def girdi_bayat(defter, olcum, sadece=None):
     """Olcumden sonra degisen girdileri dondur: (zaman, [(ID, yol, once, sonra)]).
 
-    --hizli kosuda agir satirlar atlandigi icin onlarin girdisi de denenmez;
-    tam kosu bu satirlari ayni kapidan gecirir. AG satirlarinin kalici girdi
-    ozeti yoktur; canli kosuda zaten her seferinde olculur.
+    Hash karsilastirmasi ucuzdur; --hizli kipte komutu kosulmayan agir satirin
+    girdisi de denetlenir. AG satirlarinin kalici girdi ozeti yoktur; canli
+    kosuda zaten her seferinde olculur.
     """
     sadece = sadece or set()
     kayitlar = {k['id']: k for k in defter['iddialar']}
@@ -604,8 +623,6 @@ def girdi_bayat(defter, olcum, sadece=None, hizli=False):
         if kayit is None or kayit['durum'] != 'OLCULDU':
             continue
         if sadece and eid not in sadece:
-            continue
-        if hizli and agir_mi(kayit):
             continue
         for girdi in kayit['girdiler']:
             once = kanit['girdi_sha256'][girdi]
@@ -1272,8 +1289,18 @@ def main(argv):
         print('kip: HIZLI — dogrula/mutasyon satirlari atlanir (PASS degil)')
     print()
 
-    if not yaz:
-        zaman, bayat = girdi_bayat(defter, olcum, sadece, hizli)
+    yaz_girdileri = {}
+    if yaz:
+        try:
+            for kayit in defter['iddialar']:
+                if kayit['durum'] == 'OLCULDU':
+                    yaz_girdileri[kayit['id']] = {
+                        g: _girdi_ozeti(g) for g in kayit['girdiler']}
+        except DefterHatasi as e:
+            print('HAM KANIT YAZILMADI: %s' % e)
+            return 2
+    else:
+        zaman, bayat = girdi_bayat(defter, olcum, sadece)
         if bayat:
             bayat_yaz(zaman, bayat)
             return 2
@@ -1305,6 +1332,10 @@ def main(argv):
                                           for g in kayit['girdiler']}
                     except DefterHatasi as e:
                         print('  HAM KANIT YAZILMADI: %s' % e)
+                        return 2
+                    if girdi_ozetleri != yaz_girdileri.get(eid):
+                        print('  HAM KANIT YAZILMADI: %s girdisi olcum '
+                              'sirasinda degisti' % eid)
                         return 2
                     yeni_olcum[eid] = {'komut': kayit['komut'], 'rc': rc,
                                        'ham': ham, 'deger': deger,
@@ -1398,12 +1429,21 @@ def main(argv):
             for s in kalan:
                 print('    · %s: %s' % (s[1], s[4]))
             return 1
+        harita = {}
+        for kayit in defter['iddialar']:
+            if kayit['durum'] != 'OLCULDU':
+                continue
+            for girdi in kayit['girdiler']:
+                harita.setdefault(girdi, []).append(kayit['id'])
         veri = {
             '_aciklama': ('Her OLCULDU iddiasinin son olculen HAM cikti satiri. '
                           'tools/iddia.py bu satirin guncel komut ciktisinda '
-                          'birebir ayni olmasini ve beyanla tutmasini ister.'),
+                          'birebir ayni olmasini ve beyanla tutmasini ister. '
+                          'girdi_haritasi olculen dosya/dizini onu kullanan '
+                          'IDD-* satirlarina baglar.'),
             'zaman': datetime.datetime.now(datetime.timezone.utc)
                              .strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'girdi_haritasi': harita,
             'olcumler': yeni_olcum,
         }
         kanit_yolu.write_text(json.dumps(veri, ensure_ascii=False, indent=2) + '\n',

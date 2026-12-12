@@ -1,6 +1,110 @@
 {
-  "_aciklama": "Her OLCULDU iddiasinin son olculen HAM cikti satiri. tools/iddia.py bu satirin guncel komut ciktisinda birebir ayni olmasini ve beyanla tutmasini ister.",
+  "_aciklama": "Her OLCULDU iddiasinin son olculen HAM cikti satiri. tools/iddia.py bu satirin guncel komut ciktisinda birebir ayni olmasini ve beyanla tutmasini ister. girdi_haritasi olculen dosya/dizini onu kullanan IDD-* satirlarina baglar.",
   "zaman": "2026-12-12T20:14:21Z",
+  "girdi_haritasi": {
+    "tools/dogrula.py": [
+      "IDD-01",
+      "IDD-02",
+      "IDD-03",
+      "IDD-12",
+      "IDD-13",
+      "IDD-14",
+      "IDD-15",
+      "IDD-16",
+      "IDD-17",
+      "IDD-18"
+    ],
+    "KOD_SABLONLAR/scripts/kod_selftest.py": [
+      "IDD-02"
+    ],
+    "ATLAS_SABLONLAR/scripts/atlas_selftest.py": [
+      "IDD-03"
+    ],
+    "tools/mutasyon_bataryasi.py": [
+      "IDD-04",
+      "IDD-05",
+      "IDD-39",
+      "IDD-52",
+      "IDD-56"
+    ],
+    "tools/kapsam.py": [
+      "IDD-06",
+      "IDD-07",
+      "IDD-08",
+      "IDD-09",
+      "IDD-10",
+      "IDD-11",
+      "IDD-53",
+      "IDD-54",
+      "IDD-55"
+    ],
+    "tools/sir_kapisi_selftest.py": [
+      "IDD-18"
+    ],
+    "tools/demo.py": [
+      "IDD-19",
+      "IDD-20",
+      "IDD-21",
+      "IDD-22",
+      "IDD-34",
+      "IDD-35",
+      "IDD-36",
+      "IDD-37",
+      "IDD-40",
+      "IDD-41",
+      "IDD-42",
+      "IDD-43"
+    ],
+    "DENEME": [
+      "IDD-19",
+      "IDD-20",
+      "IDD-21",
+      "IDD-22",
+      "IDD-34",
+      "IDD-35",
+      "IDD-36",
+      "IDD-37",
+      "IDD-40",
+      "IDD-41",
+      "IDD-42",
+      "IDD-43"
+    ],
+    "demo": [
+      "IDD-21",
+      "IDD-22"
+    ],
+    "Makefile": [
+      "IDD-22"
+    ],
+    "ATLAS_SABLONLAR/scripts": [
+      "IDD-23"
+    ],
+    "tools/model_katalog.json": [
+      "IDD-24"
+    ],
+    "ATLAS_SABLONLAR/scripts/olgu_lint.py": [
+      "IDD-33"
+    ],
+    "tools/demo_selftest.py": [
+      "IDD-37"
+    ],
+    "tools/temiz_teslim_selftest.py": [
+      "IDD-40",
+      "IDD-49"
+    ],
+    "tools/model_kimlik.py": [
+      "IDD-44"
+    ],
+    "tools/model_kimlik_istisna.json": [
+      "IDD-44"
+    ],
+    "KOD_SABLONLAR/routing.profiles.json": [
+      "IDD-48"
+    ],
+    "tools/mutasyon_anlatim_kapisi.py": [
+      "IDD-56"
+    ]
+  },
   "olcumler": {
     "IDD-01": {
       "komut": [

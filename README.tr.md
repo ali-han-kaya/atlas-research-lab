@@ -450,7 +450,14 @@ yazar. Bir girdi ölçümden sonra değişirse `make iddia` komutları koşmadan
 `GIRDI BAYAT` satırını ve `rc=2` döner; hiçbir satır PASS sayılmaz. Düzeltme
 `make iddia-yaz` ile ham kanıtı ve girdi özetlerini yenilemektir. Dizin girdisi
 ekleme, silme ve içerik değişimini birlikte yakalar; taze klonda mtime checkout
-zamanı olduğu için karşılaştırma içerik özetiyle yapılır. Sayısal parçaya indirme yoktur: `T1` kanıtı
+zamanı olduğu için karşılaştırma içerik özetiyle yapılır. `--yaz` ölçümden önce
+girdi anlık görüntüsünü alır; komut kendi girdisini değiştirirse kanıtı yazmaz.
+`--hizli` pahalı komutu atlar ama girdi özetini yine denetler.
+
+`tools/iddia_olcum.json` üst düzeyindeki `girdi_haritasi` her ölçülen dosya ve
+dizini onu kullanan `IDD-*` satırlarına bağlar. Harita defterin tersiyle
+birebir aynı olmalıdır; ayrışma `rc=2` ile kırmızıdır. `girdiler` doğrudan
+okunan girdileri adlandırır; dolaylı içe aktarmaların tam kapanışı değildir. Sayısal parçaya indirme yoktur: `T1` kanıtı
 `OZ-TEST: <N>/<N> gecti · KANIT commit=… tree=…` satırının tamamıdır, böylece
 hangi ağacın ölçüldüğü kanıtta görünür. Kanıt
 bayatsa veya bozulursa satır kırmızıdır; `make iddia-yaz` anlık görüntüyü yeniler.
