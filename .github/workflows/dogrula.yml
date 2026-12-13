@@ -283,6 +283,10 @@ jobs:
   # rc=2'si ayri olculur; ikisi ayni sanilirsa sozlesme sessizce kaybolur.
   taze-klon-sozlesmesi:
     name: taze klon sozlesmesi
+    # PR'da origin/main'i klonlamak PR agacini olcmez; yesil bir PR kontrolu
+    # yanlis guvence verirdi. Bu is yayinlanmis main'in canary'sidir; PR
+    # korumasi mevcut `dogrula` isindeki demo adiminda kalir.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -315,6 +319,13 @@ jobs:
           echo "klon HEAD=$head"
           echo "origin/main=$uzak"
           test "$head" = "$uzak"
+
+          # Push'ta klon, kosuyu tetikleyen commit'in kendisi olmali; aksi
+          # halde main ilerlerken yesil kalan bir yaris sessizce olusur.
+          if [ "${GITHUB_EVENT_NAME:-}" = "push" ]; then
+            test "$head" = "$GITHUB_SHA"
+            echo "push commit=$GITHUB_SHA"
+          fi
 
           unset ATLAS_LAB
           test -z "${ATLAS_LAB:-}"

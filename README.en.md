@@ -107,7 +107,7 @@ from the package. CI uploads the receipt as the `atlas-dogrulama-makbuzu`
 artifact.
 | `tools/yayinla.py` | Publication parity: copies only an explicit allowlist from the private lab tree, refuses out-of-scope artefacts, scans for secrets and reports new/changed/deleted files. |
 
-CI runs the runner form of the checks, the mutation battery, scope freshness, dependency audit and the demo assertion in `.github/workflows/dogrula.yml`.
+CI runs the runner form of the checks, the mutation battery, scope freshness, dependency audit and the demo assertion in `.github/workflows/dogrula.yml`. On pushes and scheduled or manual runs, a separate `taze-klon-sozlesmesi` job clones `origin/main` into a temporary directory, removes `ATLAS_LAB`, and checks the demo/yayinla exit codes and prerequisite message; it is a post-merge canary and does not run on pull requests.
 
 ## Honest limits
 
