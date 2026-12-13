@@ -4,20 +4,22 @@ PY_AUDIT ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo $(
 # `make iddia IDD=IDD-48` tek iddia izi; ARGS ile tam iddia bayraklari gecirilebilir.
 IDDIA_ARGS ?= $(if $(IDD),--iz $(IDD),)
 
-.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz-dogrula kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-gecmis sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
+.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-gecmis sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
 
 yardim:
 	@echo "make dogrula   tek giris: bagimlilik on kontrolu + temiz teslim on kontrolu + hijyen + sozdizimi + sir taramasi + kapi oz-testi + uc oz-test (ATLAS_LAB varsa parite)"
 	@echo "make bagimlilik-kontrol  gerekli Python modullerini denetle; eksikse kurulum komutlari ve rc=2"
 	@echo "make dogrula-ci  runner kipi: olculebilen kalemler hukme girer, oz-testler rapor"
-	@echo "make kanit     commit + sha256 kanitini ignored yola ve dogrulama paketini yaz (kanit-cikti/ + kanit-paketi/; tracked attestation'a dokunmaz)"
+	@echo "make kanit     commit + sha256 kanitini ignored yola ve dogrulama paketini yaz (kanit-cikti/ + kanit-paketi/ + MAKBUZ.md; tracked attestation'a dokunmaz)"
 	@echo "make kanit-yaz  tracked attestation.json'i acikca yenile (commit oncesi)"
 	@echo "make proof  PROOF.md'yi attestation, canli komutlar ve CI durumundan uret"
 	@echo "make kanit-dogrula  attestation.json'i gercek commit/agac ile dogrula"
 	@echo "make kanit-negatif  KANIT-00..07 kodlarinin her birini gercek bozulmayla/ortam farkiyla sinar"
 	@echo "make kanit-paket-dogrula  kanit-paketi/ icindeki sema, attestation, manifest ve ham kayitlari dogrula"
 	@echo "make kanit-paket-selftest  paket semasi ve bulgu kimliklerinin sessizce gevşemediğini gecici paketle sinar"
-	@echo "make makbuz-dogrula  kanit-paketi/makbuz.json icindeki komut/rc/ham satir bagini commit/agac kanitina karsi denetle"
+	@echo "make makbuz    kanit-paketi/MAKBUZ.md'yi ayni kanitlardan yeniden uret"
+	@echo "make makbuz-dogrula  kanit-paketi/makbuz.json ve MAKBUZ.md'yi commit/agac kanitina karsi denetle"
+	@echo "make makbuz-selftest  makbuzun deterministik ve elle mudahaleye kapali oldugunu sinar"
 	@echo "make olgu-negatif  OLG-1 negatif kontrol: eksik/bozuk attestation ve 145/146 sinamasi"
 	@echo "make durum-yaz  tek uretilmis DURUM sayfasini yenile (docs/DURUM.md)"
 	@echo "make durum-kontrol  DURUM sayfasi kaynaklara gore bayat mi (CI)"
@@ -97,8 +99,14 @@ kanit-paket-dogrula:
 kanit-paket-selftest:
 	@$(PY) tools/kanit_paketi_selftest.py
 
+makbuz:
+	@$(PY) tools/makbuz.py --yaz
+
 makbuz-dogrula:
 	@$(PY) tools/kanit_paketi_dogrula.py --makbuz
+
+makbuz-selftest:
+	@$(PY) tools/makbuz_selftest.py
 
 kanit-negatif:
 	@$(PY) tools/kanit_negatif.py

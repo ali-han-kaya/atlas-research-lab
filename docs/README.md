@@ -236,6 +236,7 @@ kodlarını `kanit-paketi/` dizinine kaydeder:
 | `attestation.json` | Aynı üretimde yazılan ağaç kanıtının kopyası |
 | `manifest.sha256` | Paketteki dosyaların SHA-256 listesi (`sha256  yol`) |
 | `makbuz.json` | `ATLAS-MAKBUZ/v1`: her komutun argv'si, çıkış kodu, ham çıktı satırı ve log SHA-256'sı |
+| `MAKBUZ.md` | Aynı paketten üretilen tek sayfalık insan-okur makbuz: commit/ağaç, ortam, iddia tablosu ve ham kanıt bağları |
 | `komutlar/` | Her komutun ham stdout/stderr kaydı; adları sıra ve komut kimliğini taşır |
 
 Şema `schemas/atlas-dogrulama-sonuc.schema.json` dosyasındadır. `sonuc.json`
@@ -247,7 +248,10 @@ Paket git'e eklenmez (`.gitignore`); taşımak için dizini kopyalamak yeterlidi
 `make kanit-dogrula` ile commit ve ağaca bağlanır. `makbuz.json`, aynı üretimde
 koşan her komutun argv'sini, çıkış kodunu ve ham çıktı satırını commit/ağaç
 kanıtına bağlar; `make makbuz-dogrula` bu bağı `sonuc.json`, attestation ve
-`komutlar/` loglarıyla çapraz denetler (`PAKET-07..10`).
+`komutlar/` loglarıyla çapraz denetler (`PAKET-07..10`). `MAKBUZ.md` aynı
+kaynaklardan üretilen tek sayfalık insan-okur makbuzdur; elle düzenlenmez,
+`make makbuz` yeniler ve `make makbuz-dogrula` dosyayı yeniden üretip birebir
+karşılaştırır. CI bu dosyayı `atlas-dogrulama-makbuzu` artifact'ına yükler.
 
 Bir komut başarısız olursa paket yine yazılır, `verdict` `FAIL` olur ve
 `make kanit` sıfır olmayan kodla çıkar. Varsayılan `make kanit` tracked
@@ -263,7 +267,7 @@ make kanit-paket-dogrula
 make makbuz-dogrula
 ```
 
-Bu komut `kanit-paketi/` dizinini tek başına okumaz; dört kanıt katmanını
+Bu komut `kanit-paketi/` dizinini tek başına okumaz; kanıt katmanlarını
 birbirine bağlar:
 
 1. `sonuc.json`, `schemas/atlas-dogrulama-sonuc.schema.json` ile JSON Schema
@@ -275,11 +279,15 @@ birbirine bağlar:
 4. Her `komutlar/NN-<id>.stdout.txt` ve `.stderr.txt`, `sonuc.json` içindeki
    komut kaydıyla; çıkış kodu, bayt sayısı, SHA-256 ve `finding_ids` ile
    karşılaştırılır.
+5. `MAKBUZ.md`, aynı kanıtlardan yeniden üretilir ve bayt bayt karşılaştırılır;
+   elle eklenen satır veya değişen ham iddia satırı kırmızı olur.
 
 Başarılı doğrulama şu iki satırı basar:
 
 ```text
 PASS PAKET commit=<paket commit> komut=3 dosya=9
+PASS MAKBUZ
+MAKBUZ.md: TEMIZ — paketteki kanitlardan birebir yeniden uretildi.
 PAKET: TEMIZ — sonuc semasi, attestation, manifest ve ham komut kayitlari tutuyor.
 ```
 
@@ -287,8 +295,9 @@ PAKET: TEMIZ — sonuc semasi, attestation, manifest ve ham komut kayitlari tutu
 herhangi bir hash tutmuyorsa sıfır olmayan kodla çıkar. `jsonschema` bağımlılığı
 `requirements-dev.txt` içinde sabittir; `make kur` sonrası kurulum yeterlidir.
 
-CI bu paketi `dogrula` işinde üretir ve `atlas-kanit-paketi` adıyla artifact
-olarak yükler. CI üretimi varsayılan `make kanit` ile yapılır; çıktı ignored
+CI bu paketi `dogrula` işinde üretir; `atlas-kanit-paketi` artifact'ı bütün
+paketi, `atlas-dogrulama-makbuzu` artifact'ı tek sayfalık makbuzu taşır. CI
+üretimi varsayılan `make kanit` ile yapılır; çıktı ignored
 `kanit-cikti/attestation.json`a gider, böylece izlenen `attestation.json`
 değişmez. Paket doğrulanmadan
 ve `git status --porcelain --untracked-files=no` temiz görülmeden artifact
@@ -298,6 +307,7 @@ adımına geçilmez. İndirme ve aynı commit'te doğrulama:
 RUN_ID=$(gh run list --workflow=dogrula.yml --branch=main --limit=1 --json databaseId --jq '.[0].databaseId')
 INDIR=$(mktemp -d)
 gh run download "$RUN_ID" -n atlas-kanit-paketi -D "$INDIR"
+gh run download "$RUN_ID" -n atlas-dogrulama-makbuzu -D "$INDIR/makbuz"
 python3 tools/kanit_paketi_dogrula.py --paket "$INDIR"
 ```
 
@@ -305,7 +315,8 @@ Artifact, `sonuc.json` içindeki commit'e bağlıdır; farklı bir HEAD'de paket
 attestation'ı `KANIT-05` ile kırmızı olur. Üçüncü kişi kendi klonunda önce
 `git fetch && git checkout <sonuc.json commit>` yapmalı, sonra yukarıdaki
 doğrulamayı koşmalıdır. `gh` yoksa artifact GitHub Actions çalışma sayfasındaki
-**Artifacts → `atlas-kanit-paketi`** bağlantısından da indirilebilir.
+**Artifacts → `atlas-kanit-paketi`** veya **Artifacts → `atlas-dogrulama-makbuzu`**
+bağlantısından da indirilebilir.
 
 **Seçim — yol 1:** `OLG-1` emekliye ayrılmadı. `olgu_lint`, yalnız bu kamu
 ağacındaki `attestation.json` dosyasını `tools/kanit_dogrula.py` ile doğrular ve

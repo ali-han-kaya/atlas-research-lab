@@ -392,7 +392,7 @@
       "ham": "rc=2",
       "deger": "2",
       "girdi_sha256": {
-        "Makefile": "de11913c19d5ef3320767e12a77ff6ed57798657b884c318bbf4607dd0508b8d",
+        "Makefile": "c74b8448438712718931d9491c923e362a19a33e3269167fc17fae4b96aee12a",
         "demo": "1bff7623c7ee3893d9e01f2967aaacc175298fd5ca39646f0dbe8ca39a65a134",
         "tools/demo.py": "55ea44acb5b9ea2fc7b1de0942c84ff14836862e58f98b57172e61526f72bd64",
         "DENEME": "9e4a5e657d4b026c50bdea7f58f9b88988026b421023c4f9273d7968446a2ecb"
@@ -562,7 +562,7 @@
         "--kontrol"
       ],
       "rc": 0,
-      "ham": "MODEL KIMLIK: PASS — 1 emekli kimlik · aday=1939 dosya · taranan=310 dosya · incelenmedi=0 dosya (onayli=0 · onaysiz=0) · gorulmedi=1629 dosya (5 gerekce) · onay=1 kayit · aktif=0",
+      "ham": "MODEL KIMLIK: PASS — 1 emekli kimlik · aday=1941 dosya · taranan=312 dosya · incelenmedi=0 dosya (onayli=0 · onaysiz=0) · gorulmedi=1629 dosya (5 gerekce) · onay=1 kayit · aktif=0",
       "deger": "0/0/0/1",
       "girdi_sha256": {
         "tools/model_kimlik.py": "350380a1c76ad964a569c1f47f34a8b1fd7d12a88b8c34687c49eee537a28a13",

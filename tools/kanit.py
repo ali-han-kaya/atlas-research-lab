@@ -12,6 +12,7 @@ dosyasini kapsamaz; boylece commit/hash dongusu olusmaz.
   kanit-paketi/attestation.json  agac kanitinin kopyasi
   kanit-paketi/manifest.sha256  paket dosyalarinin SHA-256 manifesti
   kanit-paketi/makbuz.json      ATLAS-MAKBUZ/v1: komut/rc/ham satir baglantisi
+  kanit-paketi/MAKBUZ.md        tek sayfalik insan-okur dogrulama makbuzu
   kanit-paketi/komutlar/        komut stdout/stderr kayitlari
 
 Paket, attestation yazildiktan SONRA dogrulama komutlarini kosar. Boylece T1
@@ -60,6 +61,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
+if str(KOK) not in sys.path:
+    sys.path.insert(0, str(KOK))
+from tools.makbuz import makbuz_yaz  # noqa: E402
+
 SEMA = "ATLAS-KANIT/v1"
 SEMA_SONUC = "ATLAS-DOGRULAMA/v1"
 ATTESTATION = "attestation.json"
@@ -763,6 +768,7 @@ def paket_yaz(paket, attestation_metni, attestation_verisi_, komutlar):
     (paket / MAKBUZ).write_text(
         json.dumps(makbuz, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8")
+    makbuz_yaz(paket)
 
     satirlar = []
     for yol in sorted(paket.rglob("*")):

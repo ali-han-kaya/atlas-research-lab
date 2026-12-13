@@ -285,6 +285,8 @@
     "tools/katalog_yenile.py",
     "tools/katalog_yenile_selftest.py",
     "tools/kural_katalogu.py",
+    "tools/makbuz.py",
+    "tools/makbuz_selftest.py",
     "tools/model_katalog.json",
     "tools/model_katalog_uret.py",
     "tools/model_katalog_uret_selftest.py",

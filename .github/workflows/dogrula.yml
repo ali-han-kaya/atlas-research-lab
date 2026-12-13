@@ -240,10 +240,19 @@ jobs:
       - name: Kanit paketi oz-testi
         run: make kanit-paket-selftest
 
+      # Makbuz uretimi elle yazilmaz; ayni paket kaynaklarindan birebir
+      # yeniden uretilebiliyorsa gecerlidir.
+      - name: Makbuz oz-testi
+        run: make makbuz-selftest
+
       # Makbuz, her komutun argv'sini, cikis kodunu ve ham satirini ayni
-      # paketteki sonuc.json, attestation ve komut loglariyla birlestirir.
+      # paketteki sonuc.json, attestation ve komut loglariyla birlestirir;
+      # MAKBUZ.md ayrica paketteki kanitlardan birebir yeniden uretilir.
       - name: Dogrulama makbuzunu denetle
         run: make makbuz-dogrula
+
+      - name: Tek sayfalik makbuz var
+        run: test -s kanit-paketi/MAKBUZ.md
 
       # Paket uretimi izlenen agacta degisiklik birakmamali.
       - name: Kanit paketi commit'i kirletmedi
@@ -256,6 +265,15 @@ jobs:
         with:
           name: atlas-kanit-paketi
           path: kanit-paketi/
+          if-no-files-found: error
+          retention-days: 14
+
+      # Tek sayfalik makbuz ayri artifact: paket indirmeden de okunabilir.
+      - name: Dogrulama makbuzunu artifact olarak yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-dogrulama-makbuzu
+          path: kanit-paketi/MAKBUZ.md
           if-no-files-found: error
           retention-days: 14
 

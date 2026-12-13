@@ -51,6 +51,13 @@ corrupt, `OLG-1` fails rather than being reported as not run. See *OLG-1 and
 tree evidence* in the Turkish README. Current generated values are in
 [`docs/DURUM.md`](../DURUM.md); numbers are not maintained by hand.
 
+The same `make kanit` run writes a one-page `MAKBUZ.md` receipt: commit/tree,
+environment fingerprint, the measured claim table and raw-evidence links from
+the package. `make makbuz` regenerates it from those inputs, and
+`make makbuz-dogrula` rebuilds it byte-for-byte, so a hand-edited receipt is
+red. CI uploads it as the `atlas-dogrulama-makbuzu` artifact next to the full
+package.
+
 **Raw tree scan in CI.** The workflow invokes the scanner directly before
 `make dogrula-ci`:
 

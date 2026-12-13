@@ -7,6 +7,7 @@ sonra yalnız geçici kopyalarda:
   * `sonuc.json` şemasını bozar       -> PAKET-01
   * komutun `finding_ids` kümesini bozar -> PAKET-05
   * üst düzey `findings` kümesini bozar  -> PAKET-06
+  * `MAKBUZ.md` dosyasını ve manifest satırını siler -> makbuz reddi
 beklentisini sınar. Ana ağaç ve kök attestation değişmemelidir.
 
 Kullanım: python3 tools/kanit_paketi_selftest.py
@@ -205,6 +206,27 @@ def main():
                     manifest is not None and manifest.returncode == 1
                     and "FAIL PAKET-03" in manifest_metin,
                     manifest_hatasi or manifest_metin,
+                )
+
+                makbuz_md_paket = kok / "eksik-makbuz-md"
+                shutil.copytree(paket, makbuz_md_paket)
+                (makbuz_md_paket / "MAKBUZ.md").unlink()
+                md_manifest = makbuz_md_paket / "manifest.sha256"
+                md_satirlar = [
+                    satir for satir in md_manifest.read_text(
+                        encoding="utf-8").splitlines()
+                    if not satir.endswith("  MAKBUZ.md")
+                ]
+                md_manifest.write_text(
+                    "\n".join(md_satirlar) + "\n", encoding="utf-8")
+                md_sonuc, md_hatasi = dogrula(makbuz_md_paket)
+                md_metin = cikti(md_sonuc)
+                bekle(
+                    "eksik MAKBUZ.md reddedilir",
+                    md_sonuc is not None and md_sonuc.returncode == 1
+                    and "FAIL PAKET" in md_metin
+                    and "MAKBUZ" in md_metin,
+                    md_hatasi or md_metin,
                 )
     finally:
         att_sonra = sha256(att_yolu)

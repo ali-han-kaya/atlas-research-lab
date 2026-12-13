@@ -404,18 +404,29 @@ def paket_guvenlik_testleri(bekle):
 
         # Kendi urettigimiz gecerli paket kabul edilir ve yeniden yazilabilir.
         paket = kok / "gecti"
+        ortam = {
+            "python": "test", "os": "test", "arch": "test",
+            "platform": "test",
+            "requirements_dev_sha256": "1" * 64,
+            "pip_freeze_sha256": "2" * 64,
+            "make": "test", "git": "test",
+        }
         att_metni = json.dumps({
             "schema": "ATLAS-KANIT/v1",
             "commit": "a" * 40,
             "tree": "b" * 40,
             "tree_sha256": "c" * 64,
+            "file_count": 1,
             "files": [],
+            "tool_versions": ortam,
         }, ensure_ascii=False, indent=2) + "\n"
         att_verisi = {
             "commit": "a" * 40,
             "tree": "b" * 40,
             "tree_sha256": "c" * 64,
+            "file_count": 1,
             "files": [],
+            "tool_versions": ortam,
         }
         komutlar = [("selftest", ["true"], 0, "PASS selftest\n", "", 1, None)]
         try:

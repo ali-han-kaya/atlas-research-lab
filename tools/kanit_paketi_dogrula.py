@@ -16,6 +16,7 @@ icindeki kanitlari birbirine baglayarak dogrular:
   PAKET-08  makbuz kalemi sonuc.json komutuyla uyusmuyor
   PAKET-09  ham satir logda birebir yok veya hash tutmuyor
   PAKET-10  makbuz manifestte yok/hash tutmuyor
+  MAKBUZ.md paketteki kanitlardan yeniden uretilemiyor veya elle degismis
 
 Kullanim:
   python3 tools/kanit_paketi_dogrula.py
@@ -226,6 +227,22 @@ def makbuz_dogrula(paket, sonuc, at, manifest):
     return True
 
 
+def makbuz_md_dogrula(paket):
+    """MAKBUZ.md paketteki kanitlardan birebir yeniden uretilebiliyor mu."""
+    r = subprocess.run(
+        [sys.executable, str(KOK / "tools" / "makbuz.py"),
+         "--paket", str(paket), "--kontrol"],
+        cwd=str(KOK), capture_output=True, text=True)
+    metin = (r.stdout or "") + (r.stderr or "")
+    if r.returncode != 0:
+        hata("PAKET", "MAKBUZ_MD — makbuz.md kaynaklardan uretilemiyor")
+        for satir in metin.splitlines()[-4:]:
+            print("  | " + satir[:240])
+        return False
+    print("PASS MAKBUZ-MD")
+    return True
+
+
 def main():
     ap = argparse.ArgumentParser(description="ATLAS kanit paketini dogrula")
     ap.add_argument("--paket", default=str(KOK / "kanit-paketi"),
@@ -417,8 +434,11 @@ def main():
             hata("PAKET-03", "MANIFEST_HASH — %s" % rel)
             return 1
 
-    if a.makbuz and not makbuz_dogrula(paket, sonuc, at, manifest):
-        return 1
+    if a.makbuz:
+        if not makbuz_dogrula(paket, sonuc, at, manifest):
+            return 1
+        if not makbuz_md_dogrula(paket):
+            return 1
 
     print("PASS PAKET commit=%s komut=%d dosya=%d"
           % (sonuc["commit"], len(komutlar), len(manifest)))

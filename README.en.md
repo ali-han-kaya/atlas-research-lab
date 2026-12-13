@@ -99,6 +99,12 @@ those numbers into prose.
 | `./demo` | Reproduces the frozen `DENEME/` contradiction: the manifest claims more fixes than the master text contains, while the frozen gate says `PASS`. The expected result is a red verdict. |
 | `make iddia` | Re-measures the numeric claims printed in the public docs and requires each stored raw output line to match the current output **verbatim**. A mismatch is named by `IDD-*`. It does not change the `make dogrula` verdict. The scope gate is default-deny: every numeric token must be quoted in the ledger or covered by a narrow justified exception unless it is a structural identity, version, date/time, exit code, pure table cell, sequence/range, or command option. The whole line is stored, never just the numeric part; the only normalisation is the line's own variable provenance (`commit=<sha>` · `tree=<sha>`), so the `T1` evidence is the full `OZ-TEST: … KANIT commit=… tree=…` line. |
 | `make kanit` / `make kanit-yaz` / `make kanit-paket-dogrula` / `make makbuz-dogrula` | `make kanit` produces the attestation in the ignored `kanit-cikti/` path and a portable package containing the commit/tree attestation, command exit codes, finding IDs, raw command logs and a SHA-256 manifest; tracked `attestation.json` is refreshed only by the explicit `make kanit-yaz` target. `makbuz.json` binds each command's argv, exit code and raw output line to the commit/tree attestation; `make makbuz-dogrula` cross-checks it against the package logs and manifest. CI uploads it as the `atlas-kanit-paketi` artifact. |
+
+The same `make kanit` run also writes `MAKBUZ.md`, a one-page human-readable receipt
+with commit/tree, environment, the measured claim table and raw-evidence links;
+`make makbuz` regenerates it, and `make makbuz-dogrula` rebuilds it byte-for-byte
+from the package. CI uploads the receipt as the `atlas-dogrulama-makbuzu`
+artifact.
 | `tools/yayinla.py` | Publication parity: copies only an explicit allowlist from the private lab tree, refuses out-of-scope artefacts, scans for secrets and reports new/changed/deleted files. |
 
 CI runs the runner form of the checks, the mutation battery, scope freshness, dependency audit and the demo assertion in `.github/workflows/dogrula.yml`.
