@@ -1,5 +1,5 @@
 {
-  "commit": "7d3f7fe1d91e83af7117c54a772c0646907702b3",
+  "commit": "687ef1d55fa95ef05b05cde711f64e77aa4e4c38",
   "file_count": 311,
   "files": [
     {
@@ -1451,8 +1451,8 @@
     {
       "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "ac69bbf1404b10c54c9a7a0e46601e0bff41ae09a094cb6c4ab35575d34db9ba",
-      "size": 39779
+      "sha256": "5f6ec11f66a22489678fd4018f62eef4bbe0b6fe4903c17fca56bf6669b06df4",
+      "size": 39791
     },
     {
       "mode": "100644",
@@ -1571,8 +1571,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia_defteri.json",
-      "sha256": "c0d8007c9679e4f91c16e2a7702009fff0e759a202f6fea42a4977c471d664c5",
-      "size": 52446
+      "sha256": "1cd89774870c1a9f1f4d80e9a21e182e84f772cca6891005f943661c8916dd21",
+      "size": 52287
     },
     {
       "mode": "100644",
@@ -1869,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T00:18:16Z",
+  "generated_at": "2026-12-13T00:39:17Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "8cdb68768637d1ee246a184668a21c0ca136864c",
-  "tree_sha256": "e7ec3ce0dfbd1e78cd194b685de69a9a08994b1bdb223d98820fe2e57382ef0e"
+  "tree": "34a34344639100916dd38ca3e11382481a9fcabc",
+  "tree_sha256": "d687321658901ed91344105c7fb95e2a263b337591b78704b56aa3be2794ef13"
 }
