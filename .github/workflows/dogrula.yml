@@ -277,6 +277,84 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Elle dogrulanan taze klon sozlesmesini her kosuda yeniden kurar:
+  # klon kaynagi origin/main'dir, ATLAS_LAB yoktur ve yayin on kosulu
+  # gercekten kirmizi doner. Demo'nun rc=1'i ile make sarmalayicisinin
+  # rc=2'si ayri olculur; ikisi ayni sanilirsa sozlesme sessizce kaybolur.
+  taze-klon-sozlesmesi:
+    name: taze klon sozlesmesi
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: origin/main taze klonda demo ve yayin on kosulu
+        shell: bash
+        env:
+          # Kasitli olarak tanimli baslatilir; asagida kaldirildigi ve
+          # make yayinla'nin bu degiskene dayanmadigi bu adimda olculur.
+          ATLAS_LAB: /tmp/atlas-lab-bu-testte-kaldirilir
+        run: |
+          set -euo pipefail
+
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          repo_url="$(git remote get-url origin)"
+          git clone --quiet --depth 1 --branch main --single-branch \
+            "$repo_url" "$tmp/repo"
+          cd "$tmp/repo"
+
+          head="$(git rev-parse HEAD)"
+          uzak="$(git rev-parse refs/remotes/origin/main)"
+          echo "klon HEAD=$head"
+          echo "origin/main=$uzak"
+          test "$head" = "$uzak"
+
+          unset ATLAS_LAB
+          test -z "${ATLAS_LAB:-}"
+          echo "ATLAS_LAB kaldirildi"
+
+          # Kanonik ./demo kendi rc'sini dogrudan tasir: rc=1 beklenir.
+          set +e
+          demo_out="$(./demo 2>&1)"
+          demo_rc=$?
+          set -e
+          printf '%s\n' "$demo_out"
+          echo "kanonik ./demo rc=$demo_rc"
+          test "$demo_rc" -eq 1
+          grep -Fq "BEKLENEN KIRMIZI" <<< "$demo_out"
+          ! grep -Fq "FIKSTUR DEGISTI" <<< "$demo_out"
+
+          # make her tarif hatasinda 2 doner; demo'nun 1'i sarmalayicida 2 olur.
+          set +e
+          make_demo_out="$(make demo 2>&1)"
+          make_demo_rc=$?
+          set -e
+          printf '%s\n' "$make_demo_out"
+          echo "make demo rc=$make_demo_rc"
+          test "$make_demo_rc" -eq 2
+          grep -Fq "BEKLENEN KIRMIZI" <<< "$make_demo_out"
+
+          # ATLAS_LAB yokken make hedefi once net on kosul mesajini basmali ve
+          # rc=2 ile durmali; yayin planina hic girmemeli.
+          set +e
+          yayin_out="$(make yayinla 2>&1)"
+          yayin_rc=$?
+          set -e
+          printf '%s\n' "$yayin_out"
+          echo "make yayinla rc=$yayin_rc"
+          test "$yayin_rc" -eq 2
+          grep -Fq "ATLAS_LAB degiskeni gerekli" <<< "$yayin_out"
+          ! grep -Fq "YAYIN PLANI" <<< "$yayin_out"
+
+          echo "PASS: taze klon sozlesmesi"
+
   iddia:
     name: iddia defteri
     if: github.event_name == 'push' || github.event_name == 'pull_request'
