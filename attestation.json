@@ -1,5 +1,5 @@
 {
-  "commit": "1dfdff3418d6a073a84d24abdaafea7037a24dcc",
+  "commit": "27dc64d27b6d70753c23565ecddcdc4f1ec9fa91",
   "file_count": 311,
   "files": [
     {
@@ -1307,8 +1307,8 @@
     {
       "mode": "100644",
       "path": "docs/DERSLER_v1_2026-08-30.md",
-      "sha256": "8a4d80330e7d9dd4221fe478ac6e503925c9594b81751aed29af640c9a0ef7c2",
-      "size": 528043
+      "sha256": "6ec4b4c15fe9d2c75b285e6f25a7a7fb7fa00a402907ff243b8f582007d12c5d",
+      "size": 529532
     },
     {
       "mode": "100644",
@@ -1869,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T22:48:50Z",
+  "generated_at": "2026-12-13T22:51:58Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "06a6d9267c98d96baf93dd8a07902d11490f825a",
-  "tree_sha256": "c243e0dce05ea625d52c3e33c1263eeb33acce274f306ad8e22fe38bdc400a80"
+  "tree": "352521c34b3999a81d9f90efb7ca4bac45e0a473",
+  "tree_sha256": "a63e9925276a80d66798328b739589ba7622b61e2a5c0bb205e1885c6911da43"
 }
