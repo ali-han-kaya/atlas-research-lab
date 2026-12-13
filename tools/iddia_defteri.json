@@ -586,11 +586,11 @@
     },
     {
       "id": "IDD-15",
-      "iddia": "H2 python sozdizimi dosya sayisi 92",
+      "iddia": "H2 python sozdizimi dosya sayisi 94",
       "kaynaklar": [
         {
           "dosya": "docs/DURUM.md",
-          "alinti": "| Python dosya sayısı (H2) | 92 |"
+          "alinti": "| Python dosya sayısı (H2) | 94 |"
         }
       ],
       "durum": "OLCULDU",
@@ -599,7 +599,7 @@
         "tools/dogrula.py",
         "--json"
       ],
-      "beklenen": "92",
+      "beklenen": "94",
       "kapi": {
         "kontrol": "H2"
       },

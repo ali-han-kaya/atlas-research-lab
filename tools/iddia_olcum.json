@@ -295,8 +295,8 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "dogrula H2 PASS 92",
-      "deger": "92",
+      "ham": "dogrula H2 PASS 94",
+      "deger": "94",
       "girdi_sha256": {
         "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
       }

@@ -128,9 +128,14 @@ def _iddia_verisi(metin):
             continue
         durum, kimlik, kalan = m.groups()
         deger = "—"
-        eslesme = re.search(r"\s{2,}(\S+)\s+=\s+(\S+)\s*$", kalan)
+        eslesme = re.search(r"(\S+)\s+=\s+(\S+)\s*$", kalan)
+        if not eslesme:
+            eslesme = re.search(r"\bolcum\s*=?\s*(\S+)\s*$", kalan)
         if eslesme:
-            deger = eslesme.group(2)
+            deger = eslesme.group(2) if eslesme.lastindex == 2 \
+                else eslesme.group(1)
+        elif durum == "PASS" and kalan.rstrip().endswith("OLGU-LINT PASS"):
+            deger = "OLGU-LINT PASS"
         iddialar.append((kimlik, durum, deger))
     iddialar.sort(key=lambda x: x[0])
     m = re.search(
