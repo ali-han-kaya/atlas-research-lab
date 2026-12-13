@@ -1,5 +1,5 @@
 {
-  "commit": "8a761b7eda6866e2b97f088113e4e8a9a4a0e6ba",
+  "commit": "b5feb1a68349dbae0cab57c5d5c994d358413c64",
   "file_count": 316,
   "files": [
     {
@@ -1883,8 +1883,8 @@
     {
       "mode": "100644",
       "path": "tools/yayin_manifesti_dogrula.py",
-      "sha256": "ff327361c8bb7639e571a885e7cbeed7e34b042d6cbd59c3a4588338a76eb9a4",
-      "size": 6973
+      "sha256": "5b32fbbb2821551c7a5bd1ba70dde242d879093d2b13c7919ca27e83e203192e",
+      "size": 6986
     },
     {
       "mode": "100644",
@@ -1899,7 +1899,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T23:50:14Z",
+  "generated_at": "2026-12-13T23:51:21Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1918,6 +1918,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "f55aa69f73e7017135c088b49578e34ca11e300e",
-  "tree_sha256": "59e1c39a4a18e41cdc0d47a6f9c3e4f715ab263720a545cc67475ac2f1f00edd"
+  "tree": "8a8e5d2d15e23dc26cb0163f1dc156b2fdb13187",
+  "tree_sha256": "ea50137cf17c25b89c1e93151434769b3b8a52f79236da08369b65ad094c4ef2"
 }
