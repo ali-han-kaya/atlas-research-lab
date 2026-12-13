@@ -1,5 +1,5 @@
 {
-  "commit": "60e0e2c5f99b50c90cd3b1b51da1d4ec11a75845",
+  "commit": "306d06e029907a999c799957d658b21949e14c31",
   "file_count": 311,
   "files": [
     {
@@ -17,8 +17,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "075501922caa82cf40295e3f88a02e0530d2120a75c9f43da55bc62a94d937af",
-      "size": 16799
+      "sha256": "1802586c67c0c0181ab1decc82998407b6c7684cdcef503cfc7c83e3bde9f3fd",
+      "size": 19513
     },
     {
       "mode": "100644",
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "afd2c40c37373d4a702722c386d6905fdf2212612daab03b802b7a980a2a660c",
-      "size": 41596
+      "sha256": "6279511e284701daa95ca9a2b68c12b65ac98d02a1137d487b51931416de2363",
+      "size": 41620
     },
     {
       "mode": "100644",
@@ -1869,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T01:06:18Z",
+  "generated_at": "2026-12-13T01:50:04Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "113a5b5a75f2bd578df4d2f715bcbb1cac6b9e4b",
-  "tree_sha256": "5f0ba82d1a08bb60e52443d5eb00ba8f1a9d67d3ed04a9d7c6dc867bb50d5648"
+  "tree": "1b4cb4a619d0aee0d88196641b5684572ba1e9c6",
+  "tree_sha256": "e72ff7afcbf517a9cd2a71e81b5b7d513d7ec052469c3779c00a1c7176848cec"
 }
