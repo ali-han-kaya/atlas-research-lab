@@ -285,9 +285,9 @@ birbirine bağlar:
 Başarılı doğrulama şu iki satırı basar:
 
 ```text
-PASS PAKET commit=<paket commit> komut=3 dosya=9
 PASS MAKBUZ
 MAKBUZ.md: TEMIZ — paketteki kanitlardan birebir yeniden uretildi.
+PASS PAKET commit=<paket commit> komut=<komut> dosya=<dosya>
 PAKET: TEMIZ — sonuc semasi, attestation, manifest ve ham komut kayitlari tutuyor.
 ```
 
