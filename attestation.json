@@ -1,5 +1,5 @@
 {
-  "commit": "e94df3bf12e9c2373cc0b6a27dc83fe160c41b1b",
+  "commit": "1dfdff3418d6a073a84d24abdaafea7037a24dcc",
   "file_count": 311,
   "files": [
     {
@@ -1307,8 +1307,8 @@
     {
       "mode": "100644",
       "path": "docs/DERSLER_v1_2026-08-30.md",
-      "sha256": "9a0ce80a3b949bd6056bf56417f73158ac5d25ad39c24fd9e186be78cdc5a1fe",
-      "size": 528129
+      "sha256": "8a4d80330e7d9dd4221fe478ac6e503925c9594b81751aed29af640c9a0ef7c2",
+      "size": 528043
     },
     {
       "mode": "100644",
@@ -1859,8 +1859,8 @@
     {
       "mode": "100644",
       "path": "tools/yayinla.py",
-      "sha256": "010e6b1d23031f251f927f028aae3b73c44a8ed671cd124e3adaf71f59de72b7",
-      "size": 17227
+      "sha256": "a7c0c1a5b46c9078da44c14c3446c8d542087ad009e074be0c46f256bd890216",
+      "size": 18907
     },
     {
       "mode": "100644",
@@ -1869,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T22:33:43Z",
+  "generated_at": "2026-12-13T22:48:50Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "fb171fe8bbdab0438cfd216dceb685c492ead2c3",
-  "tree_sha256": "2adae61c4ced0d2eb126e07279b21ce6c1bd9c6adf7275032fc9a999f2ecc936"
+  "tree": "06a6d9267c98d96baf93dd8a07902d11490f825a",
+  "tree_sha256": "c243e0dce05ea625d52c3e33c1263eeb33acce274f306ad8e22fe38bdc400a80"
 }
