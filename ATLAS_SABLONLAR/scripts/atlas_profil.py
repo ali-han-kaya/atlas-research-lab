@@ -32,5 +32,5 @@ def profil(kok):
 
 
 def kamu_agaci(kok):
-    """Kamu agaci ise True; ozel agac ise False."""
+    """Kamu agaci ise True; yerel profil ise False."""
     return profil(kok) == "kamu"
