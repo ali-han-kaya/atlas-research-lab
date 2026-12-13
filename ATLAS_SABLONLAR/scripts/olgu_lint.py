@@ -6,10 +6,14 @@ karsilastirir. OLGU-KANIT/v1 metadatasi HEAD, run_id, zaman damgasi ve timeout
 bagini gorunur kilar; eksik, bayat veya uyusmayan bag WARN'dir ve sayisal
 OLGU-05 sonucunu FAIL'e cevirmez. Metadata imzali koken kaniti degildir.
 
-OLGU-04, yalniz bu kamu agacinin `attestation.json` kanitini kullanir ve
-`tools/kanit_dogrula.py` ile gercek commit/agac kanitini dogrular. Tarihsel
-ozel-agac commit listesine veya baska bir kamu-disi kaynaga DUSMEZ. Kanit yoksa
-veya bozuksa OLGU-04 FAIL'dir; "kosmadi" degildir.
+OLGU-04, kamu agacinda yalniz bu agacin `attestation.json` kanitini kullanir
+ve `tools/kanit_dogrula.py` ile gercek commit/agac kanitini dogrular. Tarihsel
+kanit listesine veya baska bir kamu-disi kaynaga DUSMEZ. Kanit yoksa veya
+bozuksa OLGU-04 FAIL'dir; "kosmadi" degildir.
+
+Kamu profili `atlas_profil.py` icindeki tek kaynaktan gelir. Kamu agacinda
+attestation aranir; yerel profilde aranmaz. Yerel profilde OLGU-04 yalniz Git HEAD'ini
+dogrular ve `OZEL_AGAC` olarak raporlar. Bu sonuc kamu kaniti degildir.
 
 OLGU-06, son kanonik DEVIR'den sonraki mekanizma commit hash'lerinin bicimsel
 olarak DERSLER satirlarinda bulunup Git commitlerine cozuldugunu denetler.
@@ -23,6 +27,11 @@ import pathlib
 import re
 import subprocess
 import sys
+
+try:
+    import atlas_profil
+except ImportError:
+    atlas_profil = None
 
 
 SCRIPTS = pathlib.Path(__file__).resolve().parent
@@ -124,6 +133,37 @@ def git_kos(git_kok, *args, kod="OLGU-04"):
     except (OSError, subprocess.SubprocessError) as exc:
         fail(kod, "COMMIT_DOGRULANAMADI", beklenen="git exit=0", bulunan=type(exc).__name__)
         return None
+
+
+def olgu04_ozel(kok, git_kok):
+    """Yerel profilde kamu attestation'i yoktur; yalniz Git HEAD'ini dogrula."""
+    ust = git_kos(git_kok, "rev-parse", "--show-toplevel")
+    if ust is None:
+        return 1
+    if ust.returncode != 0:
+        fail("OLGU-04", "OZEL_AGAC_GIT", beklenen="git rev-parse --show-toplevel rc=0",
+             bulunan=((ust.stderr or ust.stdout or "").strip()[:200] or f"rc={ust.returncode}"))
+        return 1
+    try:
+        if pathlib.Path(ust.stdout.strip()).resolve() != kok.resolve():
+            fail("OLGU-04", "OZEL_AGAC_GIT", beklenen=str(kok), bulunan=ust.stdout.strip())
+            return 1
+    except OSError as exc:
+        fail("OLGU-04", "OZEL_AGAC_GIT", beklenen=str(kok), bulunan=type(exc).__name__)
+        return 1
+    head = git_kos(git_kok, "rev-parse", "HEAD")
+    if head is None:
+        return 1
+    if head.returncode != 0:
+        fail("OLGU-04", "OZEL_AGAC_GIT", beklenen="git rev-parse HEAD rc=0",
+             bulunan=((head.stderr or head.stdout or "").strip()[:200] or f"rc={head.returncode}"))
+        return 1
+    sha = head.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        fail("OLGU-04", "OZEL_AGAC_GIT", beklenen="40 haneli HEAD", bulunan=sha[:40])
+        return 1
+    print(f"PASS OLGU-04 OZEL_AGAC head={sha} (kamu kaniti kapsam disi)")
+    return 0
 
 
 def olgu04_kanit(kok, yol):
@@ -453,6 +493,11 @@ def main(argv=None):
     if yalniz_dersler:
         return olgu06_kontrol(kok, git_kok)
 
+    if atlas_profil is None:
+        fail("OLGU-04", "PROFIL_ARACI_YOK",
+             beklenen="ATLAS_SABLONLAR/scripts/atlas_profil.py", bulunan="YOK")
+        return 1
+
     kanon = kok / "docs" / "OLGULAR.md"
     if not kanon.is_file():
         fail("OLGU-01", "KANON_YOK", beklenen=kanon, bulunan="YOK")
@@ -532,10 +577,12 @@ def main(argv=None):
 
     hatalar += olgu05_kontrol(veri, kanitlar, git_kok)
 
-    # OLG-1'in tek kaniti bu kamu agacinin attestation.json'idir. Tarihsel
-    # ozel-agac commit listesi makine blogundan cikarildi; yoksa/bozuksa
-    # baska bir kaynaga dusmeden FAIL eder.
-    hatalar += olgu04_kanit(kok, kok / veri["kamu_kaniti"])
+    # Kamu agacinda OLG-1'in tek kaniti attestation.json'dir. Yerel profilde
+    # kamu kaniti aranmaz; yalniz Git HEAD'i OZEL_AGAC olarak dogrulanir.
+    if atlas_profil.kamu_agaci(kok):
+        hatalar += olgu04_kanit(kok, kok / veri["kamu_kaniti"])
+    else:
+        hatalar += olgu04_ozel(kok, git_kok)
 
     hatalar += olgu06_kontrol(kok, git_kok)
     if hatalar:
