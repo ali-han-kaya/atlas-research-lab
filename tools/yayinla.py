@@ -170,16 +170,22 @@ YEREL_TEST_DOSYALARI = ('ATLAS_SABLONLAR/scripts/atlas_selftest.py',
                         'docs/OLGULAR.md')
 
 
-def yerel_test_profili(lab):
-    """Yerel profilde public-only YAYIN-1 testi yoksa True."""
+def test_profili(lab):
+    """Yerel baseline public - YAYIN-1 ise (True, 'YAYIN-1')."""
     try:
         with open(os.path.join(lab, 'ATLAS_SABLONLAR', 'scripts',
                                'OZTEST-TABAN.json'), encoding='utf-8') as f:
-            veri = json.load(f)
+            yerel = json.load(f)
+        with open(os.path.join(KOK, 'ATLAS_SABLONLAR', 'scripts',
+                               'OZTEST-TABAN.json'), encoding='utf-8') as f:
+            kamu = json.load(f)
     except (OSError, ValueError, TypeError):
-        return False
-    kimlikler = veri.get('kimlikler') if isinstance(veri, dict) else None
-    return isinstance(kimlikler, list) and 'YAYIN-1' not in kimlikler
+        return False, ''
+    yerel_ids = set(yerel.get('kimlikler', [])) if isinstance(yerel, dict) else set()
+    kamu_ids = set(kamu.get('kimlikler', [])) if isinstance(kamu, dict) else set()
+    if yerel_ids and kamu_ids - yerel_ids == {'YAYIN-1'} and not (yerel_ids - kamu_ids):
+        return True, 'YAYIN-1'
+    return False, ''
 
 
 def dersler_ozel_son_ek(metin):
@@ -275,10 +281,11 @@ def ozet_ham(tam):
 
 
 def plan(istenen, lab):
-    yeni, degisen, ayni = [], [], []
-    yerel = yerel_test_profili(lab)
+    yeni, degisen, ayni, atlanan = [], [], [], []
+    yerel, sebep = test_profili(lab)
     for rel, kaynak in sorted(istenen.items()):
         if yerel and rel in YEREL_TEST_DOSYALARI:
+            atlanan.append(rel)
             ayni.append(rel)
             continue
         hedef = os.path.join(KOK, rel)
@@ -288,7 +295,7 @@ def plan(istenen, lab):
             degisen.append(rel)
         else:
             ayni.append(rel)
-    return yeni, degisen, ayni
+    return yeni, degisen, ayni, atlanan
 
 
 def fazlalik(istenen):
@@ -375,7 +382,7 @@ def sir_tara(istenen):
 
 
 def yaz(istenen, silinecek, lab):
-    yerel = yerel_test_profili(lab)
+    yerel, _ = test_profili(lab)
     for rel, kaynak in sorted(istenen.items()):
         if yerel and rel in YEREL_TEST_DOSYALARI:
             continue
@@ -424,13 +431,15 @@ def main():
               'buyuk veri dosyalari yayimlanmaz.', file=sys.stderr)
         return 1
 
-    yeni, degisen, ayni = plan(istenen, lab)
+    yeni, degisen, ayni, atlanan = plan(istenen, lab)
     silinecek = fazlalik(istenen)
     bulgular = sir_tara(istenen)
 
     print('YAYIN PLANI · kaynak: %s' % lab)
     print('  planda=%d · yeni=%d · degisen=%d · ayni=%d · silinecek=%d'
           % (len(istenen), len(yeni), len(degisen), len(ayni), len(silinecek)))
+    for rel in atlanan:
+        print('    ATLANDI   %s (yerel baseline: YAYIN-1 yok)' % rel)
     for baslik, liste in (('YENI', yeni), ('DEGISEN', degisen),
                           ('SILINECEK', silinecek)):
         for rel in liste[:a.liste]:
