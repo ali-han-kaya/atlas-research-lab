@@ -31,20 +31,10 @@ MAKBUZ_MD = "MAKBUZ.md"
 SONUC = "sonuc.json"
 ATTESTATION = "attestation.json"
 MAKBUZ_JSON = "makbuz.json"
-LOG_DIZINI = "komutlar"
 SEMA_SONUC = "ATLAS-DOGRULAMA/v1"
 SEMA_MAKBUZ = "ATLAS-MAKBUZ/v1"
-
-ORTAM_ALANLARI = [
-    ("python", "Python"),
-    ("os", "OS"),
-    ("arch", "Mimari"),
-    ("platform", "Platform"),
-    ("requirements_dev_sha256", "requirements-dev.txt SHA-256"),
-    ("pip_freeze_sha256", "pip freeze SHA-256"),
-    ("make", "Make"),
-    ("git", "Git"),
-]
+AZAMI_SATIR = 48
+AZAMI_GENISLIK = 220
 
 
 def _json(yol):
@@ -52,10 +42,6 @@ def _json(yol):
         return json.loads(Path(yol).read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as e:
         raise ValueError("%s okunamadi: %s" % (yol, type(e).__name__))
-
-
-def _sha_metin(metin):
-    return hashlib.sha256(metin.encode("utf-8")).hexdigest()
 
 
 def _sha_dosya(yol):
@@ -82,6 +68,18 @@ def _sure(ms):
 
 def _kisa_hash(h):
     return str(h)[:16] + "…" if h else "—"
+
+
+def _guvenli_log(paket, rel):
+    """Paket disina cikan log yolunu reddet."""
+    ad = Path(str(rel))
+    if ad.is_absolute() or ".." in ad.parts:
+        raise ValueError("ham log yolu paket disina cikiyor")
+    kok = paket.resolve()
+    yol = (paket / ad).resolve()
+    if yol != kok and kok not in yol.parents:
+        raise ValueError("ham log yolu paket disina cikiyor")
+    return yol
 
 
 def _bag_dogrula(sonuc, at, makbuz, at_yolu):
@@ -119,11 +117,12 @@ def _bag_dogrula(sonuc, at, makbuz, at_yolu):
 
 
 def _iddia_verisi(metin):
-    """iddia stdout'undan olculen iddia satirlarini ve ozeti cikar."""
+    """iddia stdout'undan butun iddia satirlarini ve ozeti cikar."""
     iddialar = []
     for satir in metin.splitlines():
         m = re.match(
-            r"^\s*(PASS|FAIL|ATLANDI)\s+(IDD-\d+)\s+(.*)$", satir)
+            r"^\s*(PASS|FAIL|ATLANDI|AG|BEYAN|OLCULMEDI)\s+"
+            r"(IDD-\d+)\s+(.*)$", satir)
         if not m:
             continue
         durum, kimlik, kalan = m.groups()
@@ -150,23 +149,23 @@ def _iddia_verisi(metin):
 
 
 def _iddia_tablosu(iddialar):
-    satirlar = [
-        "| İddia | Hüküm | Ölçüm | İddia | Hüküm | Ölçüm |",
-        "|---|---|---|---|---|---|",
-    ]
+    """Butun iddialari hukme gore kompakt gruplar; sayfa sinirini korur."""
+    satirlar = ["| Hüküm | İddialar ve ölçüm |", "|---|---|"]
     if not iddialar:
-        satirlar.append("| — | — | Bu pakette iddia tablosu yok | | | |")
+        satirlar.append("| — | Bu pakette iddia tablosu yok |")
         return satirlar
-    for i in range(0, len(iddialar), 2):
-        sol = iddialar[i]
-        sag = iddialar[i + 1] if i + 1 < len(iddialar) else None
-        sol_hucre = "| `%s` | %s | `%s`" % (
-            _hucre(sol[0]), _hucre(sol[1]), _hucre(sol[2]))
-        if sag is None:
-            satirlar.append(sol_hucre + " |  |  |  |")
-        else:
-            satirlar.append(sol_hucre + " | `%s` | %s | `%s` |" % (
-                _hucre(sag[0]), _hucre(sag[1]), _hucre(sag[2])))
+    gruplar = {}
+    for kimlik, durum, deger in iddialar:
+        gruplar.setdefault(durum, []).append((kimlik, deger))
+    sira = ("PASS", "FAIL", "ATLANDI", "AG", "BEYAN", "OLCULMEDI")
+    for durum in sira:
+        kayitlar = gruplar.get(durum, [])
+        for i in range(0, len(kayitlar), 7):
+            parca = " · ".join(
+                "`%s`=%s" % (_hucre(k), _hucre(d))
+                for k, d in kayitlar[i:i + 7])
+            satirlar.append("| %s | %s |" % (
+                durum if i == 0 else "", parca))
     return satirlar
 
 
@@ -183,7 +182,7 @@ def uret(paket):
     for kalem in kalemler:
         if kalem.get("id") != "iddia":
             continue
-        yol = paket / str(kalem.get("stdout") or "")
+        yol = _guvenli_log(paket, kalem.get("stdout") or "")
         try:
             iddia_metni = yol.read_text(encoding="utf-8")
         except OSError as e:
@@ -196,38 +195,37 @@ def uret(paket):
     satirlar = [
         "# ATLAS Doğrulama Makbuzu",
         "",
-        "> Bu makbuz üretilmiştir; elle düzenlenmez. Tek kaynak aynı "
-        "`make kanit` paketidir: `sonuc.json`, `attestation.json`, "
-        "`makbuz.json` ve `komutlar/`.",
+        "> Üretilmiştir; elle düzenlenmez. Tek kaynak aynı `make kanit` "
+        "paketidir: `sonuc.json`, `attestation.json`, `makbuz.json`, "
+        "`komutlar/`.",
         "",
         "## Kimlik",
         "",
-        "| Alan | Değer |",
-        "|---|---|",
-        "| Commit | `%s` |" % _hucre(sonuc.get("commit")),
-        "| Tree | `%s` |" % _hucre(sonuc.get("tree")),
-        "| Tree SHA-256 | `%s` |" % _hucre(
-            sonuc.get("manifest", {}).get("root_sha256")),
-        "| İzlenen dosya | %s |" % _hucre(at.get("file_count")),
-        "| Üretim zamanı | `%s` |" % _hucre(sonuc.get("generated_at")),
-        "| Paket hükmü | **%s** (çıkış kodu %s) |" % (
+        "| Alan | Değer | Alan | Değer |",
+        "|---|---|---|---|",
+        "| Commit | `%s` | Tree | `%s` |" % (
+            _hucre(sonuc.get("commit")), _hucre(sonuc.get("tree"))),
+        "| Tree SHA-256 | `%s` | İzlenen dosya | %s |" % (
+            _hucre(sonuc.get("manifest", {}).get("root_sha256")),
+            _hucre(at.get("file_count"))),
+        "| Üretim zamanı | `%s` | Paket hükmü | **%s** (%s) |" % (
+            _hucre(sonuc.get("generated_at")),
             _hucre(sonuc.get("verdict")), _hucre(sonuc.get("exit_code"))),
-        "| Attestation SHA-256 | `%s` |" % _hucre(
-            sonuc.get("attestation_sha256")),
         "",
         "## Ortam",
         "",
         "| Alan | Değer | Alan | Değer |",
         "|---|---|---|---|",
-    ]
-    for i in range(0, len(ORTAM_ALANLARI), 2):
-        sol = ORTAM_ALANLARI[i]
-        sag = ORTAM_ALANLARI[i + 1] if i + 1 < len(ORTAM_ALANLARI) else None
-        satirlar.append("| %s | `%s` | %s | %s |" % (
-            sol[1], _hucre(ortam.get(sol[0], "—")),
-            sag[1] if sag else "",
-            ("`%s`" % _hucre(ortam.get(sag[0], "—"))) if sag else ""))
-    satirlar += [
+        "| Python | `%s` | OS / mimari | `%s / %s` |" % (
+            _hucre(ortam.get("python", "—")), _hucre(ortam.get("os", "—")),
+            _hucre(ortam.get("arch", "—"))),
+        "| Platform | `%s` | requirements-dev SHA-256 (kısa) | `%s` |" % (
+            _hucre(ortam.get("platform", "—")),
+            _kisa_hash(ortam.get("requirements_dev_sha256"))),
+        "| pip freeze SHA-256 (kısa) | `%s` | Make | `%s` |" % (
+            _kisa_hash(ortam.get("pip_freeze_sha256")),
+            _hucre(ortam.get("make", "—"))),
+        "| Git | `%s` | | |" % _hucre(ortam.get("git", "—")),
         "",
         "## İddia tablosu",
         "",
@@ -240,51 +238,39 @@ def uret(paket):
         "",
         "## Ham kanıt",
         "",
-        "| Komut | rc | Süre | Ham çıktı satırı |",
-        "|---|---|---|---|",
+        "| Komut | rc | Süre | Ham çıktı satırı | stdout (kısa) | "
+        "stderr (kısa) |",
+        "|---|---|---|---|---|---|",
     ]
     for kalem in kalemler:
         kid = kalem.get("id")
         komut = komutlar.get(kid, {})
-        satirlar.append("| `%s` | %s | %s | %s |" % (
+        stdout = Path(str(kalem.get("stdout") or "")).name
+        stderr = Path(str(kalem.get("stderr") or "")).name
+        satirlar.append("| `%s` | %s | %s | %s | `%s` `%s` | `%s` `%s` |" % (
             _hucre(kid), _hucre(kalem.get("exit_code")),
             _sure(komut.get("duration_ms")),
-            _hucre(kalem.get("raw_line"))))
+            _hucre(kalem.get("raw_line")),
+            _hucre(stdout), _kisa_hash(kalem.get("stdout_sha256")),
+            _hucre(stderr), _kisa_hash(kalem.get("stderr_sha256"))))
     satirlar += [
         "",
-        "| Akış | Ham dosya | SHA-256 (ilk 16) | Bayt |",
-        "|---|---|---|---|",
-    ]
-    for kalem in kalemler:
-        for akis in ("stdout", "stderr"):
-            satirlar.append("| %s | `%s` | `%s` | %s |" % (
-                akis, _hucre(kalem.get(akis)),
-                _kisa_hash(kalem.get(akis + "_sha256")),
-                _hucre(komutlar.get(kalem.get("id"), {}).get(
-                    akis + "_bytes", ""))))
-    satirlar += [
-        "",
-        "**Sınır:** Bu makbuz yalnız paketteki kanıtları özetler. Tam ham "
-        "çıktı `komutlar/`, tam SHA-256 değerleri `makbuz.json` ve "
-        "`manifest.sha256` içindedir. `make makbuz-dogrula` makbuzu aynı "
-        "kaynaklardan yeniden üretip birebir karşılaştırır.",
+        "Ham dosyalar `komutlar/` altındadır. Tam SHA-256 ve bayt "
+        "sayıları `makbuz.json` ile `manifest.sha256` içindedir. "
+        "`make makbuz-dogrula` bu sayfayı kaynaklardan yeniden üretip "
+        "birebir karşılaştırır.",
         "",
     ]
     return "\n".join(satirlar)
 
 
-def yaz(paket):
-    """MAKBUZ.md'yi yaz; yolu dondur."""
+def makbuz_yaz(paket):
+    """MAKBUZ.md'yi yaz; `kanit.py` ayni kosuda cagirir."""
     paket = Path(paket)
     metin = uret(paket)
     hedef = paket / MAKBUZ_MD
     hedef.write_text(metin, encoding="utf-8")
     return hedef
-
-
-def makbuz_yaz(paket):
-    """`kanit.py` ile ayni kosuda MAKBUZ.md'yi yaz."""
-    return yaz(paket)
 
 
 def kontrol(paket):
@@ -304,11 +290,19 @@ def kontrol(paket):
     except OSError as e:
         print("FAIL MAKBUZ: dosya okunamadi — %s" % e)
         return 1
+    satirlar = bulunan.splitlines()
+    genislik = max((len(satir) for satir in satirlar), default=0)
+    if len(satirlar) > AZAMI_SATIR or genislik > AZAMI_GENISLIK:
+        print("FAIL MAKBUZ: tek sayfa siniri — %d satir · azami %d "
+              "karakter (sinir %d/%d)" % (
+                  len(satirlar), genislik, AZAMI_SATIR, AZAMI_GENISLIK))
+        return 1
     if bulunan != beklenen:
         print("FAIL MAKBUZ: içerik kaynaklardan yeniden üretilenle aynı "
               "değil — elle düzenlenmiş veya bayat")
         return 1
-    print("PASS MAKBUZ")
+    print("PASS MAKBUZ — %d satir · azami %d karakter" % (
+        len(satirlar), genislik))
     print("MAKBUZ.md: TEMIZ — paketteki kanitlardan birebir yeniden "
           "uretildi.")
     return 0
@@ -328,7 +322,7 @@ def main():
         return 2
     try:
         if a.yaz:
-            hedef = yaz(a.paket)
+            hedef = makbuz_yaz(a.paket)
             print("MAKBUZ: YAZILDI %s" % hedef)
             return 0
         return kontrol(a.paket)

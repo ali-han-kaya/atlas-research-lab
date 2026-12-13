@@ -282,11 +282,12 @@ birbirine bağlar:
 5. `MAKBUZ.md`, aynı kanıtlardan yeniden üretilir ve bayt bayt karşılaştırılır;
    elle eklenen satır veya değişen ham iddia satırı kırmızı olur.
 
-Başarılı doğrulama şu iki satırı basar:
+Başarılı doğrulama şu satırları basar:
 
 ```text
 PASS MAKBUZ
 MAKBUZ.md: TEMIZ — paketteki kanitlardan birebir yeniden uretildi.
+PASS MAKBUZ-MD
 PASS PAKET commit=<paket commit> komut=<komut> dosya=<dosya>
 PAKET: TEMIZ — sonuc semasi, attestation, manifest ve ham komut kayitlari tutuyor.
 ```

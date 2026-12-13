@@ -14,7 +14,6 @@ CIKIS: 0 = butun kontroller beklendigi gibi · 1 = sapma/kurulum hatasi
 """
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -55,8 +54,11 @@ def paket_kur(kok):
     iddia = (
         "  PASS      IDD-01  ornek 8/8          8/8          = 8/8\n"
         "  PASS      IDD-02  ornek 1/1          1/1          = 1/1\n"
-        "  olculdu=2 · gecen=2 · kalan=0 · ag=0 · beyan=0 · "
-        "olculmedi=0\n"
+        "  AG        IDD-03  ornek ag gerekli\n"
+        "  BEYAN     IDD-04  ornek tarihli beyan\n"
+        "  OLCULMEDI IDD-05  ornek olculmedi\n"
+        "  olculdu=2 · gecen=2 · kalan=0 · ag=1 · beyan=1 · "
+        "olculmedi=1\n"
     )
     (komutlar / "01-dogrula.stdout.txt").write_text(dogrula, encoding="utf-8")
     (komutlar / "01-dogrula.stderr.txt").write_text("", encoding="utf-8")
@@ -170,6 +172,18 @@ def main():
         bekle("ayni kaynak ayni makbuz", ikinci.returncode == 0
               and once == sonra and once, "makbuz baytlari degisti")
 
+        metin = (kok / "MAKBUZ.md").read_text(encoding="utf-8")
+        bekle("olcum degerleri tabloda",
+              "`IDD-01`=8/8" in metin and "`IDD-02`=1/1" in metin,
+              "olculen deger kayboldu")
+        bekle("AG/BEYAN/OLCULMEDI tabloda",
+              "`IDD-03`" in metin and "| AG |" in metin
+              and "| BEYAN |" in metin and "| OLCULMEDI |" in metin,
+              "olculmeyen iddia grubu kayboldu")
+        bekle("tek sayfa sinirinda", len(metin.splitlines()) <= 48
+              and max((len(s) for s in metin.splitlines()), default=0) <= 220,
+              "satir/karakter siniri asildi")
+
         kontrol = kos(kok, "--kontrol")
         bekle("temel kontrol PASS", kontrol.returncode == 0
               and "PASS MAKBUZ" in kontrol.stdout, kontrol.stdout +
@@ -197,6 +211,19 @@ def main():
         bekle("makbuz yoksa kirmizi", yok.returncode == 1
               and "FAIL MAKBUZ" in yok.stdout,
               yok.stdout + yok.stderr)
+
+        (kok / "MAKBUZ.md").write_text(
+            once.decode("utf-8"), encoding="utf-8")
+        makbuz_json = kok / "makbuz.json"
+        veri = json.loads(makbuz_json.read_text(encoding="utf-8"))
+        veri["items"][0]["stdout"] = "../disari.txt"
+        makbuz_json.write_text(
+            json.dumps(veri, ensure_ascii=False, indent=2, sort_keys=True)
+            + "\n", encoding="utf-8")
+        kacak = kos(kok, "--kontrol")
+        bekle("paket disi log yolu reddedilir", kacak.returncode == 1
+              and "FAIL MAKBUZ" in kacak.stdout,
+              kacak.stdout + kacak.stderr)
 
     if hatalar:
         print("\nMAKBUZ OZ-TEST: FAIL — %d/%d" % (len(hatalar), sayi))
