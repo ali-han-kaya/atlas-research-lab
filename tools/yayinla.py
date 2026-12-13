@@ -97,6 +97,7 @@ KORUNAN = {'SECURITY.md', 'README.md', 'LICENSE', 'Makefile', '.gitignore', 'doc
            'docs/KURAL-KATALOGU.md',
            'KOD_SABLONLAR/.github/workflows/katalog-kontrol.yml',
            'KOD_SABLONLAR/scripts/katalog_kontrol.py',
+           'docs/YAYIN-MANIFESTI.json',
            'docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl',
            'docs/EN/ARCHITECTURE.md', 'docs/EN/QUICKSTART.md',
            'docs/assets/demo-red.gif'}

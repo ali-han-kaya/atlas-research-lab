@@ -1,0 +1,27 @@
+name: yayin manifesti
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dogrula:
+    name: yayin manifesti dogrulama
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # attestation kendi commit'ini degil, uretildigi HEAD'i cikalar.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kamu lint ve yayin manifesti
+        run: make kamu-lint yayin-manifesti-dogrula

@@ -4,7 +4,7 @@ PY_AUDIT ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo $(
 # `make iddia IDD=IDD-48` tek iddia izi; ARGS ile tam iddia bayraklari gecirilebilir.
 IDDIA_ARGS ?= $(if $(IDD),--iz $(IDD),)
 
-.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-gecmis sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
+.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-gecmis sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest yayin-manifesti yayin-manifesti-dogrula katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
 
 yardim:
 	@echo "make dogrula   tek giris: bagimlilik on kontrolu + temiz teslim on kontrolu + hijyen + sozdizimi + sir taramasi + kapi oz-testi + uc oz-test (ATLAS_LAB varsa parite)"
@@ -67,6 +67,9 @@ yardim:
 	@echo "make oztest    yalniz oz-test paketleri"
 	@echo "make yayinla   dis labdan aktarim (ATLAS_LAB=<yol>; kuru kosu; drift varsa hata)"
 	@echo "make yayinla UYGULA=1  aktarimi yaz"
+	@echo "make yayin-manifesti  plan disi public yayin manifestini uret (ATLAS_LAB=<yol>)"
+	@echo "make yayin-manifesti-dogrula  manifest + 216 hash + parity + sir + attestation"
+
 
 # Eksik Python modulu kapilardan once, tek ve net bir kurulum hukmune
 dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-gecmis
@@ -301,3 +304,11 @@ oztest:
 yayinla:
 	@if [ -z "$(ATLAS_LAB)" ]; then echo "ATLAS_LAB degiskeni gerekli" >&2; exit 2; fi
 	@$(PY) tools/yayinla.py --lab "$(ATLAS_LAB)" $(if $(UYGULA),--uygula,)
+
+yayin-manifesti:
+	@if [ -z "$(ATLAS_LAB)" ]; then echo "ATLAS_LAB degiskeni gerekli" >&2; exit 2; fi
+	@$(PY) tools/yayin_manifesti.py --lab "$(ATLAS_LAB)"
+
+yayin-manifesti-dogrula:
+	@$(PY) tools/kanit_dogrula.py
+	@$(PY) tools/yayin_manifesti_dogrula.py
