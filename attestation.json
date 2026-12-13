@@ -1,6 +1,6 @@
 {
-  "commit": "17e58f0f1277a6ea50af6ac0c14d80b6f3ef5661",
-  "file_count": 309,
+  "commit": "7d3f7fe1d91e83af7117c54a772c0646907702b3",
+  "file_count": 311,
   "files": [
     {
       "mode": "100755",
@@ -17,8 +17,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "e8f8245130951a1681c8813f1906df1b947f61bfff1baa37ff67703244ba8f13",
-      "size": 16131
+      "sha256": "075501922caa82cf40295e3f88a02e0530d2120a75c9f43da55bc62a94d937af",
+      "size": 16799
     },
     {
       "mode": "100644",
@@ -1187,8 +1187,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "de11913c19d5ef3320767e12a77ff6ed57798657b884c318bbf4607dd0508b8d",
-      "size": 12335
+      "sha256": "c74b8448438712718931d9491c923e362a19a33e3269167fc17fae4b96aee12a",
+      "size": 12616
     },
     {
       "mode": "100644",
@@ -1241,8 +1241,8 @@
     {
       "mode": "100644",
       "path": "README.en.md",
-      "sha256": "a78bd61bc30f9461c2a18567062c5c4b4ec319250147e691817e8c3e7c5fee7e",
-      "size": 10815
+      "sha256": "1cbc281b5a45b1df422ef6e87255ac9130b385e03cd96ec3e1e5b24ba834f664",
+      "size": 11147
     },
     {
       "mode": "100644",
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "3a7e24370db758934ad35b5d2bbabdabda17e5b032543e9489f7e3e1eaabeb4e",
-      "size": 41118
+      "sha256": "afd2c40c37373d4a702722c386d6905fdf2212612daab03b802b7a980a2a660c",
+      "size": 41596
     },
     {
       "mode": "100644",
@@ -1337,7 +1337,7 @@
     {
       "mode": "100644",
       "path": "docs/DURUM.md",
-      "sha256": "782c1d9c9ccce7cf4e65777e8ce5e898baaf4729c5d4b03607d18bf8f0867876",
+      "sha256": "cef8bba55c839553cae0493d357a77daed6074b9af5142d6a48116e21e7024f7",
       "size": 1489
     },
     {
@@ -1349,8 +1349,8 @@
     {
       "mode": "100644",
       "path": "docs/EN/QUICKSTART.md",
-      "sha256": "ce78dde848baf8d1c77b8b1824331e2bd75bcc59ab9f2dc3d7291695e2399979",
-      "size": 14956
+      "sha256": "aca2fd7fff3fa3741174df313067ce98e352a7d9aaccd28f5e265ce4c0448c0c",
+      "size": 15342
     },
     {
       "mode": "100644",
@@ -1451,8 +1451,8 @@
     {
       "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "56b7fc998c3362aa9abf087c745c0be24457e331fdc66c314cb01b8af9f7b113",
-      "size": 38959
+      "sha256": "ac69bbf1404b10c54c9a7a0e46601e0bff41ae09a094cb6c4ab35575d34db9ba",
+      "size": 39779
     },
     {
       "mode": "100644",
@@ -1571,7 +1571,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_defteri.json",
-      "sha256": "42015bed6dedef6a680bd2d21cd5f3a0275b6493f78c448fa064ead0fc0d605b",
+      "sha256": "c0d8007c9679e4f91c16e2a7702009fff0e759a202f6fea42a4977c471d664c5",
       "size": 52446
     },
     {
@@ -1583,7 +1583,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "e42a0ae36bc8c3107379a9b5f3e1d8218968b39c982bac989c31b21eedba3f45",
+      "sha256": "66d9ebd8c0d51817b5c0391108fad6b3d9fc4a734fdd9f6fc0c377958a846703",
       "size": 18750
     },
     {
@@ -1601,8 +1601,8 @@
     {
       "mode": "100644",
       "path": "tools/kanit.py",
-      "sha256": "7b935d33239e0d59b6b45f53233f2e7d59163be1c4f11e5edbd1bab915b11d5f",
-      "size": 34018
+      "sha256": "2ddcb8faf36104b345cd03accfed440189395939e07bc7605c2ffe48e7d59917",
+      "size": 34227
     },
     {
       "mode": "100644",
@@ -1613,20 +1613,20 @@
     {
       "mode": "100644",
       "path": "tools/kanit_negatif.py",
-      "sha256": "f1a3f192b40209db11096eabfca86f45b085401f38cd238416165fb3b4c44da0",
-      "size": 19206
+      "sha256": "7183d0be762fae1e464c4c663cf96b8ff306470777b0a0a37034582f00f863b4",
+      "size": 19591
     },
     {
       "mode": "100644",
       "path": "tools/kanit_paketi_dogrula.py",
-      "sha256": "ade675e114c4f3502dc42b741dc534bfeeaf66b4536ff9f7e5bbfeae87915b69",
-      "size": 17622
+      "sha256": "dceb4b1d4aca3b0e1d52af71fd4af49d1517850530253642521eea22b173994d",
+      "size": 18362
     },
     {
       "mode": "100644",
       "path": "tools/kanit_paketi_selftest.py",
-      "sha256": "2ffc4364e87fc7eebec5b180f44cfe00999d82e17cc2ce1278d9961cc756f905",
-      "size": 8056
+      "sha256": "ed7c172fac24b7ae441c80c41329ae061f56afcb63798b1e5ffad02db4fdfc14",
+      "size": 9106
     },
     {
       "mode": "100644",
@@ -1693,6 +1693,18 @@
       "path": "tools/kural_katalogu.py",
       "sha256": "0feef757ec7e2656f30c7efc86e48983cc7b1b81d65e0a6214c86cc2896170c9",
       "size": 11630
+    },
+    {
+      "mode": "100644",
+      "path": "tools/makbuz.py",
+      "sha256": "bc332c35022b4810a7d93c780dafcf22c0224e0db4475edb924942007b076f29",
+      "size": 11814
+    },
+    {
+      "mode": "100644",
+      "path": "tools/makbuz_selftest.py",
+      "sha256": "923476f60b5cdfe7b45ccc352cc894bb8bf9842a374612bb08a43bed40b4fe37",
+      "size": 7649
     },
     {
       "mode": "100644",
@@ -1841,8 +1853,8 @@
     {
       "mode": "100644",
       "path": "tools/yayin_manifest.json",
-      "sha256": "1f782939bdaa50e70fd46e4658b2021822aaf0b6e1bc7e9e097ba38bb17894d5",
-      "size": 14519
+      "sha256": "da5721ca147b8f49ecc6d0de3731034f20c0eb0c9dc272e6ffb98fe05b5c428b",
+      "size": 14574
     },
     {
       "mode": "100644",
@@ -1857,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-12T23:22:04Z",
+  "generated_at": "2026-12-13T00:18:16Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1876,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "482f3d755a93a2dc50b36ce9cd8fb23f23708d79",
-  "tree_sha256": "4082621b60a5b267524b04bfb28c1cac3466d3c5cf8984969c2c0be16f46eb70"
+  "tree": "8cdb68768637d1ee246a184668a21c0ca136864c",
+  "tree_sha256": "e7ec3ce0dfbd1e78cd194b685de69a9a08994b1bdb223d98820fe2e57382ef0e"
 }
