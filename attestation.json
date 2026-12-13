@@ -1,5 +1,5 @@
 {
-  "commit": "687ef1d55fa95ef05b05cde711f64e77aa4e4c38",
+  "commit": "60e0e2c5f99b50c90cd3b1b51da1d4ec11a75845",
   "file_count": 311,
   "files": [
     {
@@ -1451,8 +1451,8 @@
     {
       "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "5f6ec11f66a22489678fd4018f62eef4bbe0b6fe4903c17fca56bf6669b06df4",
-      "size": 39791
+      "sha256": "ab1fbe50f071d9c6381ffde1d988a73f007af62a4bec95288e87f07feb9dcdf6",
+      "size": 39805
     },
     {
       "mode": "100644",
@@ -1697,14 +1697,14 @@
     {
       "mode": "100644",
       "path": "tools/makbuz.py",
-      "sha256": "bc332c35022b4810a7d93c780dafcf22c0224e0db4475edb924942007b076f29",
-      "size": 11814
+      "sha256": "5fbbb6b7ff350f9a4ed9abb1452eb783c5a6e76789378b497c32fe313a57f6b6",
+      "size": 12264
     },
     {
       "mode": "100644",
       "path": "tools/makbuz_selftest.py",
-      "sha256": "923476f60b5cdfe7b45ccc352cc894bb8bf9842a374612bb08a43bed40b4fe37",
-      "size": 7649
+      "sha256": "ef2137372546bbcff21c03a264c090af46c2cc87e1539997f511f830a8eb9415",
+      "size": 9007
     },
     {
       "mode": "100644",
@@ -1869,7 +1869,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T00:39:17Z",
+  "generated_at": "2026-12-13T01:06:18Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1888,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "34a34344639100916dd38ca3e11382481a9fcabc",
-  "tree_sha256": "d687321658901ed91344105c7fb95e2a263b337591b78704b56aa3be2794ef13"
+  "tree": "113a5b5a75f2bd578df4d2f715bcbb1cac6b9e4b",
+  "tree_sha256": "5f0ba82d1a08bb60e52443d5eb00ba8f1a9d67d3ed04a9d7c6dc867bb50d5648"
 }
