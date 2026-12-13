@@ -154,11 +154,11 @@ def main():
         return hata('attestation okunamadi: %s' % type(exc).__name__)
     if not isinstance(att, dict):
         return hata('attestation nesne degil')
-    for anahtar in ('commit', 'tree', 'dosya', 'tree_sha256'):
+    for anahtar in ('commit', 'tree', 'file_count', 'tree_sha256'):
         if anahtar not in att:
             return hata('attestation eksik alan: %s' % anahtar)
-    if not isinstance(att['dosya'], int) or att['dosya'] < 216:
-        return hata('attestation dosya sayisi 216 altinda')
+    if not isinstance(att['file_count'], int) or att['file_count'] < 216:
+        return hata('attestation file_count 216 altinda')
 
     r = subprocess.run([sys.executable, os.path.join(TOOLS, 'kanit_dogrula.py')],
                        cwd=KOK, capture_output=True, text=True)
