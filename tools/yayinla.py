@@ -85,7 +85,18 @@ def opencode_artefakti(rel):
 # --- BU DEPONUN KENDI KATMANI (aktarimla silinmez/uzerine yazilmaz) ----------
 KORUNAN = {'SECURITY.md', 'README.md', 'LICENSE', 'Makefile', '.gitignore', 'docs/README.md',
            'docs/DURUM.md', 'docs/IDDIA-OZET.md',
+           # Public-only kurulum kancasi; aktarim bunu silmemeli.
+           'scripts/kur_hooks.sh',
            'docs/ATLAS-KISA-TUR.md', 'docs/YAYIN-SOZLESMESI.md',
+           # Public-only belgeler; aktarim bunlari silmemeli.
+           'docs/CALISTIRMA-MAKBUZU.md', 'docs/YAYIN-PLANI.md',
+           'docs/VAKA-CALISMASI.md', 'docs/BORC.md',
+           'docs/BACKPORT-SOZLESMESI.md',
+           'docs/DENETIM-2026-11-24-KAPSAM-DISI.md',
+           'docs/DEVIR-2026-11-24-1507.md', 'docs/DEVIR-2026-11-26-1400.md',
+           'docs/KURAL-KATALOGU.md',
+           'KOD_SABLONLAR/.github/workflows/katalog-kontrol.yml',
+           'KOD_SABLONLAR/scripts/katalog_kontrol.py',
            'docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl',
            'docs/EN/ARCHITECTURE.md', 'docs/EN/QUICKSTART.md',
            'docs/assets/demo-red.gif'}
@@ -151,6 +162,24 @@ EV_ONEK = os.path.expanduser('~')
 OZEL_DERSLER = 'DERSLER_v1_2026-08-30.md'
 OZEL_DERSLER_BASLA = '<!-- OZEL-BACKPORT:BASLA -->'
 OZEL_DERSLER_BITIR = '<!-- OZEL-BACKPORT:BITIR -->'
+
+# Public-only YAYIN-1 testi yerel profilde yoksa test kodu ve sayaclari
+# aktarilmaz; aksi halde 145/145 yerel kosu 146/146'ya zorlanir.
+YEREL_TEST_DOSYALARI = ('ATLAS_SABLONLAR/scripts/atlas_selftest.py',
+                        'ATLAS_SABLONLAR/scripts/OZTEST-TABAN.json',
+                        'docs/OLGULAR.md')
+
+
+def yerel_test_profili(lab):
+    """Yerel profilde public-only YAYIN-1 testi yoksa True."""
+    try:
+        with open(os.path.join(lab, 'ATLAS_SABLONLAR', 'scripts',
+                               'OZTEST-TABAN.json'), encoding='utf-8') as f:
+            veri = json.load(f)
+    except (OSError, ValueError, TypeError):
+        return False
+    kimlikler = veri.get('kimlikler') if isinstance(veri, dict) else None
+    return isinstance(kimlikler, list) and 'YAYIN-1' not in kimlikler
 
 
 def dersler_ozel_son_ek(metin):
@@ -245,9 +274,13 @@ def ozet_ham(tam):
         return ('yok', '')
 
 
-def plan(istenen):
+def plan(istenen, lab):
     yeni, degisen, ayni = [], [], []
+    yerel = yerel_test_profili(lab)
     for rel, kaynak in sorted(istenen.items()):
+        if yerel and rel in YEREL_TEST_DOSYALARI:
+            ayni.append(rel)
+            continue
         hedef = os.path.join(KOK, rel)
         if not os.path.exists(hedef):
             yeni.append(rel)
@@ -341,8 +374,11 @@ def sir_tara(istenen):
     return bulgular
 
 
-def yaz(istenen, silinecek):
+def yaz(istenen, silinecek, lab):
+    yerel = yerel_test_profili(lab)
     for rel, kaynak in sorted(istenen.items()):
+        if yerel and rel in YEREL_TEST_DOSYALARI:
+            continue
         hedef = os.path.join(KOK, rel)
         os.makedirs(os.path.dirname(hedef), exist_ok=True)
         if os.path.islink(kaynak):
@@ -388,7 +424,7 @@ def main():
               'buyuk veri dosyalari yayimlanmaz.', file=sys.stderr)
         return 1
 
-    yeni, degisen, ayni = plan(istenen)
+    yeni, degisen, ayni = plan(istenen, lab)
     silinecek = fazlalik(istenen)
     bulgular = sir_tara(istenen)
 
@@ -421,7 +457,7 @@ def main():
         print('PARITE: TEMIZ — 0 yeni / 0 degisen / 0 silinen')
         return 0
 
-    n, s = yaz(istenen, silinecek)
+    n, s = yaz(istenen, silinecek, lab)
     print()
     print('YAZILDI: %d dosya · silinen: %d' % (n, s))
     print('Sonraki adim: make dogrula && git add -A && git commit')
