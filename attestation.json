@@ -1,6 +1,6 @@
 {
-  "commit": "296a3c7e8fda7b1ab0e12bb709c093283ecb0a19",
-  "file_count": 312,
+  "commit": "8a761b7eda6866e2b97f088113e4e8a9a4a0e6ba",
+  "file_count": 316,
   "files": [
     {
       "mode": "100755",
@@ -37,6 +37,12 @@
       "path": ".github/workflows/katalog-canary.yml",
       "sha256": "9e98029d38f3ddccb48807cb1b37b33fd0698780b2430df57947286ab6288d49",
       "size": 2848
+    },
+    {
+      "mode": "100644",
+      "path": ".github/workflows/yayin-manifesti.yml",
+      "sha256": "707a8feaa4c3ef7d55d492770cf09d6f419aace93d2c2f58bfd441ac62d090fe",
+      "size": 546
     },
     {
       "mode": "100644",
@@ -1193,8 +1199,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "c74b8448438712718931d9491c923e362a19a33e3269167fc17fae4b96aee12a",
-      "size": 12616
+      "sha256": "3f01af39c2903e2154ebf318fbd91cce731112ad2712f8a6274317141f21e14c",
+      "size": 13088
     },
     {
       "mode": "100644",
@@ -1459,6 +1465,12 @@
       "path": "docs/README.md",
       "sha256": "ab1fbe50f071d9c6381ffde1d988a73f007af62a4bec95288e87f07feb9dcdf6",
       "size": 39805
+    },
+    {
+      "mode": "100644",
+      "path": "docs/YAYIN-MANIFESTI.json",
+      "sha256": "03ac0c6b6fa9536da207d649c4c5abbbfb38e4bf747d3e9440da5b611741409e",
+      "size": 34152
     },
     {
       "mode": "100644",
@@ -1864,9 +1876,21 @@
     },
     {
       "mode": "100644",
+      "path": "tools/yayin_manifesti.py",
+      "sha256": "1c1b81f95253503549eceb3565443da97802d4fed2038cafaef46409b2a8ace3",
+      "size": 5244
+    },
+    {
+      "mode": "100644",
+      "path": "tools/yayin_manifesti_dogrula.py",
+      "sha256": "ff327361c8bb7639e571a885e7cbeed7e34b042d6cbd59c3a4588338a76eb9a4",
+      "size": 6973
+    },
+    {
+      "mode": "100644",
       "path": "tools/yayinla.py",
-      "sha256": "0ab1aceedd0a4d2ab0a0895920d26722c88ff8879667771f475a8252e239da26",
-      "size": 19404
+      "sha256": "ef8bfa7589054b9349c7c80bb1d5133f758ed56913af6752f3b8e3a1231e9982",
+      "size": 19444
     },
     {
       "mode": "100644",
@@ -1875,7 +1899,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T23:13:10Z",
+  "generated_at": "2026-12-13T23:50:14Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1894,6 +1918,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "2be7b1eff78c45bd107e7528369ea948917ec745",
-  "tree_sha256": "e25e269b34715c1eb98f54563b0b9ce271c7fc9fc89dd855698c230c42ca3614"
+  "tree": "f55aa69f73e7017135c088b49578e34ca11e300e",
+  "tree_sha256": "59e1c39a4a18e41cdc0d47a6f9c3e4f715ab263720a545cc67475ac2f1f00edd"
 }
