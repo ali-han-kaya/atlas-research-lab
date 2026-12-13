@@ -1,6 +1,6 @@
 {
-  "commit": "c7f254ef1459b80b245509b2a05e9ab735eeb767",
-  "file_count": 311,
+  "commit": "19deb2401018845d459b35e74fd3ff283150d30c",
+  "file_count": 312,
   "files": [
     {
       "mode": "100755",
@@ -423,6 +423,12 @@
       "size": 9945
     },
     {
+      "mode": "100644",
+      "path": "ATLAS_SABLONLAR/scripts/atlas_profil.py",
+      "sha256": "3dc99f45d9c1c611f891628f4c6731e9f6c3c0899dbe6f3cf53fdb6678ed4cb3",
+      "size": 1160
+    },
+    {
       "mode": "100755",
       "path": "ATLAS_SABLONLAR/scripts/atlas_selftest.py",
       "sha256": "372240380e423a75fe4e44695e4a924a6c1e89cb95c92eaf9bbd9cbe490f501b",
@@ -479,8 +485,8 @@
     {
       "mode": "100644",
       "path": "ATLAS_SABLONLAR/scripts/olgu_lint.py",
-      "sha256": "f677e87913c4bbd11bb645c84fe92ec63b00a9b61668d050c822db657a604c34",
-      "size": 22446
+      "sha256": "c7744687c389043f74c7c19f351d70a75f7827088485a21e8902213274c8193e",
+      "size": 24320
     },
     {
       "mode": "100755",
@@ -1869,7 +1875,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-13T23:03:10Z",
+  "generated_at": "2026-12-13T23:10:29Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1888,6 +1894,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "e0c1253d8ba14fd5d876c0cd47a9df5391a0ac2c",
-  "tree_sha256": "63d34def40d5f86f11cfd53a48f84759663a9cd2dd9788e63bda5d999a304411"
+  "tree": "4914e1e25acd25086b6de18a25676b3297d3ecf4",
+  "tree_sha256": "709c15360eb00b5016cc2ad11c20b82893973e76871de839fd1b63c6ecfcf1a9"
 }
