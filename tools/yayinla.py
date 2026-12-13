@@ -146,6 +146,27 @@ def yasak_yol(rel, onek):
 # ortaya cikar, dosyaya yazilmaz.
 EV_ONEK = os.path.expanduser('~')
 
+# DERSLER'in isaretli son eki aktarima girmez. Parite karsilastirmasi ve
+# `--uygula` bu son eki yok sayar; isaretli bolum public kopyaya yazilmaz.
+OZEL_DERSLER = 'DERSLER_v1_2026-08-30.md'
+OZEL_DERSLER_BASLA = '<!-- OZEL-BACKPORT:BASLA -->'
+OZEL_DERSLER_BITIR = '<!-- OZEL-BACKPORT:BITIR -->'
+
+
+def dersler_ozel_son_ek(metin):
+    """Tek ve kapali bir ozel DERSLER son ekini kirp; bozuksa fail-closed dur."""
+    bas = metin.find(OZEL_DERSLER_BASLA)
+    if bas == -1:
+        return metin
+    if metin.count(OZEL_DERSLER_BASLA) != 1 or metin.count(OZEL_DERSLER_BITIR) != 1:
+        raise ValueError('BASLA/BITIR sayisi 1 degil')
+    son = metin.find(OZEL_DERSLER_BITIR)
+    if son < bas:
+        raise ValueError('BITIR BASLA oncesinde')
+    if metin[son + len(OZEL_DERSLER_BITIR):].strip():
+        raise ValueError('BITIR sonrasinda icerik var')
+    return metin[:bas].rstrip() + '\n'
+
 
 def atilabilir(ad):
     return ad in ATLA_AD or os.path.splitext(ad)[1] in ATLA_UZANTI
@@ -166,6 +187,11 @@ def icerik(tam):
         # Yerel yedek dizini de sahibin makinesine bagli bir yoldur; kamu
         # kopyasinda genel bir hedefe donusturulur.
         metin = metin.replace('Desktop/' + 'MTRX/ATLAS_YEDEK', 'atlas-yedek')
+        if os.path.basename(tam) == OZEL_DERSLER:
+            try:
+                metin = dersler_ozel_son_ek(metin)
+            except ValueError as exc:
+                raise SystemExit('HATA: DERSLER ozel son eki gecersiz: %s' % exc)
         return metin.encode('utf-8')
     except UnicodeDecodeError:
         return veri
