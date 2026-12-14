@@ -1,5 +1,5 @@
 {
-  "commit": "7d14754d8c1d70e526b0b5d1f1cfdc6d6fba15eb",
+  "commit": "f6d0c310a69ebefed879a148c78f130ff4ee5566",
   "file_count": 316,
   "files": [
     {
@@ -1319,8 +1319,8 @@
     {
       "mode": "100644",
       "path": "docs/DERSLER_v1_2026-08-30.md",
-      "sha256": "f735b2d79c24e3c7ba18da9e34c5bc385ae71c6e8566d83057ff53b5675dd997",
-      "size": 533434
+      "sha256": "166edf207adcf2c1bfc0b0372b71e1137af46ee7189a836c76d5c47a86ddc171",
+      "size": 534085
     },
     {
       "mode": "100644",
@@ -1469,8 +1469,8 @@
     {
       "mode": "100644",
       "path": "docs/YAYIN-MANIFESTI.json",
-      "sha256": "5d1702ae39deb27e7abb70cb668c654a4f204dd2f77dfc9ddf4b68cc8adae5fb",
-      "size": 34152
+      "sha256": "913c9d2fdba0f7e5ffd20fd7451e2a70cb39c364a16e48bc91af1ffc3901ec38",
+      "size": 34188
     },
     {
       "mode": "100644",
@@ -1899,7 +1899,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-14T00:26:05Z",
+  "generated_at": "2026-12-14T00:27:17Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1918,6 +1918,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "21a9e5fb2575dc09fc16e3134812bb03ee664088",
-  "tree_sha256": "2f841303566ca26ec111c2d6a310dab3c6e819237418f0d034162f6daab99ecc"
+  "tree": "e6d144039044d54d69bb4a06db3fb7a92ef838ec",
+  "tree_sha256": "7a408e68e1d07f6e4f4322163da44d61bb1ba429d6bbee7346d09f276745e16c"
 }
