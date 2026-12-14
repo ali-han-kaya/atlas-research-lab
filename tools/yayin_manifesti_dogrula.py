@@ -140,7 +140,8 @@ def main():
     if s.get('duzenli') != d['planda'] - baglanti:
         return hata('sir_taramasi.duzenli kapsam degil')
     plan = yayinla.topla(KOK)
-    if set(plan) - set(HARIC) != gorulen:
+    # Manifest kendisi plan disidir; plan kumesinden cikarilir.
+    if set(plan) - set(HARIC) - {DOSYA} != gorulen:
         return hata('216 dosya, plan - haric kumesiyle ayni degil')
     istenen = {rel: os.path.join(KOK, rel) for rel in sorted(gorulen | set(HARIC))}
     bulgular = yayinla.sir_tara(istenen)
