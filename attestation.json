@@ -1,5 +1,5 @@
 {
-  "commit": "7eed9e6a2cd3014ba6d719271ff7816c850c38db",
+  "commit": "bedc643d1d14aba732f4061d6b224364520e7e2b",
   "file_count": 327,
   "files": [
     {
@@ -953,8 +953,8 @@
     {
       "mode": "100755",
       "path": "KOD_SABLONLAR/scripts/secret_scan.py",
-      "sha256": "0c8ad4c975475ab367fb1eae92523fd5ef6c036091722f4d23918393491daf93",
-      "size": 34012
+      "sha256": "56d7e9140bceb385892e8af899ea0eaede9897e4277beb7f46e910f27a30e9ee",
+      "size": 34110
     },
     {
       "mode": "100755",
@@ -1277,8 +1277,8 @@
     {
       "mode": "100644",
       "path": "SURUM.md",
-      "sha256": "647b512721939f264f1dc538e76e90c972e7c6487a287c2922590e154162ce88",
-      "size": 731182
+      "sha256": "ce9d1f304314d61ed6144d7b0cbba47ab8000a69665e73d322197a575b895143",
+      "size": 731285
     },
     {
       "mode": "100755",
@@ -1331,8 +1331,8 @@
     {
       "mode": "100644",
       "path": "docs/DERSLER_v1_2026-08-30.md",
-      "sha256": "fa97f6cd700845c8deb2797781b3aa88be44b566f22b5d53dcce9ca2383562a4",
-      "size": 669489
+      "sha256": "b25ba60b58c7a07830628d02f97d37e75ef0e5befcd5f96214b9110bc2149f0d",
+      "size": 669548
     },
     {
       "mode": "100644",
@@ -1965,7 +1965,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-14T03:51:32Z",
+  "generated_at": "2026-12-14T04:13:42Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1984,6 +1984,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "85becd980c54aab797c79804408647167c0a4267",
-  "tree_sha256": "e7814560a0c3ae540a1de29816729998647c3644f26c64d1a075c38688105f95"
+  "tree": "e707b8f3db5a79bcd1772a9b9f0c9cfd213e6a9f",
+  "tree_sha256": "849e9fae245401e2723d02e86d119b45104d460304e2f8da0b75e9e9e645750b"
 }
