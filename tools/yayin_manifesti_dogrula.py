@@ -134,6 +134,14 @@ def main():
         return hata('sir_taramasi TEMIZ/0 degil')
     if s.get('kapsam') != d['planda']:
         return hata('sir_taramasi.kapsam planda degil')
+    baglanti = sum(1 for k in d['dosyalar'] if k.get('tur') == 'link')
+    if s.get('link') != baglanti:
+        return hata('sir_taramasi.link symlink sayisi degil')
+    if s.get('duzenli') != d['planda'] - baglanti:
+        return hata('sir_taramasi.duzenli kapsam degil')
+    plan = yayinla.topla(KOK)
+    if set(plan) - set(HARIC) != gorulen:
+        return hata('216 dosya, plan - haric kumesiyle ayni degil')
     istenen = {rel: os.path.join(KOK, rel) for rel in sorted(gorulen | set(HARIC))}
     bulgular = yayinla.sir_tara(istenen)
     if bulgular:
@@ -159,6 +167,15 @@ def main():
             return hata('attestation eksik alan: %s' % anahtar)
     if not isinstance(att['file_count'], int) or att['file_count'] < 216:
         return hata('attestation file_count 216 altinda')
+    beklenen = {k['yol']: k['sha256'] for k in d['dosyalar']}
+    files = att.get('files')
+    if not isinstance(files, list):
+        return hata('attestation files liste degil')
+    att_216 = {f['path']: f['sha256'] for f in files
+               if isinstance(f, dict) and f.get('path') in beklenen}
+    for rel, h in beklenen.items():
+        if att_216.get(rel) != h:
+            return hata('attestation files uyusmuyor: %s' % rel)
 
     r = subprocess.run([sys.executable, os.path.join(TOOLS, 'kanit_dogrula.py')],
                        cwd=KOK, capture_output=True, text=True)

@@ -25,3 +25,6 @@ jobs:
 
       - name: Kamu lint ve yayin manifesti
         run: make kamu-lint yayin-manifesti-dogrula
+
+      - name: Olgu lint (haric iki defter)
+        run: python3 ATLAS_SABLONLAR/scripts/olgu_lint.py

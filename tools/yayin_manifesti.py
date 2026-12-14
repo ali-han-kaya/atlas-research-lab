@@ -136,6 +136,9 @@ def main():
             'sonuc': 'TEMIZ',
             'bulgu': 0,
             'kapsam': len(istenen),
+            'link': sum(1 for x in dosyalar if x.get('tur') == 'link'),
+            'duzenli': len(istenen) - sum(
+                1 for x in dosyalar if x.get('tur') == 'link'),
         },
     }
     gecici = cikti + '.tmp'
