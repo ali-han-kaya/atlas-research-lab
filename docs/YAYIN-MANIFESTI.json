@@ -893,7 +893,7 @@
     "docs/DERSLER_v1_2026-08-30.md",
     "docs/OLGULAR.md"
   ],
-  "kamu_head": "2294a2a6577a904833cf9f673b79c8bf73dd169f",
+  "kamu_head": "0a80f504ff19a1d2869861fe3d84693a85eec075",
   "kaynak_head": "36db6bb316a43967648723fa6dd28eba2aba44a5",
   "kaynak_profil": "yerel",
   "parite": {
@@ -911,7 +911,9 @@
   "planda": 218,
   "sir_taramasi": {
     "bulgu": 0,
+    "duzenli": 195,
     "kapsam": 218,
+    "link": 23,
     "sonuc": "TEMIZ"
   },
   "surum": "YAYIN-MANIFESTI/v1"
