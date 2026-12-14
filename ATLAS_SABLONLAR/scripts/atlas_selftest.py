@@ -4232,7 +4232,7 @@ def calis(tmp):
             # (2) Gercek public agac: plan yollari izlenen dosyalarda olmali;
             # temiz agacta plan disi fazlalik ve drift bulunmamali.
             _istenen = _yayin.topla(str(_yayin_kok))
-            _yeni, _degisen, _ayni = _yayin.plan(_istenen)
+            _yeni, _degisen, _ayni = _yayin.plan(_istenen, str(_yayin_kok))
             _silinecek = _yayin.fazlalik(_istenen)
             _git_ls = subprocess.run(
                 ["git", "-C", str(_yayin_kok), "ls-files", "-z"],
