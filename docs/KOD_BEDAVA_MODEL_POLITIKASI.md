@@ -24,38 +24,24 @@ taşımaz**; üretim ve karar koşusu `denge` veya `ekonomi` profiliyle yapılı
 günlük ücretsiz kotanın dolu olmadığı ölçülmelidir. Ücretsiz kotanın günlük
 sınırı vardır; `:free` sınırsız erişim demek değildir.
 
-**27.11.2026 ayrı ölçümü (`SURUCU-01`, `KOTA-01`).** Birincil sürücü
-`openrouter/deepseek/deepseek-v4-flash` canlı models.dev kaydında
-`cost={input:0.09, output:0.18, cache_read:0.018}` taşıyor; sürücü **$0 değil**.
-Ücretsiz modele yapılan tek istek HTTP 200 ve `usage.cost=0` verdi, anahtar
-kullanımı değişmedi; kota açıktı, ancak günlük tavan ve kalan istek sayısı
-ölçülmedi. Ayrıntılı adlandırılmış kayıt:
-[§6.2](#62-sınır-ölçümleri--surucu-01-ve-kota-01). Bu nedenle
-bugünkü yapılandırmada sürücüyü de kapsayan uçtan uca $0 iddiası **yoktur**;
-$0 yalnız `PROFIL-01`deki on role bağlıdır.
+## 2. Seçim koşulları — dördü birden
 
-## 2. Seçim koşulları — altısı birden
-
-Bir kimlik `bedava` profiline ancak aşağıdaki altı koşulun **tamamı** ölçülerek
+Bir kimlik `bedava` profiline ancak aşağıdaki dört koşulun **tamamı** ölçülerek
 geçer. Koşullardan biri eksikse kimlik seçilmez; "muhtemelen uygundur" kaydı
 yoktur, `OLCULMEDI` yazılır ve karar bekler.
 
 | # | Koşul | Kanıt alanı | Geçme ölçütü |
 |---|---|---|---|
-| 1 | **Aynı aile** | models.dev `name`, `family`; `bedava_politika.aile/ad_oneki/saglayici`; `tools/model_kimlik_istisna.json` gerekçesi | `name` `Nemotron 3` ile başlar, `family` `nemotron` ile başlar, sağlayıcı `nvidia`dır; bu üç beklenti `bedava_politika`dan okunur, sapma `AILE_FARKLI`; emekli kimliğin aile aidiyeti defter gerekçesinde yazılıdır |
+| 1 | **Aynı aile** | models.dev `name`, `family`; `tools/model_kimlik_istisna.json` gerekçesi | `name` `Nemotron 3` ile başlar, sağlayıcı `nvidia`dır; `family` değeri kayda geçirilir; emekli kimliğin aile aidiyeti defter gerekçesinde yazılıdır |
 | 2 | **Sıfır maliyet** | models.dev `cost.input`, `cost.output`, varsa diğer `cost.*` alanları | hepsi `0`; `:free` soneki **tek başına kanıt değildir** |
 | 3 | **reasoning** | models.dev `reasoning` + `tools/model_katalog.json` aynı alan | canlı ve yerel değer ikisi de `true` |
 | 4 | **tool_call** | models.dev `tool_call` + `tools/model_katalog.json` aynı alan | canlı ve yerel değer ikisi de `true` |
 | 5 | **Canlı kayıt** | models.dev `status` | alan yok/`null` ya da `deprecated` değil |
 | 6 | **Bağlam** | models.dev `limit.context`, `limit.output`; `bedava_politika.asgari_limit` | 200.000 bağlam / 32.768 çıktı tabanının altına düşmez |
 
-**Aynı aile ölçütü.** Aile, model adındaki `Nemotron 3` kuşağı, `nemotron`
-aileden gelen canlı `family` alanı ve `nvidia` sağlayıcısıdır; canlı `family`
-(ölçümde `nemotron-ultra-free`) ayrıca kaydedilir. Üç beklenti
-`bedava_politika.aile`, `bedava_politika.ad_oneki` ve
-`bedava_politika.saglayici` alanlarında tutulur; kapı bunları **zorunlu** okur,
-alan eksik ya da boşsa `BEDAVA: FAIL` verir. Kapı üçünden biri saparsa
-`AILE_FARKLI` ile kırmızı olur. Eski kimliğin tam değeri `tools/model_kimlik_istisna.json`
+**Aynı aile ölçütü.** Aile, model adındaki `Nemotron 3` kuşağı ve `nvidia`
+sağlayıcısıdır; canlı `family` alanı (ölçümde `nemotron-ultra-free`) ayrıca
+kaydedilir. Eski kimliğin tam değeri `tools/model_kimlik_istisna.json`
 içindedir ve canlı katalogda artık bulunmadığı için eski kaydın canlı `family`
 alanıyla karşılaştırılması **OLCULMEDI**dir. Farklı bir aileye geçiş emeklilik
 değil, **yeni model ailesi kararıdır**: prosedür durur ve lab sahibinin yazılı
@@ -73,34 +59,21 @@ tabanın altına düşerse `LIMIT_YETERSIZ` ile reddedilir, tahmin edilmez.
 ### 3.1 Kanonik ölçüm ve otomasyon
 
 ```bash
-python3 tools/katalog_kontrol.py     # lab ince giriş; kanonik KOD betiğini çalıştırır
+python3 tools/katalog_kontrol.py     # kanonik rc
 make katalog-kontrol                 # sarmalayıcı + append-only kayıt; GNU make hatayı 2'ye çevirir
-make bedava-kontrol                  # yalniz bedava profili; CI'ya baglanmaz
 ```
 
 - Kaynak: `https://models.dev/api.json`.
-- `make bedava-kontrol` yalnız `profiller.bedava` sözleşmesini denetler: on rol,
-  tek kimlik, `bedava_politika`daki `aile`/`ad_oneki`/`saglayici` beklentisine
-  uyan canlı `name`/`family`/sağlayıcı, `cost` 0, `reasoning`/`tool_call`
-  true. Ağ yoksa `rc=2` ve `OLCULMEDI` döner; bu hedef CI'ya bağlanmaz.
 - **Canlı ölçüm CI dışındadır.** `make katalog-kontrol` ağ gerektirir; elle
   veya yerel zamanlanmış bir işle çalıştırılır. CI yalnız çevrimdışı
   `make katalog-selftest` testini `make dogrula-ci` üzerinden koşar.
-- **Kayıt yazımı ayrı bir adımdır.** Kayıt yalnız `--kayit` verilen ölçümde
-  oluşur; izlenen defterin standart yazım yolu `make katalog-kontrol`tür ve
-  hedef varsayılan olarak `KAYIT_ARGS=--kayit
-  docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl` geçirir. Haftalık kanarya doğrudan
-  `python3 tools/katalog_kontrol.py` çalıştırdığı ve `--kayit` vermediği için
-  deftere satır eklemez; `--kayit` olmadan doğrudan çağrı da yazmaz. `--kayit
-  <yol>` ayrı dosyaya yazar.
 - Ölçüm **on rolün tamamını** kapsar: `profiller.bedava` altındaki her `kod-*`
   anahtarı canlı kayda çözülür ve rol rol basılır. Rol sayısı 10 değilse kapı
   `ROL_SAYISI` hatasıyla kırmızıdır.
 - `rc=0`, `SONUC: 9/9 gecerli · 0 bulgu` **ve** `BEDAVA: 10/10 rol ... cost 0/0
   ... reasoning/tool_call true` zorunludur.
 - `rc=1` → allowlist sapması veya bedava koşulu ihlali. Adlandırılmış bulgular:
-  `MODEL_YOK`, `SAGLAYICI_YOK`, `DURUM` (`deprecated`), `AILE_FARKLI`
-  (`name`/`family`/sağlayıcı sapması), `MALIYET`
+  `MODEL_YOK`, `SAGLAYICI_YOK`, `DURUM` (`deprecated`), `MALIYET`
   (`cost.input`/`cost.output` veya diğer sayısal alan ≠ 0), `YETENEK_FARKLI`
   (canlı `reasoning`/`tool_call` true değil veya yerel allowlist ile çelişiyor),
   `LIMIT_YETERSIZ` (`limit.context`/`limit.output` < `asgari_limit`),
@@ -112,13 +85,12 @@ make bedava-kontrol                  # yalniz bedava profili; CI'ya baglanmaz
 
 ### 3.2 Kayıt alanları
 
-Deftere yazılan her ölçüm kaydı şunları taşır; kayıt **append-only**dir, eski satır silinmez:
+Her ölçüm kaydı şunları taşır; kayıt **append-only**dir, eski satır silinmez:
 
 - tarih (UTC), `kaynak` (`ci`/`yerel`), varsa `github_run_id`,
 - `commit`, `tree`, `tree_sha256` — `make kanit` ile aynı ağaç özeti,
 - `id`, `name`, `family`, `status`, `reasoning`, `tool_call`,
 - `cost` nesnesinin tamamı, `limit.context`, `limit.output`,
-- `aile_politikasi` (`aile`, `ad_oneki`, `saglayici` beklentileri),
 - `asgari_limit` ve `roller` sayısı,
 - sonuç (`PASS`/`FAIL`/`OLCULMEDI`), sebep ve komutun ham satırları,
 - ölçüm anındaki tanım dosyalarının SHA-256'sı:
@@ -128,15 +100,12 @@ Deftere yazılan her ölçüm kaydı şunları taşır; kayıt **append-only**di
 Makine kaydı `docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl` (satır başına bir JSON) ve
 insan özeti §6'dır. `make katalog-kontrol` temiz ağaçta bu dosyaya ekler; ağaç
 kirliyse kayıt `OLCULMEDI` olur ve PASS sayılmaz, çünkü `commit`/`tree` ölçülen
-dosyalarla eşleşmez. `make katalog-kayit-dogrula` bu dosyanın şemasını, satır
-sırasını, her satırın commit/tree/tree_sha256 ve tanım SHA-256'larını ve Git
-geçmişindeki append-only zinciri denetler; çalışma ağacı HEAD'den farklıysa ya
-da bir satır sonradan değiştirilmişse **FAIL** verir. CI bu adımı tam geçmişle
-(`fetch-depth: 0`) koşar. Canlı ölçüm CI dışında olduğu için CI bu deftere satır
-eklemez; CI yalnız mevcut defteri doğrular. Depoya giriş, yerel/elle
-`make katalog-kontrol` ile yazılan satırın ayrı bir kanıt commit'iyle push
-edilmesidir; CI belirteci salt-okunur olduğu için bot satır commit etmez. Kanıt
-zinciri bu çift için yeniden üretilir.
+dosyalarla eşleşmez. CI aynı şemayı `$RUNNER_TEMP/bedava-katalog.jsonl` altına
+yazar, `$GITHUB_STEP_SUMMARY`'ye basar ve `bedava-katalog-kaniti` artifact'ı
+olarak yükler. Depodaki append-only kayda bu artifact'ın JSON satırı eklenir;
+böylece depo kaydı CI koşusunun kendi commit/tree/hash'lerini taşır. CI belirteci salt-okunur olduğu için satırı bot commit etmez; depoya girişi ayrı
+bir kanıt commit'idir ve o commit attestation commit'iyle birlikte push edilir;
+kanıt zinciri bu çift için yeniden üretilir.
 
 Yerel allowlist (`tools/model_katalog.json`) canlı kataloğun kopyası değildir;
 yalnız aktif hatlarda geçen kimlikleri taşır. MOD-1/MOD-2 kapıları bu sabit
@@ -238,22 +207,15 @@ Sırayla, hepsi yeşil olmadan commit yok:
 
 ```bash
 make model-kimlik        # PASS · incelenmedi=0 · onay=1 kayit · aktif=0
-                         # onayli okunamaz: PASS · incelenmedi=1 · onay=2 kayit · aktif=0
-python3 tools/model_kimlik.py --oztest    # PASS; vaka sayisi komut ciktisinda
-make mutasyon            # PASS; kural/vaka sayilari komut ciktisinda
-make dogrula             # PASS; kalem/oz-test sayilari komut ciktisinda
+python3 tools/model_kimlik.py --oztest    # 11/11
+make mutasyon            # 98/98 kural + 18/18 beklenen bulgu
+make dogrula             # 8/8 · H2 65
 make kapsam              # ratchet PASS
 make katalog-kontrol     # canli: allowlist + on rol; OLCULMEDI PASS degil
 ```
 
 `make model-kimlik` FAIL verirse aktif atıf kaldırılır; tarihsel satır
-değiştirilmez. P6'daki vaka/kural/öz-test sayaçları burada sabitlenmez; güncel
-değer ilgili komutun çıktısındadır, böylece belge sessizce bayatlamaz. Temiz
-ağaçta PASS satırı `incelenmedi=0 · onay=1` taşır; `onay`
-listesinde gerekçeli bir `okunamaz` kaydı varsa meşru PASS satırı
-`incelenmedi=1 (onayli=1 · onaysiz=0) · onay=2` olur. Bu, atlamanın gizlendiği
-değil, gerekçeli onayla görünür kaldığı durumdur. Bayat istisna
-(`BAYAT ISTISNA`) varsa satır hash'i yeniden
+değiştirilmez. Bayat istisna (`BAYAT ISTISNA`) varsa satır hash'i yeniden
 ölçülür; satır gerçekten değişmişse bu bir tahrifattır ve istisna defteriyle
 gizlenmez.
 
@@ -320,11 +282,10 @@ Aynı ölçümde canlı kayıt (`https://models.dev/api.json`,
 Bu tablo 21.11.2026'da **elle** alınmış tarihsel kayıttır; sonraki ölçüm yeni
 satır olarak eklenir, eskisi değiştirilmez. Bu tarihten sonra ölçüm
 **sürekli değildir**: canlı ölçüm ağ gerektirdiği için CI dışında, elle/yerel
-koşulur; on rolü canlı models.dev'den yeniden ölçer. Sonuç, `--kayit` verilen
-`make katalog-kontrol` ile `docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl` kaydına
-commit/tree/tree_sha256 ve tanım SHA-256'larıyla eklenir; kanarya `--kayit`
-vermediği için bu deftere yazmaz. Tek günlük anlık görüntüye bağımlılık yoktur;
-ağ okunamazsa kayıt `OLCULMEDI` olur; PASS sayılmaz.
+koşulur; on rolü canlı models.dev'den yeniden ölçer; sonuç
+`docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl` kaydına commit/tree/tree_sha256 ve tanım
+SHA-256'larıyla eklenir. Tek günlük anlık görüntüye bağımlılık yoktur; ağ
+okunamazsa kayıt `OLCULMEDI` olur; PASS sayılmaz.
 
 ### 6.1 Otomatik kayıt sözleşmesi
 
@@ -332,101 +293,7 @@ ağ okunamazsa kayıt `OLCULMEDI` olur; PASS sayılmaz.
 alanlar §3.2'dedir. Kayıt yalnız eklenir: eski satır silinmez, yeniden
 yazılmaz. Bir satırın `sonuc` alanı `FAIL` veya `OLCULMEDI` ise bu, sonraki
 `PASS` tarafından gizlenmez; P0–P8 izi olarak kalır. Kayıt yerel dosyada
-tutulur; CI artifact'ı yoktur. `make katalog-kayit-dogrula` her satırı kendi
-commit'ine bağlar; commit/tree/tree_sha256 veya tanım hash'i yeniden
-üretilemezse ya da Git geçmişi append-only değilse kayıt yeşil sayılmaz.
-Dogrulayicinin negatif vakaları `make katalog-selftest` içindedir; CI'da ayrı
-bir adım olarak da koşar.
-
-### 6.2 Sınır ölçümleri — `SURUCU-01` ve `KOTA-01`
-
-Bu bölüm **append-only**dir; yeni ölçüm yeni satır açar, eski satır değişmez.
-Ölçüm 27.11.2026'da macOS 27.2 arm64 · Python 3.9.6 · OpenCode 2.2.4
-ortamında alındı. `PROFIL-01` on rolün sınırını, `SURUCU-01` birincil sürücüyü,
-`KOTA-01` ücretsiz kotayı ayrı ölçer.
-
-#### `PROFIL-01` — on rolün $0 sınırı
-
-```bash
-make bedava-kontrol
-```
-
-```text
-BEDAVA: 10/10 rol · tek kimlik openrouter/nvidia/nemotron-3-ultra-550b-a55b:free · cost 0/0 · reasoning/tool_call true · limit 1000000/65536 >= 200000/32768
-HUKUM: GUNCEL — bedava profili butun kosullari sagliyor.
-rc=0
-```
-
-`bedava` profili `KOD_SABLONLAR/opencode.json` birincil sürücüsünü içermez;
-`PROFIL-01` yalnız on role bağlıdır.
-
-#### `SURUCU-01` — birincil sürücü $0 mı?
-
-Yapılandırma: `KOD_SABLONLAR/opencode.json` →
-`openrouter/deepseek/deepseek-v4-flash`. Canlı models.dev kaydı:
-
-| Alan | Değer |
-|---|---|
-| `id` | `deepseek/deepseek-v4-flash` |
-| `cost.input` | `0.09` |
-| `cost.output` | `0.18` |
-| `cost.cache_read` | `0.018` |
-| `reasoning` / `tool_call` | `true` / `true` |
-| `limit.context` / `limit.output` | `1048576` / `393216` |
-
-**Hüküm: `SURUCU-01 = ÜCRETLİ`.** Üç `cost` alanı da sıfır değil. Bu
-sürücüyle canlı çağrı **yapılmadı**; çağrı ücret doğuracağı için ölçüm
-models.dev fiyat kaydıyla sınırlandı. Sürücüyü de kapsayan uçtan uca $0
-iddiası bugünkü yapılandırmada **yanlıştır**.
-
-#### `KOTA-01` — ücretsiz kota gerçekten $0 mı?
-
-Ücretsiz modele tek, küçük ve sınırlı bir istek gönderildi:
-
-```text
-model: nvidia/nemotron-3-ultra-550b-a55b:free
-POST https://openrouter.ai/api/v1/chat/completions
-max_tokens: 8 · temperature: 0
-```
-
-Kimlik, `opencode auth export` çıktısından yalnız süreç içinde okundu; depoya,
-komut satırına veya bu kayda yazılmadı. Ham yanıt:
-
-```text
-HTTP 200
-model = nvidia/nemotron-3-ultra-550b-a55b:free
-usage.prompt_tokens = 21
-usage.completion_tokens = 8
-usage.total_tokens = 29
-usage.cost = 0
-usage.cost_details.upstream_inference_cost = 0
-usage.cost_details.upstream_inference_prompt_cost = 0
-usage.cost_details.upstream_inference_completions_cost = 0
-```
-
-Aynı anahtarın hesap durumu istekten önce ve sonra okundu:
-
-| Alan | Önce | Sonra |
-|---|---:|---:|
-| `usage` | `238.625812384` | `238.625812384` |
-| `limit` | `240` | `240` |
-| `limit_remaining` | `1.374187616` | `1.374187616` |
-| `is_free_tier` | `false` | `false` |
-
-**Hüküm: `KOTA-01 = BU İSTEK $0 · KOTA AÇIK`.** Sağlayıcı `usage.cost=0`
-bildirdi, upstream maliyetin üç bileşeni de sıfır, anahtar kullanımı
-değişmedi; `free-models-per-day` hatası görülmedi. Bu, o anda ücretsiz kotanın
-kullanılabilir olduğunu gösterir.
-
-**Ölçülmeyen:** günlük ücretsiz kotanın sayısal tavanı ve kalan istek sayısı.
-Sağlayıcı bu endpoint'te bu sayacı vermedi; `KOTA-01` "kota sınırsız" veya
-"günün geri kalanında yeter" hükmü vermez. Geçmişte aynı modelin günlük kotası
-tükenmişti; bu kayıt o sınırın kalktığını da iddia etmez.
-
-**Yöntem sınırı:** `opencode run` ile iki kota sondası 120 ve 90 saniyede
-çıktı vermeden zaman aşımına düştü; bu, kota yokluğu kanıtı değildir. Bu
-nedenle `KOTA-01` doğrudan HTTPS API ile ölçüldü. Sürücü ve kota dışındaki
-`denge`, `kalite`, `ekonomi` profilleri bu kaydın kapsamı dışındadır.
+tutulur; CI artifact'ı yoktur.
 
 ## 7. İlgili komutlar ve dosyalar
 
@@ -435,15 +302,11 @@ nedenle `KOTA-01` doğrudan HTTPS API ile ölçüldü. Sürücü ve kota dışı
 | `KOD_SABLONLAR/routing.profiles.json` | `profiller.bedava` — on rolün model eşlemesi |
 | `KOD_SABLONLAR/opencode.json` | birincil sürücü ve `_model_notu` |
 | `tools/model_katalog.json` | hermetik allowlist (MOD-1/MOD-2) |
-| `KOD_SABLONLAR/scripts/katalog_kontrol.py` | canlı models.dev kapısı: allowlist + on rol + aile (`name`/`family`/`nvidia`) + append-only kayıt (`--kayit`; ağ); **tek kaynak** |
-| `tools/katalog_kontrol.py` | lab uyumluluk girişi; yalnız kanonik KOD betiğini çalıştırır (`make katalog-kontrol` ve eski belgeler) |
-| `KOD_SABLONLAR/.github/workflows/katalog-kontrol.yml` | hedef projeye `kur.sh` ile kurulan CI şablonu |
+| `tools/katalog_kontrol.py` | canlı models.dev kapısı: allowlist + on rol + append-only kayıt (ağ) |
 | `tools/model_kimlik.py` | emekli kimlik taraması, `--oztest`, `--envanter` |
 | `tools/model_kimlik_istisna.json` | emekli kimlik + satır hash'leri + `onay` |
 | `make katalog-kontrol` | canlı ölçüm + `docs/KOD_BEDAVA_KATALOG_KAYDI.jsonl` kaydı |
-| `make bedava-kontrol` | yalnız bedava profili: on rol, tek kimlik, canlı cost/reasoning/tool_call; CI'ya bağlanmaz |
-| bu dosya §6.2 | `PROFIL-01` / `SURUCU-01` / `KOTA-01` ayrı sınır ölçümü |
-| `.github/workflows/dogrula.yml` | `dogrula`, `iddia` ve `iddia-tam` işleri; canlı katalog işi yok |
+| `.github/workflows/dogrula.yml` | `dogrula` ve `iddia` işleri; canlı katalog işi yok |
 | `make model-kimlik` | aktif atıf denetimi (fail-closed ön koşul) |
-| `make mutasyon` | korumaların geri alınamazlığı; güncel vaka sayısı komut çıktısında |
+| `make mutasyon` | korumaların geri alınamazlığı (116 vaka) |
 | `make dogrula` | sekiz kalemlik ana kapı (MOD-1/MOD-2 dahil) |

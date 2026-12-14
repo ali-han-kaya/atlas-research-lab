@@ -104,7 +104,9 @@ def uret():
       % len(kapsam.OLU_KIMLIK))
     e('| — external references (excluded) | %d | a decision id, not a rule |'
       % len(kapsam.REFERANS))
-    e('| Out-of-scope rules with a measured reason | %d | `KAPSAM_DISI` (currently empty) |' % disi)
+    kapsam_not = '(currently empty)' if disi == 0 else '(each has a measured reason)'
+    e('| Out-of-scope rules with a measured reason | %d | `KAPSAM_DISI` %s |' % (
+        disi, kapsam_not))
     e('| Gaps (no reason, no case) | %d | must stay 0 |' % bosluk)
     e('')
     e('A rule is a rule only if some code branch can emit it. An identifier that')

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atlas.local/schemas/atlas-kapi-davranis.schema.json",
+  "title": "ATLAS kapı davranış sözleşmesi",
+  "description": "Sabit negatif fikstürlerin sürüm bazında beklenen FAIL kodu, çıkış kodu ve iz metni. Sözleşme değişirse sürüm alanı SURUM.md ile birlikte güncellenir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "surum", "kapsam", "fiksturler"],
+  "properties": {
+    "schema": {
+      "const": "ATLAS-KAPI-DAVRANIS/v1"
+    },
+    "surum": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "kapsam": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["kanit_dogrula", "olgu_lint", "kanit_paketi_dogrula"]
+      }
+    },
+    "fiksturler": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/fikstur"
+      }
+    }
+  },
+  "$defs": {
+    "fikstur": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kapi", "rc", "fail_kodu", "iz"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$"
+        },
+        "kapi": {
+          "enum": ["kanit_dogrula", "olgu_lint", "kanit_paketi_dogrula"]
+        },
+        "rc": {
+          "type": "integer",
+          "enum": [1, 2]
+        },
+        "fail_kodu": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[A-Z][A-Z0-9-]*$"
+        },
+        "iz": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    }
+  }
+}

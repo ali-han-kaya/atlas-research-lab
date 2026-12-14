@@ -5,13 +5,14 @@
 NEDEN VAR
   Bir koruma "calisiyor" demek icin once temiz girdide sessiz kaldigini, sonra
   tek bir canli desende kirmiziya dondugunu olcmek gerekir. Bu test on betik
-  vakasi, iki gercek `git commit` vakasi, iki `git push` vakasi ve bes git
+  vakasi, iki gercek `git commit` vakasi, uc `git push` vakasi ve bes git
   kenari kosar; canli DSN'in ciktida GORUNMEDIGINI de ayrica dogrular.
 
 KULLANIM
-  python3 tools/sir_kapisi_selftest.py
+  python3 tools/sir_kapisi_selftest.py          # 20/20 (tam)
+  python3 tools/sir_kapisi_selftest.py --kenar  # 17/17 (push vakalari haric)
 
-CIKIS: 0 = 19/19 gecti · 1 = en az bir vaka kirmizi
+CIKIS: 0 = 20/20 (tam) veya 17/17 (--kenar) gecti · 1 = en az bir vaka kirmizi
 """
 import os
 import shutil
@@ -38,6 +39,12 @@ DEGISKEN = 'postgresql://' + 'USER' + ':' + '$DB_PASS' + '@host/db'
 SUSLU_DEGISKEN = 'postgresql://' + 'USER' + ':' + '${DB_PASS}' + '@host/db'
 ADMIN_KOSELI = 'postgresql://' + 'admin' + ':' + '<parola>' + '@host/db'
 TEMIZ = 'baglanti yok; bu dosyada sir yok.\n'
+# Gercek `git push` kosan uc vaka; `--kenar` 17'lik hizli seti bunlari cikarir.
+PUSH_VAR = frozenset({
+    'push eski siri uyariyla gecirir',
+    'push yeni siri engeller',
+    'merge commit pre-push hook ile engellenir',
+})
 SIFIR = '0' * 40
 
 
@@ -253,6 +260,63 @@ def vaka_merge():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def vaka_merge_push():
+    """Merge catismasinda yalniz merge commit'ine giren siri gercek pre-push hook'u engeller."""
+    tmp = Path(tempfile.mkdtemp(prefix='sir_merge_push_'))
+    try:
+        depo = tmp / 'depo'
+        uzak = tmp / 'uzak.git'
+        r = _kos(['git', 'init', '--bare', '-q', str(uzak)], tmp)
+        if r.returncode != 0:
+            return False, 'uzak hazirlik: %s' % (r.stderr or r.stdout).strip()[:120]
+        _depo_hazir(depo)
+        _yaz(depo / 'f.txt', 'base\n')
+        _commit(depo, 'base')
+        r = _kos(['git', 'remote', 'add', 'origin', str(uzak)], depo)
+        if r.returncode != 0:
+            return False, 'remote hazirlik: %s' % (r.stderr or r.stdout).strip()[:120]
+        # Temiz taban hook'suz gider; merge commit'i tek yeni commit kalsin.
+        r = _kos(['git', 'push', '-q', 'origin', 'main'], depo)
+        if r.returncode != 0:
+            return False, 'temiz taban push: %s' % (r.stderr or r.stdout).strip()[:120]
+
+        # Ayni catisma: canli DSN yalniz merge cozumunde eklenir.
+        _git(depo, 'checkout', '-q', '-b', 'side')
+        _yaz(depo / 'f.txt', 'side\n')
+        _commit(depo, 'side')
+        _git(depo, 'checkout', '-q', 'main')
+        _yaz(depo / 'f.txt', 'main\n')
+        _commit(depo, 'main')
+        if _git(depo, 'merge', 'side').returncode == 0:
+            return False, 'merge catismasi bekleniyordu'
+        _yaz(depo / 'f.txt', CANLI + '\n')
+        _commit(depo, 'merge')
+
+        # Gercek pre-push hook'u simdi kur; merge commit'ini bu hook ile gonder.
+        _yaz(depo / 'tools' / 'sir_kapisi.py', KAPI.read_text(encoding='utf-8'))
+        for ad in ('pre-commit', 'pre-push'):
+            _yaz(depo / '.githooks' / ad,
+                 (KOK / '.githooks' / ad).read_text(encoding='utf-8'))
+            os.chmod(str(depo / '.githooks' / ad), 0o755)
+        r = _kos(['git', 'config', 'core.hooksPath', '.githooks'], depo)
+        if r.returncode != 0:
+            return False, 'hook hazirlik: %s' % (r.stderr or r.stdout).strip()[:120]
+
+        ortam = dict(os.environ, GIT_TERMINAL_PROMPT='0')
+        r = subprocess.run(['git', 'push', 'origin', 'main'], cwd=str(depo),
+                           capture_output=True, text=True, env=ortam)
+        cikti = (r.stdout or '') + (r.stderr or '')
+        if r.returncode != 1:
+            return False, 'push rc=%d (beklenen 1)' % r.returncode
+        if 'canli-dsn' not in cikti:
+            return False, 'iz yok (canli-dsn) · %s' % cikti.strip()[:160]
+        if 'gercekparola123' in cikti:
+            return False, 'SIZINTI: deger ciktida gorundu'
+        return True, 'push rc=%d · canli-dsn' % r.returncode
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def vaka_rename():
     """Yuksek benzerlikli rename'in YENI yolu staged taramada taranir."""
     tmp = Path(tempfile.mkdtemp(prefix='sir_rename_'))
@@ -352,8 +416,11 @@ def vaka_aralik_tekillestirme():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def main():
-    print('SIR KAPISI OZ-TESTI — canli desen kirmizi, yer tutucu sessiz')
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    kenar = '--kenar' in argv
+    print('SIR KAPISI OZ-TESTI — canli desen kirmizi, yer tutucu sessiz%s'
+          % (' (kenar)' if kenar else ''))
     vakalar = [
         ('canli DSN kirmizi', lambda: vaka_dosya(CANLI, 1, 'canli-dsn',
                                                 sizinti='gercekparola123')),
@@ -382,11 +449,16 @@ def main():
          lambda: vaka_push(True, False, 'canli-dsn',
                            sizinti='gercekparola123')),
         ('merge commit canliyi yakalar', vaka_merge),
+        ('merge commit pre-push hook ile engellenir', vaka_merge_push),
         ('rename staged canliyi yakalar', vaka_rename),
         ('++ icerik satiri canliyi yakalar', vaka_plus),
         ('shallow clone yeni siri yakalar', vaka_shallow),
         ('--aralik tekillestirir', vaka_aralik_tekillestirme),
     ]
+    if kenar:
+        # Push vakalari gercek `git push` kosar; dort kenar mutasyonu hedefi
+        # 17 vakalik hizli seti kullanir (20 - 3 push).
+        vakalar = [v for v in vakalar if v[0] not in PUSH_VAR]
     gecen = 0
     for ad, fn in vakalar:
         try:

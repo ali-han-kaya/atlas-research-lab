@@ -2,17 +2,21 @@
 # -*- coding: utf-8 -*-
 """OLG-1 NEGATIF KONTROL — bozuk kanitin kapida yandigini ana agaci kirletmeden olc.
 
-Her kosu ana agacin HEAD'inden gecici bir git klonu uretir ve bes sozlesmeyi
+Her kosu ana agacin HEAD'inden gecici bir git klonu uretir ve yedi sozlesmeyi
 siralar:
 
   1. temiz taban: `olgu_lint` rc=0 ve `OLGU-LINT PASS` — kapi gercekten acik,
-  2. `attestation.json` silinir; `olgu_lint` rc=1 ve `FAIL OLGU-04 KANIT_YOK`
+  2. `OLGULAR/v2` makine blogundan `kamu_kaniti` alani silinir; `olgu_lint`
+     rc=1 ve `FAIL OLGU-02 SEMA_GECERSIZ ... alan:kamu_kaniti ... YOK` basar,
+  3. sema `OLGULAR/v1` yapilir; `olgu_lint` rc=1 ve `FAIL OLGU-02
+     SEMA_GECERSIZ ... OLGULAR/v2 ... OLGULAR/v1` basar,
+  4. `attestation.json` silinir; `olgu_lint` rc=1 ve `FAIL OLGU-04 KANIT_YOK`
      basar; tarihsel commit fallback'ine dusmez,
-  3. `attestation.json` commit alani var olmayan bir SHA'ya bozulur; `olgu_lint`
+  5. `attestation.json` commit alani var olmayan bir SHA'ya bozulur; `olgu_lint`
      rc=1 ve `FAIL OLGU-04 KANIT_GECERSIZ ... COMMIT_YOK` basar,
-  4. `atlas_selftest --sessiz` rc=1, `OZ-TEST: 145/146 gecti` ve kalan tek
+  6. `atlas_selftest --sessiz` rc=1, `OZ-TEST: 145/146 gecti` ve kalan tek
      kimlik `OLG-1` olur,
-  5. ana agacin git durumu, HEAD'i ve attestation hash'i degismez.
+  7. ana agacin git durumu, HEAD'i ve attestation hash'i degismez.
 
 Klonda `atlas_selftest`in butun kalemleri kosar; boylece kontrol yalniz
 `olgu_lint`in kirmizisini degil, genis paketin 145/146 verdigini de olcer.
@@ -20,7 +24,10 @@ Temiz taban kiriksa negatif kontrole gecilmez: bozuk kopyada alinan kirmizi
 kanit sayilmaz.
 
 Kullanim: python3 tools/olgu1_negatif.py
-CIKIS: 0 = dort sozlesme de tuttu · 1 = sapma veya kurulum hatasi
+Ozel agacta public-only isaretlerinin hicbiri yoksa batarya ATLANDI (rc=0);
+public kaniti olmayan bir agacta negatif kontrol kurulumu anlamsizdir.
+CIKIS: 0 = yedi sozlesme de tuttu (sekiz kontrol) veya ozel agacta atlandi ·
+       1 = sapma veya kurulum hatasi
 """
 import hashlib
 import json
@@ -32,10 +39,21 @@ import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
+_ATLAS_SCRIPTS = KOK / "ATLAS_SABLONLAR" / "scripts"
+if str(_ATLAS_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_ATLAS_SCRIPTS))
+try:
+    import atlas_profil  # noqa: E402
+except ImportError:
+    print("OLG-1 NEGATIF KONTROL: FAIL — atlas_profil.py bulunamadi")
+    sys.exit(1)
 ATTESTATION = "attestation.json"
+SOZLESME = "tools/kapi_davranis_sozlesmesi.json"
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 OZET_RE = re.compile(r"^OZ-TEST:\s*(\d+)/(\d+)\s+gecti\s*$", re.MULTILINE)
 KALDI_RE = re.compile(r"^\s*KALDI\s+([^\s:]+)\s*:", re.MULTILINE)
+JSON_BLOK = re.compile(r"(?P<ac>```json\s*\n)(?P<json>.*?)(?P<kapa>\n```)",
+                       re.DOTALL)
 
 
 def kos(komut, cwd, timeout, env=None):
@@ -75,6 +93,21 @@ def durum(kok):
     return rev(kok, "status", "--porcelain", "--untracked-files=all")
 
 
+def olgular_degistir(yol, degistir):
+    """OLGULAR.md makine blogunu JSON olarak degistir; bicimi koru."""
+    metin = yol.read_text(encoding="utf-8")
+    eslesme = JSON_BLOK.search(metin)
+    if eslesme is None:
+        raise RuntimeError("OLGULAR.md tek JSON blogu bulunamadi")
+    veri = json.loads(eslesme.group("json"))
+    if not isinstance(veri, dict):
+        raise RuntimeError("OLGULAR.md JSON blogu nesne degil")
+    degistir(veri)
+    yeni = json.dumps(veri, ensure_ascii=False, indent=2)
+    yol.write_text(metin[:eslesme.start("json")] + yeni
+                   + metin[eslesme.end("json"):], encoding="utf-8")
+
+
 def bozuk_commit(klon, eski):
     """Var olmayan, bicimce gecerli bir commit SHA'si uret; yoksa None."""
     for ilk in "0123456789abcdef":
@@ -106,6 +139,25 @@ def senaryo(gecici, head, bekle):
         "HEAD=%r durum=%r" % (rev(klon, "rev-parse", "HEAD"), durum(klon)),
     )
 
+    try:
+        sozlesme = json.loads(
+            (klon / SOZLESME).read_text(encoding="utf-8"))
+        fiksturler = {f["id"]: f for f in sozlesme["fiksturler"]}
+    except (OSError, UnicodeError, KeyError, TypeError,
+            json.JSONDecodeError) as exc:
+        raise RuntimeError("klonda davranis sozlesmesi okunamadi: %s"
+                           % type(exc).__name__)
+    kullanilan = set()
+
+    def beklenti(vid):
+        eslesme = fiksturler.get(vid)
+        if eslesme is None:
+            raise RuntimeError("sozlesmede fikstur yok: %s" % vid)
+        if eslesme.get("kapi") != "olgu_lint":
+            raise RuntimeError("fikstur kapi alani yanlis: %s" % vid)
+        kullanilan.add(vid)
+        return eslesme
+
     lint = klon / "ATLAS_SABLONLAR" / "scripts" / "olgu_lint.py"
     selftest = klon / "ATLAS_SABLONLAR" / "scripts" / "atlas_selftest.py"
     katalog = klon / "tools" / "model_katalog.json"
@@ -128,6 +180,44 @@ def senaryo(gecici, head, bekle):
     if sonuc is None or sonuc.returncode != 0:
         raise RuntimeError("temiz taban kirik; negatif kontrol anlamsiz")
 
+    # Sema kapisi, attestation kapisindan once kosar. Iki sentetik girdi de
+    # OLGU-02 ile durmali; aksi halde v1/eksik alan sessizce kabul edilir.
+    olgular = klon / "docs" / "OLGULAR.md"
+    if not olgular.is_file():
+        raise RuntimeError("klonda docs/OLGULAR.md yok")
+    asil_olgular = olgular.read_text(encoding="utf-8")
+    sema_vakalari = (
+        ("OLGU-02-kamu-kaniti", "kamu_kaniti yok",
+         lambda v: v.pop("kamu_kaniti", None),
+         ("alan:kamu_kaniti", "bulunan=YOK")),
+        ("OLGU-02-semav1", "OLGULAR/v1",
+         lambda v: v.__setitem__("schema", "OLGULAR/v1"),
+         ("beklenen=OLGULAR/v2", "bulunan=OLGULAR/v1")),
+    )
+    for vid, ad, degistir, parcalar in sema_vakalari:
+        eslesme = beklenti(vid)
+        kod = eslesme["fail_kodu"]
+        try:
+            olgular_degistir(olgular, degistir)
+            sonuc, hata = kos([sys.executable, str(lint)], klon, 180)
+            sema_cikti = cikti(sonuc)
+            # Beklenen disinda ikinci bir FAIL satiri olmamali: aksi halde
+            # test, sema kapisini degil baska bir hatayi yesil sayabilir.
+            fail_satirlari = [s for s in sema_cikti.splitlines()
+                              if s.startswith("FAIL ")]
+            bekle(
+                "%s: rc=%d · yalniz %s SEMA_GECERSIZ · %s"
+                % (ad, eslesme["rc"], kod, " · ".join(parcalar)),
+                sonuc is not None and sonuc.returncode == eslesme["rc"]
+                and len(fail_satirlari) == 1
+                and fail_satirlari[0].startswith(
+                    "FAIL %s SEMA_GECERSIZ" % kod)
+                and all(p in sema_cikti for p in parcalar),
+                hata or sema_cikti,
+            )
+        finally:
+            olgular.write_text(asil_olgular, encoding="utf-8")
+
     attest = klon / ATTESTATION
     try:
         yedek = attest.read_bytes()
@@ -137,10 +227,12 @@ def senaryo(gecici, head, bekle):
                            % type(exc).__name__)
     sonuc, hata = kos([sys.executable, str(lint)], klon, 180)
     yok_cikti = cikti(sonuc)
+    yok_beklenen = beklenti("OLGU-04-kanit-yok")
     bekle(
-        "attestation yok: rc=1 · KANIT_YOK · tarihsel fallback yok",
-        sonuc is not None and sonuc.returncode == 1
-        and "FAIL OLGU-04 KANIT_YOK" in yok_cikti
+        "attestation yok: rc=%d · %s KANIT_YOK · tarihsel fallback yok"
+        % (yok_beklenen["rc"], yok_beklenen["fail_kodu"]),
+        sonuc is not None and sonuc.returncode == yok_beklenen["rc"]
+        and "FAIL %s KANIT_YOK" % yok_beklenen["fail_kodu"] in yok_cikti
         and "COMMIT_ATA_DEGIL" not in yok_cikti
         and "COMMIT_DOGRULANAMADI" not in yok_cikti,
         hata or yok_cikti,
@@ -164,13 +256,23 @@ def senaryo(gecici, head, bekle):
 
     sonuc, hata = kos([sys.executable, str(lint)], klon, 180)
     bozuk_cikti = cikti(sonuc)
+    bozuk_beklenen = beklenti("OLGU-04-commit-yok")
     bekle(
-        "bozuk commit: olgu_lint rc=1 · KANIT_GECERSIZ · COMMIT_YOK",
-        sonuc is not None and sonuc.returncode == 1
-        and "FAIL OLGU-04 KANIT_GECERSIZ" in bozuk_cikti
+        "bozuk commit: olgu_lint rc=%d · %s KANIT_GECERSIZ · COMMIT_YOK"
+        % (bozuk_beklenen["rc"], bozuk_beklenen["fail_kodu"]),
+        sonuc is not None and sonuc.returncode == bozuk_beklenen["rc"]
+        and "FAIL %s KANIT_GECERSIZ" % bozuk_beklenen["fail_kodu"]
+        in bozuk_cikti
         and "COMMIT_YOK" in bozuk_cikti,
         hata or bozuk_cikti,
     )
+
+    eksik = sorted(
+        vid for vid, f in fiksturler.items()
+        if f.get("kapi") == "olgu_lint" and vid not in kullanilan)
+    if eksik:
+        raise RuntimeError("sozlesmedeki OLGU fiksturleri ateslenmedi: "
+                           + ", ".join(eksik))
 
     sonuc, hata = kos([sys.executable, str(selftest), "--sessiz"], klon, 900,
                       env=ortam)
@@ -190,6 +292,10 @@ def senaryo(gecici, head, bekle):
 
 
 def main():
+    if not atlas_profil.kamu_agaci(KOK):
+        print("OLG-1 NEGATIF KONTROL: ATLANDI — ozel agac (public-only batarya)")
+        return 0
+
     hatalar = []
     toplam = 0
 

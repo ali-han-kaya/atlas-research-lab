@@ -15,8 +15,14 @@ permissions:
 jobs:
   dogrula:
     name: tek giris dogrulama
+    # Imza izinleri yalniz bu ise verilir; diger isler salt-okuma kalir.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     runs-on: ubuntu-latest
-    # 141 vakalik batarya, ikinci katman oz-test mutasyonu ve iki tam
+    # 149 vakalik batarya, ikinci katman oz-test mutasyonu ve iki tam
     # dogrulama kosusu 35 dk'yi asabiliyor; taze klon + kanit paketi ayni is
     # icinde kosuyor.
     timeout-minutes: 45
@@ -104,6 +110,23 @@ jobs:
       - name: Katalog kanit kaydi (append-only / sema)
         run: make katalog-kayit-dogrula
 
+      # H5 selftestinin global git kimligine sessizce bagli kalmadigini
+      # her kosuda ayrica olc: bos HOME ve kapali global/system git config
+      # ile de 20/20 gecmeli. Test kendi gecici depolarina local kimlik
+      # yazar; bu adim o sozlesmeyi hermetik ortamda dogrular. `make
+      # dogrula-ci`'den ONCE kosar; o adim dusse bile kanit gorunur kalir.
+      - name: H5 selftest (hermetik git ortami)
+        env:
+          HOME: ${{ runner.temp }}/bos-home
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_CONFIG_NOSYSTEM: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME"
+          test ! -e "$HOME/.gitconfig"
+          test -z "$(git config --global --list 2>/dev/null || true)"
+          python3 tools/sir_kapisi_selftest.py
+
       - name: make dogrula-ci
         run: make dogrula-ci
 
@@ -117,6 +140,12 @@ jobs:
       - name: Agac kaniti guncel mi
         run: make kanit-dogrula
 
+      # Sabit fiksturlerin beklenen FAIL kodu ve rc'si surumlu sozlesmede
+      # kayitli. Test tuketicileri bu dosyadan okur; sozlesme semasi/surumu
+      # veya kapsami bozulursa adim kirmizi olur.
+      - name: Kapi davranis sozlesmesi (sabit fiksturler)
+        run: make kapi-sozlesme-test
+
       # KANIT-00..07'nin her kodu ateslenmeli. KANIT-07 ortam farkini uyari
       # olarak basar; agac kaniti gecerli kalir. Vaka beklenen kodu vermezse
       # veya ana agac degisirse is kirmizi olur.
@@ -124,9 +153,10 @@ jobs:
         run: make kanit-negatif
 
       # OLG-1 negatif kontrolu: ana agac degismeden gecici bir klonda
-      # attestation commit'i bozulur. `olgu_lint` KANIT_GECERSIZ ile rc=1
-      # vermeli; `atlas_selftest` 145/146 ile kalmali. Kapi zayiflarsa veya
-      # negatif kontrol sessizce kosmazsa bu adim kirmizi olur.
+      # `kamu_kaniti` silinir ve sema OLGULAR/v1 yapilir; `olgu_lint` her
+      # ikisinde yalniz OLGU-02 SEMA_GECERSIZ ile rc=1 vermeli. Sonra
+      # attestation commit'i bozulur; KANIT_GECERSIZ ve `atlas_selftest`
+      # 145/146 kalmali. Kapi zayiflarsa veya kontrol kosmazsa adim kirmizi olur.
       - name: OLG-1 negatif kontrolu
         run: make olgu-negatif
 
@@ -137,8 +167,8 @@ jobs:
         run: make mutasyon
 
       # Mutasyon sayilari kamu anlatimina elle yazilir. Kapi 109/91/18 ve
-      # guncel 146/117/29 sayilarini vaka katalogundan turetir; README, docs
-      # ve iddia defteri ayrisirsa ya da tek-sozlesmeli (146/146) ifade
+      # guncel 149/119/30 sayilarini vaka katalogundan turetir; README, docs
+      # ve iddia defteri ayrisirsa ya da tek-sozlesmeli (149/149) ifade
       # girerse kirmizi olur. Bataryadan SONRA kosar: kayit taze olsun.
       - name: Mutasyon anlatimi katalogla tutarli mi
         run: make mutasyon-anlatim
@@ -154,6 +184,12 @@ jobs:
       # Kayit JSON'u ve DEVIR blogu bu kosudan uretilir; bayatlarsa kirmizi.
       - name: Sir kapisi mutasyon kaniti
         run: make sir-mutasyon
+
+      # Dort kenar duzeltmesi (merge, rename, ++, shallow) 17 vakalik hizli
+      # sette gecici kopyada kosar: duzeltme varken 17/17 PASS, geri alininca
+      # 16/17 FAIL (tek vaka). Ana agac yalniz okunur; her kosuda yenilenir.
+      - name: Dort kenar mutasyonu (gecici kopya)
+        run: make sir-kenar-mutasyon
 
       # Ikinci katman: hedef kapiyi bozunca ilgili oz-test kimligi PASS->FAIL
       # gecmeli. Ayni adim kosulsuz True gecen ve bos govdeli testleri de AST
@@ -261,10 +297,94 @@ jobs:
       # Upload basarisiz olursa veya paket yoksa adim kirmizi olur; ayni
       # artifact, Actions arayuzunden ve `gh run download` ile indirilebilir.
       - name: Kanit paketini artifact olarak yukle
+        id: kanit-paketi
         uses: actions/upload-artifact@v4
         with:
           name: atlas-kanit-paketi
           path: kanit-paketi/
+          if-no-files-found: error
+          retention-days: 14
+
+      # Artifact digest ancak upload'tan sonra olusur ve attestation kendi
+      # artifact'inin icine gomulemez (hash dongusu). Bu yuzden muhur ayri bir
+      # dosyadir: attestation sha256'sini, CI run ID'sini ve upload edilen
+      # artifact'in SHA-256 digest'ini birlikte baglar.
+      - name: Kanit zincirini CI kimligiyle muhurle ve dogrula
+        env:
+          RUN_ID: ${{ github.run_id }}
+          ARTIFACT_DIGEST: ${{ steps.kanit-paketi.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          test -n "${RUN_ID}"
+          test -n "${ARTIFACT_DIGEST}"
+          python3 tools/kanit_zinciri.py --muhurle \
+            --kanit kanit-paketi/attestation.json \
+            --muhur kanit-paketi/zincir-muhru.json \
+            --run-id "${RUN_ID}" --artifact-digest "${ARTIFACT_DIGEST}"
+          python3 tools/kanit_zinciri.py \
+            --kanit kanit-paketi/attestation.json \
+            --muhur kanit-paketi/zincir-muhru.json \
+            --run-id "${RUN_ID}" --artifact-digest "${ARTIFACT_DIGEST}"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            printf '## Kanit zinciri\n\n- run: `%s`\n- artifact digest: `%s`\n' \
+              "${RUN_ID}" "${ARTIFACT_DIGEST}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Kanit zinciri muhru
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-kanit-zinciri
+          path: kanit-paketi/zincir-muhru.json
+          if-no-files-found: error
+          retention-days: 14
+
+      # CI'da uretilen kaniti GitHub'in imzali artifact attestation'i ile
+      # muhurler. Yerel attestation.json'a dokunulmaz; imza Sigstore'dadir.
+      # PR'da imza uretilmez: fork PR'i kendi isini imzalamamali.
+      - name: CI kanit kaydini uret
+        if: github.event_name != 'pull_request'
+        env:
+          ARTIFACT_DIGEST: ${{ steps.kanit-paketi.outputs.artifact-digest }}
+        run: |
+          set -euo pipefail
+          python3 tools/kanit_zinciri.py --ci-kanit kanit-paketi \
+            --artifact-digest "${ARTIFACT_DIGEST}" \
+            --cikti ci-kanit/ci-kanit.json
+          python3 tools/kanit_zinciri.py \
+            --ci-kanit-dogrula ci-kanit/ci-kanit.json \
+            --ci-kanit-paket kanit-paketi
+
+      - name: CI kanit kaydini imzala
+        id: ci-kanit-imza
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@v4
+        with:
+          subject-path: ci-kanit/ci-kanit.json
+          predicate-type: https://atlas.dev/attestation/ci-kanit/v1
+          predicate-path: ci-kanit/ci-kanit.json
+
+      - name: CI kanit imzasini dogrula
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.ci-kanit-imza.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          test -s "${BUNDLE}"
+          gh attestation verify ci-kanit/ci-kanit.json \
+            --repo "${GITHUB_REPOSITORY}" \
+            --bundle "${BUNDLE}" \
+            --predicate-type https://atlas.dev/attestation/ci-kanit/v1 \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/dogrula.yml"
+          test -s ci-kanit/ci-kanit.json
+          cp "${BUNDLE}" ci-kanit/ci-kanit.bundle.jsonl
+
+      - name: CI kanit kaydini yukle
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-ci-kanit
+          path: ci-kanit/
           if-no-files-found: error
           retention-days: 14
 

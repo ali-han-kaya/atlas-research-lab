@@ -54,7 +54,7 @@ them.
 | `make mutasyon` | A gate that never fires, fires for the wrong label, leaks a marker into the clean baseline, or stays red after the violation is undone. | The case has no silent baseline, no expected red/terminal marker, or no green rerun. |
 | `make iddia` | A number in the public docs that no longer matches the command that produced it, including a changed raw output line. | An `IDD-*` claim is named as stale or mismatched. |
 | `make katalog-kayit-dogrula` | A malformed or reordered evidence row, a wrong commit/tree/tree hash, a changed definition hash, or an evidence row edited after it was committed. | `KATALOG KAYIT DOGRULA: FAIL` with the exact row and reason. |
-| `make kanit-dogrula` | An `attestation.json` whose commit, tree, file list or SHA-256 no longer describes the tree. | `KANIT` fails rather than falling back to an older record. |
+| `make kanit-dogrula` | An `attestation.json` whose commit, tree, file list, SHA-256 or previous-record hash chain no longer matches the tree and git history. | `KANIT` or `ZINCIR` fails rather than falling back to an older record. |
 | `make yayin-kapisi` | An unlisted file, a generated paper/corpus trace, a secret, or a personal absolute path crossing the public boundary. | `YAYIN-KAPISI: FAIL`; publishing stops before bytes move. |
 | `./demo` | The historical contradiction: the frozen fix manifest claims eight fixes while the master text contains two, and the gate of that day still said `PASS`. | The expected **red** verdict, `rc=1`; this is a demo, not a broken checkout. |
 

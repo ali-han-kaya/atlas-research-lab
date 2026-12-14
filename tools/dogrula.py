@@ -69,6 +69,7 @@ import re
 import subprocess
 import sys
 import warnings
+from pathlib import Path
 
 import kapi_cikti
 
@@ -969,8 +970,28 @@ def bagimlilik_kontrolu():
     return False
 
 
+def kanit_negatif_on_kosulu():
+    """Makefile'daki `dogrula` hedefi negatif bataryayi hala cagiriyor mu?"""
+    try:
+        satirlar = Path(os.path.join(KOK, 'Makefile')).read_text(
+            encoding='utf-8').splitlines()
+    except OSError:
+        return False
+    for satir in satirlar:
+        if not satir.startswith('dogrula:'):
+            continue
+        hedefler = satir.split(':', 1)[1].split('#', 1)[0].split()
+        return 'kanit-negatif' in hedefler
+    return False
+
+
 def main():
     if not bagimlilik_kontrolu():
+        return 2
+    if not kanit_negatif_on_kosulu():
+        print('FAIL ONKOSUL — Makefile `dogrula` hedefi `kanit-negatif` ')
+        print('icermiyor; KANIT-00..07 bataryasi sessizce kosmaz.')
+        print('HUKUM: KOSULAMADI — KANIT NEGATIF ON KOSULU')
         return 2
     kip = 'CI' if CI else ('HIZLI' if HIZLI else 'TAM')
     print('ATLAS — tek giris dogrulama · %s' % kip)

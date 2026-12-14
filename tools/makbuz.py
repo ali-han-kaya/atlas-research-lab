@@ -16,14 +16,20 @@ Kullanim:
   python3 tools/makbuz.py --yaz
   python3 tools/makbuz.py --kontrol
   python3 tools/makbuz.py --paket /tmp/paket --kontrol
+  python3 tools/makbuz.py --calistirma --girdi makale=../dis/makale.md \
+      --cikti dis-makbuz.json
+  python3 tools/makbuz.py --calistirma-dogrula dis-makbuz.json
 
 CIKIS: 0 = makbuz guncel · 1 = makbuz yok/farkli · 2 = kullanim hatasi
 """
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -33,6 +39,9 @@ ATTESTATION = "attestation.json"
 MAKBUZ_JSON = "makbuz.json"
 SEMA_SONUC = "ATLAS-DOGRULAMA/v1"
 SEMA_MAKBUZ = "ATLAS-MAKBUZ/v1"
+CALISTIRMA_SEMA = "ATLAS-CALISTIRMA-MAKBUZU/v1"
+CALISTIRMA_SEMA_YOLU = KOK / "schemas" / "atlas-calistirma-makbuzu.schema.json"
+CALISTIRMA_ICERIK = "yalniz-hash"
 AZAMI_SATIR = 48
 AZAMI_GENISLIK = 220
 
@@ -68,6 +77,269 @@ def _sure(ms):
 
 def _kisa_hash(h):
     return str(h)[:16] + "…" if h else "—"
+
+
+def _surum():
+    """SURUM.md'deki tek guncel surum etiketini oku."""
+    try:
+        metin = (KOK / "SURUM.md").read_text(encoding="utf-8")
+    except OSError as e:
+        raise ValueError("SURUM.md okunamadi: %s" % type(e).__name__)
+    eslesme = re.search(
+        r"^Sürüm:\s*(v[0-9]+\.[0-9]+\.[0-9]+)\b", metin, re.MULTILINE)
+    if not eslesme:
+        raise ValueError("SURUM.md icinde surum etiketi yok")
+    return eslesme.group(1)
+
+
+def _sha256_akis(yol):
+    """Dosyayi parca parca hash'le; icerigi bellekte tutma."""
+    h = hashlib.sha256()
+    bayt = 0
+    try:
+        with open(yol, "rb") as f:
+            while True:
+                parca = f.read(1024 * 1024)
+                if not parca:
+                    break
+                h.update(parca)
+                bayt += len(parca)
+    except OSError as e:
+        raise ValueError("girdi dosyasi okunamadi: %s" % type(e).__name__)
+    return h.hexdigest(), bayt
+
+
+def _girdi_listesi(girdi_metinleri, yollar=None):
+    """ETIKET=YOL listesini yalniz etiket/hash/bayt kaydina cevir."""
+    if not girdi_metinleri:
+        raise ValueError("en az bir --girdi ETIKET=YOL gerekli")
+    kok = KOK.resolve()
+    etiketler = set()
+    girdiler = []
+    for metin in girdi_metinleri:
+        if "=" not in metin:
+            raise ValueError("--girdi bicimi ETIKET=YOL olmali")
+        etiket, ham_yol = metin.split("=", 1)
+        if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", etiket):
+            raise ValueError("girdi etiketi gecersiz: kucuk harf, rakam, "
+                             "tire; 1-32 karakter")
+        if etiket in etiketler:
+            raise ValueError("girdi etiketi yineleniyor: %s" % etiket)
+        etiketler.add(etiket)
+        if not ham_yol:
+            raise ValueError("girdi yolu bos: %s" % etiket)
+        yol = Path(ham_yol).expanduser()
+        if not yol.is_file():
+            raise ValueError("girdi dosyasi yok: %s" % etiket)
+        yol = yol.resolve()
+        if yol == kok or kok in yol.parents:
+            raise ValueError(
+                "girdi depo icinde: %s — makale metni depoya girmemeli"
+                % etiket)
+        ozet, bayt = _sha256_akis(yol)
+        girdiler.append({"etiket": etiket, "sha256": ozet, "bayt": bayt})
+        if yollar is not None:
+            yollar.append(yol)
+    return girdiler
+
+
+def _surum_bagli(sonuc, surum):
+    """SURUM.md dosyasini paketin sertifikali agacina bagla."""
+    dosyalar = sonuc.get("manifest", {}).get("files") \
+        if isinstance(sonuc.get("manifest"), dict) else None
+    if not isinstance(dosyalar, list):
+        raise ValueError("sonuc manifest dosya listesi yok")
+    kayit = next((f for f in dosyalar if isinstance(f, dict)
+                  and f.get("path") == "SURUM.md"), None)
+    if not isinstance(kayit, dict) or not re.fullmatch(
+            r"[0-9a-f]{64}", str(kayit.get("sha256", ""))):
+        raise ValueError("SURUM.md paket agacinda kayitli degil")
+    if _sha_dosya(KOK / "SURUM.md") != kayit["sha256"]:
+        raise ValueError("surum etiketi paketin SURUM.md hash'iyle uyusmuyor")
+    return surum
+
+
+def _paket_manifest_dogrula(paket):
+    """manifest.sha256 icindeki her dosyayi oku; paket butunlugunu sinar."""
+    manifest = paket / "manifest.sha256"
+    try:
+        satirlar = manifest.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError) as e:
+        raise ValueError("manifest.sha256 okunamadi: %s" % type(e).__name__)
+    kok = paket.resolve()
+    gorulen = set()
+    for satir in satirlar:
+        if not satir.strip():
+            continue
+        eslesme = re.fullmatch(r"([0-9a-f]{64})  (.+)", satir)
+        if not eslesme:
+            raise ValueError("manifest.sha256 satiri gecersiz")
+        ozet, rel = eslesme.groups()
+        if rel in gorulen or Path(rel).is_absolute() or ".." in Path(rel).parts:
+            raise ValueError("manifest.sha256 yolu gecersiz: %s" % rel)
+        yol = (paket / rel).resolve()
+        if yol != kok and kok not in yol.parents:
+            raise ValueError("manifest.sha256 yolu paket disina cikiyor")
+        if not yol.is_file() or _sha_dosya(yol) != ozet:
+            raise ValueError("paket dosyasi bozuk: %s" % rel)
+        gorulen.add(rel)
+    for zorunlu in (SONUC, ATTESTATION, MAKBUZ_JSON):
+        if zorunlu not in gorulen:
+            raise ValueError("manifest.sha256 zorunlu dosyayi icermiyor: %s"
+                             % zorunlu)
+    dosyalar = {str((paket / rel).resolve()) for rel in gorulen}
+    dosyalar.add(str(manifest.resolve()))
+    return _sha_dosya(manifest), dosyalar
+
+
+def _calistirma_semasi():
+    try:
+        sema = json.loads(CALISTIRMA_SEMA_YOLU.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as e:
+        raise ValueError("calistirma makbuz semasi okunamadi: %s"
+                         % type(e).__name__)
+    try:
+        from jsonschema import Draft202012Validator
+        Draft202012Validator.check_schema(sema)
+    except Exception as e:
+        raise ValueError("calistirma makbuz semasi gecersiz: %s" % e)
+    return sema
+
+
+def _calistirma_dogrula_veri(veri):
+    sema = _calistirma_semasi()
+    try:
+        from jsonschema import Draft202012Validator, FormatChecker
+        Draft202012Validator(
+            sema, format_checker=FormatChecker()).validate(veri)
+    except Exception as e:
+        ilk = str(e).splitlines()[0][:240] if str(e) else type(e).__name__
+        raise ValueError("calistirma makbuzu semaya uymuyor: %s" % ilk)
+    if veri.get("icerik") != CALISTIRMA_ICERIK:
+        raise ValueError("calistirma makbuzu icerik alani yalniz-hash degil")
+
+
+def _calistirma_verisi(paket, girdi_metinleri, kullanim):
+    paket = Path(paket)
+    paket_manifest_sha, paket_dosyalar = _paket_manifest_dogrula(paket)
+    sonuc = _json(paket / SONUC)
+    at = _json(paket / ATTESTATION)
+    makbuz = _json(paket / MAKBUZ_JSON)
+    if not isinstance(sonuc, dict) or sonuc.get("schema") != SEMA_SONUC:
+        raise ValueError("sonuc.json semasi %s degil" % SEMA_SONUC)
+    if not isinstance(at, dict) or at.get("schema") != "ATLAS-KANIT/v1":
+        raise ValueError("attestation.json semasi ATLAS-KANIT/v1 degil")
+    if not isinstance(makbuz, dict) or makbuz.get("schema") != SEMA_MAKBUZ:
+        raise ValueError("makbuz.json semasi %s degil" % SEMA_MAKBUZ)
+    if sonuc.get("verdict") != "PASS" or sonuc.get("exit_code") != 0:
+        raise ValueError("teslim makbuzu icin sonuc PASS olmali")
+    if sonuc.get("findings") != []:
+        raise ValueError("teslim makbuzu icin sonuc.findings bos olmali")
+    komutlar, kalemler = _bag_dogrula(
+        sonuc, at, makbuz, paket / ATTESTATION)
+    kapilar = []
+    for kalem in kalemler:
+        if not isinstance(kalem, dict):
+            raise ValueError("makbuz.json kalemi nesne degil")
+        kid = kalem.get("id")
+        komut = komutlar.get(kid)
+        if not isinstance(komut, dict):
+            raise ValueError("kapi makbuz.json'da yok: %s" % kid)
+        if komut.get("exit_code") != 0 or komut.get("status") != "PASS":
+            raise ValueError("teslim makbuzu icin butun kapilar PASS olmali")
+        kanit = komut.get("stdout_sha256")
+        if not isinstance(kid, str) or not kid:
+            raise ValueError("kapi kimligi bos")
+        if not isinstance(kanit, str) or not re.fullmatch(
+                r"[0-9a-f]{64}", kanit):
+            raise ValueError("kapi kanit hash'i gecersiz: %s" % kid)
+        if kalem.get("id") != kid or kalem.get("stdout_sha256") != kanit:
+            raise ValueError("kapi kaniti makbuz.json ile uyusmuyor: %s" % kid)
+        log_yolu = _guvenli_log(paket, kalem.get("stdout") or "")
+        if _sha_dosya(log_yolu) != kanit:
+            raise ValueError("kapi ham kaniti bozuk: %s" % kid)
+        kapilar.append({
+            "kapi": kid,
+            "rc": komut["exit_code"],
+            "hukum": komut["status"],
+            "kanit_sha256": kanit,
+        })
+    for alan in ("commit", "tree"):
+        if not isinstance(sonuc.get(alan), str) or not re.fullmatch(
+                r"[0-9a-f]{40}", sonuc[alan]):
+            raise ValueError("sonuc.json %s bicimi gecersiz" % alan)
+    kok = sonuc.get("manifest", {}).get("root_sha256") \
+        if isinstance(sonuc.get("manifest"), dict) else None
+    if not isinstance(kok, str) or not re.fullmatch(r"[0-9a-f]{64}", kok):
+        raise ValueError("sonuc.json manifest.root_sha256 gecersiz")
+    attestation_sha = _sha_dosya(paket / ATTESTATION)
+    if attestation_sha != sonuc.get("attestation_sha256"):
+        raise ValueError("attestation_sha256 baglari uyusmuyor")
+    surum = _surum_bagli(sonuc, _surum())
+    yollar = []
+    girdiler = _girdi_listesi(girdi_metinleri, yollar)
+    veri = {
+        "schema": CALISTIRMA_SEMA,
+        "uretildi": datetime.now(timezone.utc).replace(
+            microsecond=0).isoformat().replace("+00:00", "Z"),
+        "surum": surum,
+        "commit": sonuc["commit"],
+        "tree": sonuc["tree"],
+        "tree_sha256": kok,
+        "attestation_sha256": attestation_sha,
+        "paket_manifest_sha256": paket_manifest_sha,
+        "kullanim": kullanim,
+        "icerik": CALISTIRMA_ICERIK,
+        "girdiler": girdiler,
+        "kapilar": kapilar,
+    }
+    _calistirma_dogrula_veri(veri)
+    return veri, yollar, paket_dosyalar
+
+
+def calistirma_yaz(paket, girdi_metinleri, kullanim, cikti):
+    """Dis teslim icin iceriksiz JSON makbuzu yaz."""
+    veri, girdi_yollari, paket_dosyalar = _calistirma_verisi(
+        paket, girdi_metinleri, kullanim)
+    metin = json.dumps(veri, ensure_ascii=False, indent=2,
+                       sort_keys=True) + "\n"
+    if cikti in (None, "", "-"):
+        sys.stdout.write(metin)
+        return 0
+    paket_dosyalar.add(str((Path(paket) / MAKBUZ_MD).resolve()))
+    hedef = Path(cikti).expanduser().resolve()
+    if hedef.exists() and hedef.is_dir():
+        raise ValueError("cikti dosya degil, dizin: %s" % hedef)
+    if str(hedef) in {str(p) for p in girdi_yollari} or \
+            str(hedef) in paket_dosyalar:
+        raise ValueError("cikti girdi veya paket kanitiyla cakisamaz")
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    gecici = None
+    try:
+        fd, gecici = tempfile.mkstemp(prefix=hedef.name + ".",
+                                      dir=str(hedef.parent))
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(metin)
+        os.replace(gecici, hedef)
+        gecici = None
+    finally:
+        if gecici is not None:
+            try:
+                os.unlink(gecici)
+            except OSError:
+                pass
+    print("CALISTIRMA MAKBUZU: YAZILDI %s" % hedef)
+    return 0
+
+
+def calistirma_dogrula(yol):
+    """Makbuzun semasini ve iceriksiz alanini denetle."""
+    veri = _json(yol)
+    _calistirma_dogrula_veri(veri)
+    print("PASS CALISTIRMA-MAKBUZU — %s · %d girdi · %d kapi" % (
+        veri.get("schema"), len(veri.get("girdiler", [])),
+        len(veri.get("kapilar", []))))
+    return 0
 
 
 def _guvenli_log(paket, rel):
@@ -238,21 +510,21 @@ def uret(paket):
         "",
         "## Ham kanıt",
         "",
-        "| Komut | rc | Süre | Ham çıktı satırı | stdout (kısa) | "
-        "stderr (kısa) |",
+        "| Komut | rc | Süre | Ham çıktı satırı | stdout SHA-256 | "
+        "stderr SHA-256 |",
         "|---|---|---|---|---|---|",
     ]
     for kalem in kalemler:
         kid = kalem.get("id")
         komut = komutlar.get(kid, {})
-        stdout = Path(str(kalem.get("stdout") or "")).name
-        stderr = Path(str(kalem.get("stderr") or "")).name
-        satirlar.append("| `%s` | %s | %s | %s | `%s` `%s` | `%s` `%s` |" % (
+        # Tam log yolu ve hash `makbuz.json`dadir; sayfada yol tekrari yerine
+        # kisa hash tutulur, boylece tek sayfa genisligi korunur.
+        satirlar.append("| `%s` | %s | %s | %s | `%s` | `%s` |" % (
             _hucre(kid), _hucre(kalem.get("exit_code")),
             _sure(komut.get("duration_ms")),
             _hucre(kalem.get("raw_line")),
-            _hucre(stdout), _kisa_hash(kalem.get("stdout_sha256")),
-            _hucre(stderr), _kisa_hash(kalem.get("stderr_sha256"))))
+            _kisa_hash(kalem.get("stdout_sha256")),
+            _kisa_hash(kalem.get("stderr_sha256"))))
     satirlar += [
         "",
         "Ham dosyalar `komutlar/` altındadır. Tam SHA-256 ve bayt "
@@ -309,18 +581,42 @@ def kontrol(paket):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="ATLAS tek sayfalik makbuz")
+    ap = argparse.ArgumentParser(
+        description="ATLAS tek sayfalik makbuz ve iceriksiz dis teslim makbuzu")
     ap.add_argument("--paket", default=str(KOK / "kanit-paketi"),
                     help="kanit-paketi dizini")
     ap.add_argument("--yaz", action="store_true",
                     help="MAKBUZ.md'yi yeniden uret")
     ap.add_argument("--kontrol", action="store_true",
                     help="MAKBUZ.md'yi yeniden uretip karsilastir (varsayilan)")
+    ap.add_argument("--calistirma", action="store_true",
+                    help="dis teslim icin iceriksiz JSON makbuz uret")
+    ap.add_argument("--girdi", action="append", default=[],
+                    metavar="ETIKET=YOL",
+                    help="dis girdi dosyasi; yalniz hash/bayt yazilir")
+    ap.add_argument("--kullanim", choices=("dis-makale", "dis-teslim"),
+                    default="dis-makale",
+                    help="makbuz kullanim turu")
+    ap.add_argument("--cikti", default="-",
+                    help="JSON cikti yolu; - stdout (varsayilan)")
+    ap.add_argument("--calistirma-dogrula", metavar="YOL",
+                    help="mevcut calistirma makbuzunu semayla denetle")
     a = ap.parse_args()
     if a.yaz and a.kontrol:
         print("FAIL MAKBUZ: --yaz ve --kontrol birlikte kullanilamaz")
         return 2
+    if a.calistirma and (a.yaz or a.kontrol or a.calistirma_dogrula):
+        print("FAIL CALISTIRMA-MAKBUZU: --calistirma tek basina kullanilir")
+        return 2
+    if a.calistirma_dogrula and (a.yaz or a.kontrol):
+        print("FAIL CALISTIRMA-MAKBUZU: --calistirma-dogrula tek basina "
+              "kullanilir")
+        return 2
     try:
+        if a.calistirma:
+            return calistirma_yaz(a.paket, a.girdi, a.kullanim, a.cikti)
+        if a.calistirma_dogrula:
+            return calistirma_dogrula(a.calistirma_dogrula)
         if a.yaz:
             hedef = makbuz_yaz(a.paket)
             print("MAKBUZ: YAZILDI %s" % hedef)

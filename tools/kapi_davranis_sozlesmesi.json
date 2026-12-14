@@ -1,0 +1,158 @@
+{
+  "schema": "ATLAS-KAPI-DAVRANIS/v1",
+  "surum": "v1.7.424",
+  "kapsam": [
+    "kanit_dogrula",
+    "olgu_lint",
+    "kanit_paketi_dogrula"
+  ],
+  "fiksturler": [
+    {
+      "id": "KANIT-00-attestation-yok",
+      "kapi": "kanit_dogrula",
+      "rc": 2,
+      "fail_kodu": "KANIT-00",
+      "iz": "KANIT_YOK"
+    },
+    {
+      "id": "KANIT-00-bozuk-json",
+      "kapi": "kanit_dogrula",
+      "rc": 2,
+      "fail_kodu": "KANIT-00",
+      "iz": "OKUNAMADI"
+    },
+    {
+      "id": "KANIT-01-sema",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-01",
+      "iz": "SEMA"
+    },
+    {
+      "id": "KANIT-02-commit-yok",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-02",
+      "iz": "COMMIT_YOK"
+    },
+    {
+      "id": "KANIT-02-ata-degil",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-02",
+      "iz": "COMMIT_ATA_DEGIL"
+    },
+    {
+      "id": "KANIT-02-tree-uyusmaz",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-02",
+      "iz": "TREE_UYUSMAZ"
+    },
+    {
+      "id": "KANIT-03-dosya-hash",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-03",
+      "iz": "DOSYA_HASH"
+    },
+    {
+      "id": "KANIT-04-dosya-sayisi",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-04",
+      "iz": "DOSYA_SAYISI"
+    },
+    {
+      "id": "KANIT-04-agac-ozeti",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-04",
+      "iz": "AGAC_OZETI"
+    },
+    {
+      "id": "KANIT-05-agac-suruklendi",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-05",
+      "iz": "AGAC_SURUKLENDI"
+    },
+    {
+      "id": "KANIT-06-agac-kirli",
+      "kapi": "kanit_dogrula",
+      "rc": 1,
+      "fail_kodu": "KANIT-06",
+      "iz": "AGAC_KIRLI"
+    },
+    {
+      "id": "OLGU-02-kamu-kaniti",
+      "kapi": "olgu_lint",
+      "rc": 1,
+      "fail_kodu": "OLGU-02",
+      "iz": "SEMA_GECERSIZ alan:kamu_kaniti bulunan=YOK"
+    },
+    {
+      "id": "OLGU-02-semav1",
+      "kapi": "olgu_lint",
+      "rc": 1,
+      "fail_kodu": "OLGU-02",
+      "iz": "SEMA_GECERSIZ OLGULAR/v1"
+    },
+    {
+      "id": "OLGU-04-kanit-yok",
+      "kapi": "olgu_lint",
+      "rc": 1,
+      "fail_kodu": "OLGU-04",
+      "iz": "KANIT_YOK"
+    },
+    {
+      "id": "OLGU-04-commit-yok",
+      "kapi": "olgu_lint",
+      "rc": 1,
+      "fail_kodu": "OLGU-04",
+      "iz": "KANIT_GECERSIZ COMMIT_YOK"
+    },
+    {
+      "id": "PAKET-00-makbuz",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET",
+      "iz": "MAKBUZ"
+    },
+    {
+      "id": "PAKET-01-sema",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET-01",
+      "iz": "schema"
+    },
+    {
+      "id": "PAKET-03-manifest",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET-03",
+      "iz": "manifest"
+    },
+    {
+      "id": "PAKET-05-komut-bulgu",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET-05",
+      "iz": "finding_ids"
+    },
+    {
+      "id": "PAKET-05-log",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET-05",
+      "iz": "log"
+    },
+    {
+      "id": "PAKET-06-ust-bulgu",
+      "kapi": "kanit_paketi_dogrula",
+      "rc": 1,
+      "fail_kodu": "PAKET-06",
+      "iz": "findings"
+    }
+  ]
+}

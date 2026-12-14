@@ -3,10 +3,11 @@
 """yayin_manifesti.py — public yayin manifestini uret.
 
 Manifest plan disidir: `yayinla` onu kopyalamaz, `KORUNAN` silmesini engeller.
-216 = plan 218 - iki defter dosyasi:
-  docs/DERSLER_v1_2026-08-30.md  (yayin DERSLER'i)
-  docs/OLGULAR.md                (makine olgu defteri)
-Bu iki dosya planda kalir; olgu_lint ve attestation onlari ayrica dogrular.
+216 = plan 219 - uc haric dosya:
+  docs/DERSLER_v1_2026-08-30.md     (yayin DERSLER'i)
+  docs/OLGULAR.md                   (makine olgu defteri)
+  docs/DEVIR-2026-11-22-1923.md     (DEVIR kaydi; KORUNAN'da)
+Bu uc dosya planda kalir; olgu_lint ve attestation onlari ayrica dogrular.
 
 Yalniz parity 0/0/0 ve sir taramasi temizken yazar.
 """
@@ -23,7 +24,8 @@ KOK = os.path.dirname(TOOLS)
 sys.path.insert(0, TOOLS)
 import yayinla  # noqa: E402
 
-HARIC = ('docs/DERSLER_v1_2026-08-30.md', 'docs/OLGULAR.md')
+HARIC = ('docs/DERSLER_v1_2026-08-30.md', 'docs/OLGULAR.md',
+         'docs/DEVIR-2026-11-22-1923.md')
 SURUM = 'YAYIN-MANIFESTI/v1'
 DOSYA = 'docs/YAYIN-MANIFESTI.json'
 

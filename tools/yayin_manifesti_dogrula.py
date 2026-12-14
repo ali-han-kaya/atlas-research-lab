@@ -3,10 +3,10 @@
 """yayin_manifesti_dogrula.py — yayin manifestini public agac ve attestation ile dogrula.
 
 Kontroller:
-  - sema ve surum; planda=218; dosya_sayisi=216; haric = iki defter
-  - 216 yol tekil, guvenli, mevcut; sha256 eslesir; 216+2=218
+  - sema ve surum; planda=219; dosya_sayisi=216; haric = iki defter + yeni DEVIR
+  - 216 yol tekil, guvenli, mevcut; sha256 eslesir; 216+3=219
   - parite 0/0/0; 3 ATLANDI yolu
-  - sir taramasi 218 kapsam; public dosyalarda yeniden 0 bulgu
+  - sir taramasi 219 kapsam; public dosyalarda yeniden 0 bulgu
   - kaynak/kamu HEAD bicimi; kamu HEAD, HEAD'in atasi
   - attestation.json semasi ve kanit_dogrula PASS
 """
@@ -68,8 +68,8 @@ def main():
     for anahtar in ('kaynak_head', 'kamu_head'):
         if not isinstance(d[anahtar], str) or not re.fullmatch(r'[0-9a-f]{40}', d[anahtar]):
             return hata('%s 40 hex degil' % anahtar)
-    if d['planda'] != 218:
-        return hata('planda 218 degil: %r' % d['planda'])
+    if d['planda'] != 219:
+        return hata('planda 219 degil: %r' % d['planda'])
     if d['dosya_sayisi'] != 216:
         return hata('dosya_sayisi 216 degil: %r' % d['dosya_sayisi'])
     if d['haric'] != list(HARIC):
@@ -107,7 +107,7 @@ def main():
             if sha256(tam) != h:
                 return hata('sha256 eslesmiyor: %s' % rel)
     if len(d['dosyalar']) + len(HARIC) != d['planda']:
-        return hata('216 + 2 != planda')
+        return hata('216 + 3 != planda')
     for rel in HARIC:
         if not os.path.isfile(os.path.join(KOK, rel)):
             return hata('defter dosyasi yok: %s' % rel)
@@ -139,8 +139,8 @@ def main():
         return hata('sir_taramasi.link symlink sayisi degil')
     if s.get('duzenli') != d['planda'] - baglanti:
         return hata('sir_taramasi.duzenli kapsam degil')
-    # Public agacta KORUNAN dosyalari da bulunur; kaynak plan 218'dir.
-    plan = set(yayinla.topla(KOK)) - set(yayinla.KORUNAN)
+    # Kamu plani 219'dur; KORUNAN artik plan dosyalari da tasir, cikarilmaz.
+    plan = set(yayinla.topla(KOK))
     # Manifest kendisi plan disidir; plan kumesinden cikarilir.
     if plan - set(HARIC) - {DOSYA} != gorulen:
         return hata('216 dosya, plan - haric kumesiyle ayni degil')

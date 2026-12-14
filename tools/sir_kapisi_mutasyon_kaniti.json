@@ -1,11 +1,11 @@
 {
   "schema": "ATLAS-SIR-MUTASYON/v1",
-  "surum": "v1.7.424",
-  "kod_commit": "35bebd10b5f76ea73e593bd8a43021d8c99d14bd",
+  "surum": "v1.7.484",
+  "kod_commit": "16ebb4b282942977d1aa8edb6d226dfbec5b68ea",
   "kaynak": "tools/sir_kapisi.py",
   "kaynak_sha256": "cae55f145ba5faf877b2c952ce22a84aaf527e66997b62615c3cc142576c9f1b",
   "selftest": "tools/sir_kapisi_selftest.py",
-  "selftest_sha256": "b26a7f7e245bf577b198618bfd80f81f26b9d72ebd9bb6298c305eddb3b5a5fd",
+  "selftest_sha256": "f2a297e06e98237ae533d61d550eda4e35255e8b7cd24389107f46c761937b5d",
   "hermetik": {
     "HOME": "gecici",
     "GIT_CONFIG_NOSYSTEM": "1",
@@ -15,8 +15,8 @@
   "temel": {
     "komut": "python3 tools/sir_kapisi_selftest.py",
     "rc": 0,
-    "test_sayisi": "19/19",
-    "satir": "SIR KAPISI OZ-TEST: 19/19 gecti"
+    "test_sayisi": "20/20",
+    "satir": "SIR KAPISI OZ-TEST: 20/20 gecti"
   },
   "vakalar": [
     {
@@ -26,10 +26,14 @@
       "test": "merge commit canliyi yakalar",
       "mutasyon": "git show komutundan --first-parent kaldirildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "18/19",
+      "fail_test_sayisi": "18/20",
       "fail_satiri": "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (77b5e169783a1f14d504e5f65040102d9311f7af..HEAD)",
+      "fail_satirlari": [
+        "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (77b5e169783a1f14d504e5f65040102d9311f7af..HEAD)",
+        "merge commit pre-push hook ile engellenir FAIL push gecti (pre-push engellemedi)"
+      ],
       "pass_rc": 0,
-      "pass_test_sayisi": "19/19",
+      "pass_test_sayisi": "20/20",
       "pass_satiri": "merge commit canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
@@ -39,10 +43,13 @@
       "test": "rename staged canliyi yakalar",
       "mutasyon": "staged filtresi ACMR -M yerine ACM yapildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "18/19",
+      "fail_test_sayisi": "19/20",
       "fail_satiri": "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/Neon token yok",
+      "fail_satirlari": [
+        "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/Neon token yok"
+      ],
       "pass_rc": 0,
-      "pass_test_sayisi": "19/19",
+      "pass_test_sayisi": "20/20",
       "pass_satiri": "rename staged canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
@@ -52,10 +59,13 @@
       "test": "++ icerik satiri canliyi yakalar",
       "mutasyon": "+++ ile baslayan eklenmis icerik satiri atlandi",
       "fail_rc": 1,
-      "fail_test_sayisi": "18/19",
+      "fail_test_sayisi": "19/20",
       "fail_satiri": "++ icerik satiri canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)",
+      "fail_satirlari": [
+        "++ icerik satiri canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)"
+      ],
       "pass_rc": 0,
-      "pass_test_sayisi": "19/19",
+      "pass_test_sayisi": "20/20",
       "pass_satiri": "++ icerik satiri canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
@@ -65,10 +75,13 @@
       "test": "shallow clone yeni siri yakalar",
       "mutasyon": "klonun _kimlik(depo) cagrisi kaldirildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "18/19",
+      "fail_test_sayisi": "19/20",
       "fail_satiri": "shallow clone yeni siri yakalar FAIL ISTISNA: Author identity unknown",
+      "fail_satirlari": [
+        "shallow clone yeni siri yakalar FAIL ISTISNA: Author identity unknown"
+      ],
       "pass_rc": 0,
-      "pass_test_sayisi": "19/19",
+      "pass_test_sayisi": "20/20",
       "pass_satiri": "shallow clone yeni siri yakalar PASS rc=1 · canli-dsn"
     }
   ]

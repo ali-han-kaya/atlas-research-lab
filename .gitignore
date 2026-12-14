@@ -21,6 +21,8 @@ node_modules/
 
 # make kanit'in taşınabilir çıktısı (üretilir; git'e eklenmez)
 kanit-paketi/
+# CI imzalı kanıt sidecar'ı (CI üretir; git'e eklenmez)
+ci-kanit/
 
 # make kanit'in varsayılan attestation çıktısı (tracked değil)
 kanit-cikti/

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ali-han-kaya/atlas-research-lab/schemas/atlas-calistirma-makbuzu.schema.json",
+  "title": "ATLAS dış çalıştırma makbuzu",
+  "description": "Dış makale ve teslimler için yalnız commit, sürüm, girdi hash'leri, kapı sonuçları, attestation digest'i ve paket manifest digest'i taşıyan içeriksiz makbuz. Makale metni veya ham girdi içeriği bu şemada yoktur.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "uretildi",
+    "surum",
+    "commit",
+    "tree",
+    "tree_sha256",
+    "attestation_sha256",
+    "paket_manifest_sha256",
+    "kullanim",
+    "icerik",
+    "girdiler",
+    "kapilar"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ATLAS-CALISTIRMA-MAKBUZU/v1"
+    },
+    "uretildi": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "surum": {
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tree": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "tree_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "attestation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "paket_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "kullanim": {
+      "enum": ["dis-makale", "dis-teslim"]
+    },
+    "icerik": {
+      "const": "yalniz-hash"
+    },
+    "girdiler": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/girdi"
+      }
+    },
+    "kapilar": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/kapi"
+      }
+    }
+  },
+  "$defs": {
+    "girdi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["etiket", "sha256", "bayt"],
+      "properties": {
+        "etiket": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bayt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "kapi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kapi", "rc", "hukum", "kanit_sha256"],
+      "properties": {
+        "kapi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "rc": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hukum": {
+          "enum": ["PASS", "FAIL", "ERROR"]
+        },
+        "kanit_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

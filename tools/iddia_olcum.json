@@ -1,6 +1,6 @@
 {
   "_aciklama": "Her OLCULDU iddiasinin son olculen HAM cikti satiri. tools/iddia.py bu satirin guncel komut ciktisinda birebir ayni olmasini ve beyanla tutmasini ister. girdi_haritasi olculen dosya/dizini onu kullanan IDD-* satirlarina baglar.",
-  "zaman": "2026-12-12T23:09:09Z",
+  "zaman": "2026-12-13T16:03:43Z",
   "girdi_haritasi": {
     "tools/dogrula.py": [
       "IDD-01",
@@ -116,7 +116,7 @@
       "ham": "dogrula kalem=8 · gecen=8 · kalan=0 · calistirilmadi=0",
       "deger": "8/8",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-02": {
@@ -129,7 +129,7 @@
       "ham": "KOD OZ-TEST: 174/174 gecti",
       "deger": "174/174",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
         "KOD_SABLONLAR/scripts/kod_selftest.py": "24bc85aa8cadc1e18c079da45b22708c6ce04caba4b26e5f458b90a4def5f8bc"
       }
     },
@@ -140,10 +140,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "OZ-TEST: 146/146 gecti · KANIT commit=8a44922 tree=725d919",
+      "ham": "OZ-TEST: 146/146 gecti · KANIT commit=9ef4a00 tree=0a89203",
       "deger": "146/146",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
         "ATLAS_SABLONLAR/scripts/atlas_selftest.py": "372240380e423a75fe4e44695e4a924a6c1e89cb95c92eaf9bbd9cbe490f501b"
       }
     },
@@ -153,10 +153,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "rc": 0,
-      "ham": "SONUC: 117/117 kural atesledi · 29/29 beklenen bulgu dogrulandi · taban temiz olmayan=0",
-      "deger": "117/117",
+      "ham": "SONUC: 119/119 kural atesledi · 30/30 beklenen bulgu dogrulandi · taban temiz olmayan=0",
+      "deger": "119/119",
       "girdi_sha256": {
-        "tools/mutasyon_bataryasi.py": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7"
+        "tools/mutasyon_bataryasi.py": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352"
       }
     },
     "IDD-05": {
@@ -165,10 +165,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "rc": 0,
-      "ham": "SONUC: 117/117 kural atesledi · 29/29 beklenen bulgu dogrulandi · taban temiz olmayan=0",
-      "deger": "29/29",
+      "ham": "SONUC: 119/119 kural atesledi · 30/30 beklenen bulgu dogrulandi · taban temiz olmayan=0",
+      "deger": "30/30",
       "girdi_sha256": {
-        "tools/mutasyon_bataryasi.py": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7"
+        "tools/mutasyon_bataryasi.py": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352"
       }
     },
     "IDD-06": {
@@ -178,10 +178,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "test_edilen=93",
-      "deger": "93",
+      "ham": "test_edilen=95",
+      "deger": "95",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-07": {
@@ -191,10 +191,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "toplam_dogrulanan=118",
-      "deger": "118",
+      "ham": "toplam_dogrulanan=120",
+      "deger": "120",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-08": {
@@ -204,10 +204,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "olu_kimlik=3",
-      "deger": "3",
+      "ham": "olu_kimlik=1",
+      "deger": "1",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-09": {
@@ -220,7 +220,7 @@
       "ham": "bosluk=0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-10": {
@@ -233,7 +233,7 @@
       "ham": "oz_anilan=0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-11": {
@@ -246,7 +246,7 @@
       "ham": "testte_gecmeyen=0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-12": {
@@ -259,7 +259,7 @@
       "ham": "kalem=8",
       "deger": "8",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-13": {
@@ -272,7 +272,7 @@
       "ham": "gecen=8 kalan=0 calistirilmadi=0",
       "deger": "8/0/0",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-14": {
@@ -285,7 +285,7 @@
       "ham": "dogrula H1 PASS 0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-15": {
@@ -295,10 +295,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "dogrula H2 PASS 94",
-      "deger": "94",
+      "ham": "dogrula H2 PASS 95",
+      "deger": "95",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-16": {
@@ -311,7 +311,7 @@
       "ham": "dogrula H3 PASS 8",
       "deger": "8",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-17": {
@@ -324,7 +324,7 @@
       "ham": "dogrula H4 PASS 0",
       "deger": "0",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb"
       }
     },
     "IDD-18": {
@@ -334,11 +334,11 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "dogrula H5 PASS 19/19",
-      "deger": "19/19",
+      "ham": "dogrula H5 PASS 20/20",
+      "deger": "20/20",
       "girdi_sha256": {
-        "tools/dogrula.py": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
-        "tools/sir_kapisi_selftest.py": "b26a7f7e245bf577b198618bfd80f81f26b9d72ebd9bb6298c305eddb3b5a5fd"
+        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
+        "tools/sir_kapisi_selftest.py": "f2a297e06e98237ae533d61d550eda4e35255e8b7cd24389107f46c761937b5d"
       }
     },
     "IDD-19": {
@@ -392,7 +392,7 @@
       "ham": "rc=2",
       "deger": "2",
       "girdi_sha256": {
-        "Makefile": "c74b8448438712718931d9491c923e362a19a33e3269167fc17fae4b96aee12a",
+        "Makefile": "992684d6b98ecb97e523faf411ee36815426d3e11921a3259ad802401e42e317",
         "demo": "1bff7623c7ee3893d9e01f2967aaacc175298fd5ca39646f0dbe8ca39a65a134",
         "tools/demo.py": "55ea44acb5b9ea2fc7b1de0942c84ff14836862e58f98b57172e61526f72bd64",
         "DENEME": "9e4a5e657d4b026c50bdea7f58f9b88988026b421023c4f9273d7968446a2ecb"
@@ -496,10 +496,10 @@
         "import sys; sys.path.insert(0, 'tools'); import mutasyon_bataryasi as m; print('VAKA: %d' % len(m.vakalar()))"
       ],
       "rc": 0,
-      "ham": "VAKA: 146",
-      "deger": "146",
+      "ham": "VAKA: 149",
+      "deger": "149",
       "girdi_sha256": {
-        "tools/mutasyon_bataryasi.py": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7"
+        "tools/mutasyon_bataryasi.py": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352"
       }
     },
     "IDD-40": {
@@ -562,7 +562,7 @@
         "--kontrol"
       ],
       "rc": 0,
-      "ham": "MODEL KIMLIK: PASS — 1 emekli kimlik · aday=1941 dosya · taranan=312 dosya · incelenmedi=0 dosya (onayli=0 · onaysiz=0) · gorulmedi=1629 dosya (5 gerekce) · onay=1 kayit · aktif=0",
+      "ham": "MODEL KIMLIK: PASS — 1 emekli kimlik · aday=1948 dosya · taranan=318 dosya · incelenmedi=0 dosya (onayli=0 · onaysiz=0) · gorulmedi=1630 dosya (5 gerekce) · onay=1 kayit · aktif=0",
       "deger": "0/0/0/1",
       "girdi_sha256": {
         "tools/model_kimlik.py": "350380a1c76ad964a569c1f47f34a8b1fd7d12a88b8c34687c49eee537a28a13",
@@ -601,10 +601,10 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "rc": 0,
-      "ham": "SOZLESME: 109/109 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 29/29 BEKLENEN_BULGU",
-      "deger": "109/109",
+      "ham": "SOZLESME: 111/111 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 30/30 BEKLENEN_BULGU",
+      "deger": "111/111",
       "girdi_sha256": {
-        "tools/mutasyon_bataryasi.py": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7"
+        "tools/mutasyon_bataryasi.py": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352"
       }
     },
     "IDD-53": {
@@ -614,10 +614,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "toplam_dogrulanan=118",
-      "deger": "118",
+      "ham": "toplam_dogrulanan=120",
+      "deger": "120",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-54": {
@@ -630,7 +630,7 @@
       "ham": "referans=1",
       "deger": "1",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-55": {
@@ -640,10 +640,10 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "bildirilen=120",
-      "deger": "120",
+      "ham": "bildirilen=122",
+      "deger": "122",
       "girdi_sha256": {
-        "tools/kapsam.py": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8"
+        "tools/kapsam.py": "0fd514f6f5ce3e823092b91608d926106a283dedf18ef0087cd7347bd6481e51"
       }
     },
     "IDD-56": {
@@ -653,11 +653,11 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "{\"capa\": 10, \"guncel\": \"146/117/29\", \"guncel_ayrinti\": {\"atesleyen\": 117, \"bulgu\": 29, \"hata\": 109, \"terminal\": 8, \"vaka\": 146}, \"iddia\": 5, \"schema\": \"MUTASYON-ANLATIM/v1\", \"tarihsel\": \"109/91/18\", \"tarihsel_ayrinti\": {\"atesleyen\": 91, \"bulgu\": 18, \"hata\": 84, \"terminal\": 7, \"vaka\": 109}}",
+      "ham": "{\"capa\": 10, \"guncel\": \"149/119/30\", \"guncel_ayrinti\": {\"atesleyen\": 119, \"bulgu\": 30, \"hata\": 111, \"terminal\": 8, \"vaka\": 149}, \"iddia\": 5, \"schema\": \"MUTASYON-ANLATIM/v1\", \"tarihsel\": \"109/91/18\", \"tarihsel_ayrinti\": {\"atesleyen\": 91, \"bulgu\": 18, \"hata\": 84, \"terminal\": 7, \"vaka\": 109}}",
       "deger": "109/91/18",
       "girdi_sha256": {
-        "tools/mutasyon_anlatim_kapisi.py": "f51e6abd67dab7e15e2267960a10455e79f445714b3f9211cb43cacbaa99bbb4",
-        "tools/mutasyon_bataryasi.py": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7"
+        "tools/mutasyon_anlatim_kapisi.py": "02c0afa7d092e693185f0668c33e342ba3adaae7b91616f7c9e1357078cd115e",
+        "tools/mutasyon_bataryasi.py": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352"
       }
     }
   }

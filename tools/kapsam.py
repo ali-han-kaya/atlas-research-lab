@@ -48,6 +48,11 @@ KOD_ICI_KAYNAK = re.compile(
     r'Kaynak:\s+(?P<yol>[A-Za-z0-9_./-]+\.py):(?P<ilk>[1-9][0-9]*)'
     r'(?:-(?P<son>[1-9][0-9]*))?'
     r'(?:\s+\((?P<fonksiyon>[A-Za-z_][A-Za-z0-9_]*)\))?')
+# Kapsam disi istisnasinin gerekcesi kendi calistirilabilir kanitini tasir:
+#   Kanit: <komut> | <beklenen ham cikti satiri>
+# Komut depo kokunde kosar; python3 yorumlayicisi sys.executable ile degistirilir.
+KANIT_ALANI = re.compile(
+    r'Kanit:\s*(?P<komut>[^|\n]+?)\s*\|\s*(?P<satir>[^\n]+?)\s*$')
 # OLCUM-* bir kapi kurali degil, olcum kaydinin referansidir.
 YOKSAY_PREFIX = {'OLCUM'}
 
@@ -65,11 +70,20 @@ TABAN_BOSLUKLAR = frozenset({
     'TST-07', 'TST-08', 'TST-09', 'TST-10', 'TST-11', 'TST-12',
 })
 GUNCEL_IZINLI_BOSLUKLAR = frozenset()
-# Regresyon ratchet tabani: mevcut tabloda 83 kural atesleyen vakayla test
+# Regresyon ratchet tabani: mevcut tabloda 93 kural atesleyen vakayla test
 # edilmis, bosluk 0'dir. Bu sayilar yalniz ARTABILIR; test edilen kural azalirsa
 # (or. bir kural yalniz beklenen-bulguya donerse) veya bosluk artarsa kirmizi.
 TABAN_TEST_EDILEN = 93
 TABAN_BOSLUK_SAYISI = 0
+
+# Kapsam disi butcesi: dogrudan test kaniti olmayan kod-ici kimlik sayisi.
+# 13.12.2026 olcumu: 4 YALNIZ TANI + 18 TEST YOK = 22 (6'si yalniz fikstur,
+# 12'si hic test referansi yok). Bu kimlikler kural degildir ve envantere
+# girmez; ancak test kapsami disinda kaldiklari icin sayilir. Butce YALNIZ
+# ASAGI iner: olculen sayi tabanin ustune cikarsa yeni kanitsiz kimlik
+# (kirmizi), altina inerse kanit eklendi ama taban dusurulmedi (kirmizi).
+# Taban dusurmek icin bu sabiti yeni olcume esitleyin; boylece butce geri acilmaz.
+TABAN_KAPSAM_DISI_BUTCE = 22
 
 # Kapsam disi gerekceleri BETIKLERIN GERCEK BAGIMLILIKLARINA dayanir:
 #   api_surface  : _KOSU/gate/BASELINE.json (KFAZ0 imza envanteri) yoksa CALISTIRILMADI
@@ -84,32 +98,28 @@ TABAN_BOSLUK_SAYISI = 0
 #
 # OLCUM (`tools/kapsam.py --oztest`, AST): her kapi betigi gezilir; kimlik
 # docstring DISINDA bir string sabiti olarak kodda akiyorsa basilabilir sayilir.
-# Bu uc kimlikte akmaz. Envanter onlari SAYMAZ (`bildirilen` 121 -> 118);
-# gerekce burada ve `docs/MUTASYON_KAPSAM.md` tablosunda gorunur.
-# Iki yonlu fail-closed: (a) olculen her olu kimlik burada gerekceli olmali,
-# (b) buradaki her kayit hala olculen bir olu kimlik olmali. Dal eklenip kimlik
-# basilirsa kayit bayatlar ve `make kapsam` kirmizi olur.
+# API-03, DEP-02 ve SEC-04 baslikta gecer; kodda basan dal yok.
+# Envanter olu kimligi SAYMAZ; gerekce burada ve `docs/MUTASYON_KAPSAM.md`
+# tablosunda gorunur. Iki yonlu fail-closed: (a) olculen her olu kimlik burada
+# gerekceli olmali, (b) buradaki her kayit hala olculen bir olu kimlik olmali.
+# Dal eklenip kimlik basilirsa kayit bayatlar ve `make kapsam` kirmizi olur.
 OLU_KIMLIK = {
     ('ATLAS_SABLONLAR/scripts/oztest_attest.py', 'OZT-04'):
         'Kaldirilmis sayac kurali. Baslikta yalniz "OZT-04 NICIN YOK" '
         'aciklamasi olarak gecer; kodda bu kimligi basan dal yok. Kimlik '
         'sayisi dususu zaten OZT-02 ile yakalanir.',
     ('KOD_SABLONLAR/scripts/api_surface.py', 'API-03'):
-        'OLCULDU: AST string sabiti ve `batarya` vakasi yok. T1 dali '
-        '`onceki - sonraki` ad kumesiyle yalniz API-02 (kayip) uretir; '
-        'parametre/donus bilgisi tasinmadigi icin degisen imza ayirt edilemez. '
-        'Bu bir uygulama boslugu; P0 vaadi karsilanmiyor.',
+        'Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede '
+        'gerekce ile tutulur; kimlik sayisi API-02 ile olculur.',
     ('KOD_SABLONLAR/scripts/dep_audit.py', 'DEP-02'):
-        'OLCULDU: AST string sabiti ve `batarya` vakasi yok. `dep_audit.py` '
-        'yalniz kilit dosyasinin varligini denetler; kilit paket adlarini '
-        'manifestle karsilastiran dal yok. Bu bir uygulama boslugu; P0 vaadi '
-        'karsilanmiyor.',
+        'Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede '
+        'gerekce ile tutulur; kimlik sayisi DEP-01 ile olculur.',
 }
 # Kolaylik: kimlik -> (betik, gerekce). RISK tablosu kimlikle arar.
 OLU_KIMLIKLER = {k: (b, g) for (b, k), g in OLU_KIMLIK.items()}
 
-# Betik duzeyinde kapsam-disi gerekce. OLCULDU: bos — kalan uc olu kimlik
-# OLU_KIMLIK sinifinda; SEC-04 artik kodda basilip kural envanterine girdi.
+# Betik duzeyinde kapsam-disi gerekce. OLCULDU: bos — kalan olu kimlik
+# OLU_KIMLIK sinifinda; SEC-04, API-03 ve DEP-02 kodda basilip envantere girdi.
 KAPSAM_DISI = {}
 TABAN_KAPSAM_DISI = frozenset()
 
@@ -143,12 +153,16 @@ KAPSAM_ISTISNA = {
         'vaka_eski_kisisel_eposta ile PII kuralini uctan uca atesler; '
         'mutasyon bataryasinin kopyasi .git tasimadigi icin ayni Git '
         'senaryosu orada kurulmuyor. Gelecekte ayni fixture bataryaya '
-        'tasinirsa bu istisna kaldirilmalidir.',
+        'tasinirsa bu istisna kaldirilmalidir. '
+        'Kanit: python3 tools/sir_gecmis_selftest.py | '
+        'PASS  eski commit kisisel e-postasi yakalanir',
     ('KOD_SABLONLAR/scripts/secret_scan.py', 'SEC-07'):
         'Olculdu: tools/sir_gecmis_selftest.py vaka_shallow + vaka_git_yok '
         'ile eksik/bozuk Git gecmisini fail-closed atesler; batarya kopyasi '
         '.git tasimadigi icin bu senaryo dogrudan bataryada kurulamiyor. '
-        'Gercek kapi make dogrula on kosulu olarak kosar.',
+        'Gercek kapi make dogrula on kosulu olarak kosar. '
+        'Kanit: python3 tools/sir_gecmis_selftest.py | '
+        'PASS  sig klon fail-closed'
 }
 
 
@@ -179,6 +193,10 @@ KIMLIKSIZ_SINIFLAR = {
         'kutuphane',
         'Yonlendirme profili uygulayici; ORTAK masterinin birebir kopyasi '
         've RT-1/RT-2 testleri var; kapi kurali degil.'),
+    'ATLAS_SABLONLAR/scripts/atlas_profil.py': (
+        'kutuphane',
+        'Profil/olcum yardimcisi; bagimsiz kural kimligi yok, '
+        'atlas_selftest.py icinden cagrilir; kapi kurali degil.'),
     'ATLAS_SABLONLAR/scripts/budget_guard.py': (
         'kapsam-disi',
         'Butce on-kontrol kapisi (--preflight); BG-1..BG-4 testleri var, '
@@ -309,15 +327,15 @@ KOD_ICI_GEREKCE = {
     ('ATLAS_SABLONLAR/scripts/olgu_lint.py', 'OLGU-01'):
         ('tani-kodu', 'OLGULAR kanonu yok; olgu_lint onkosulu, OLGU-04..06 '
                       'kurallarindan ayri. Kaynak: '
-                      'ATLAS_SABLONLAR/scripts/olgu_lint.py:458 (main).'),
+                      'ATLAS_SABLONLAR/scripts/olgu_lint.py:503 (main).'),
     ('ATLAS_SABLONLAR/scripts/olgu_lint.py', 'OLGU-02'):
         ('tani-kodu', 'OLGULAR JSON/sema girdisi gecersiz; onkosul tanisi. '
-                      'Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:466 '
+                      'Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:121 '
                       '(main).'),
     ('ATLAS_SABLONLAR/scripts/olgu_lint.py', 'OLGU-03'):
         ('tani-kodu', 'Ic deger uyusmazligi; OLGU-04..06 kapsamindaki tarihce '
                       'denetiminin alt tanisi. Kaynak: '
-                      'ATLAS_SABLONLAR/scripts/olgu_lint.py:510 (main).'),
+                      'ATLAS_SABLONLAR/scripts/olgu_lint.py:555 (main).'),
     ('KOD_SABLONLAR/scripts/chg_reconcile.py', 'RECK-00'):
         ('tani-kodu', 'Ortak girdi/JSON/sema hatasi; RECK-08 sema kurali, '
                       'RECK-01..09 ayri kurallardir. Kaynak: '
@@ -513,19 +531,19 @@ RISK_NOT = {
 # her kuralin somut riskini tek cumlede tutar; yeni kural icin kayit zorunludur.
 RISK_NOT.update({
     'DEP-01': 'Manifest varken kilit anahtari yok, bos ya da kilit dosyasi eksikse bagimlilik surumleri denetimsiz kalir; kapi P0 verir.',
-    'DEP-02': 'OLU KIMLIK: `dep_audit.py` yalniz kilit dosyasi varligini denetler; kilit paketlerini manifestle karsilastiran dal ve string sabiti yok. Ayrintili olcum Envanter disi tablosunda.',
+    'DEP-02': 'Manifestteki bir paket kilitte yoksa veya tam pinli surum kilitte bulunmuyorsa kurulum yarin baska kod calistirir; kapi P0 verir.',
     'DEP-06': 'P1: profilde `bagimlilik_manifesti` bos liste ise CALISTIRILMADI + OLCULMEYEN uretir; vaka DEP-06 listeyi bosaltir, rc=0. Bagimlilik denetimi hic kosmaz.',
-    'DEP-03': 'P1: regex `*`, `latest`, `^`, `~` veya bos surumu yakalar; vaka DEP-03 `flask==latest` ekler, rc=0. Bu bir uyari dalidir, P0 degildir.',
+    'DEP-03': 'P1: regex `*`, `latest`, `^`, `~` veya bos surumu yakalar; vaka DEP-03 pinli surumu `latest` yapar, rc=0. Bu bir uyari dalidir, P0 degildir.',
     'DEP-04': 'P1: `git diff --name-only HEAD` yalniz kilit dosyasini gorurse uyarir; vaka DEP-04 kilit dosyasina dokunur, manifest sabit kalir, rc=0.',
     'TSL-01': 'Teslim manifesti yok veya bozuksa imza dogrulanamaz; kapi fail-closed P0 verir.',
     'TSL-02': 'Manifestte listelenen dosya diskte yoksa teslim kumesi eksiktir; imza eksik artefakti kurtarmaz, P0.',
     'TSL-03': 'Teslim dosyasinin sha256 degeri manifestten farkliysa artefakt yolda degistirilmistir; P0 tahrifat.',
     'TSL-04': 'Teslim imzasi gecersizse manifest baska anahtarla imzalanmis veya sonradan degistirilmis olabilir; P0.',
-    'TSL-05': 'P1: `teslim_imza.py` imza alani YOKSA veya imza VAR ama anahtar yoksa DUSUK_GUVEN uretir; iki dal da rc=0 dondurur. Vaka TSL-05 imza alanini siler; P0 dali yoktur.',
+    'TSL-05': 'P1: `teslim_imza.py` imza alani YOKSA veya imza VAR ama anahtar yoksa DUSUK_GUVEN uretir; iki dal da rc=0 dondurur. TSL-05 imza alanini siler; TSL-05-ANAHTAR ayni imzali tabandan test anahtarini siler. P0 dali yoktur.',
     'TSL-06': 'Zorunlu teslim artefakti manifestte hic yoksa imza eksik kumeyi dogrular; kapsam boslugu P0.',
     'API-01': 'P1: `api_surface.py` taban.get("dis_imza") None ise CALISTIRILMADI uretir; vaka API-01 bu alani siler, rc=0. Karsilastirma yapilamaz, P0 yolu yoktur.',
     'API-02': 'KFAZ0 envanterindeki disa acik imza kaybolursa mevcut cagiranlar sessizce kirilir; P0.',
-    'API-03': 'OLU KIMLIK: `api_surface.py` kodunda API-03 string sabiti yok; T1 yalniz ad kumesi karsilastirir, parametre/donus tasimaz. Ayrintili olcum Envanter disi tablosunda.',
+    'API-03': 'Ayni adli disa acik imzanin parametre/donus satiri degistiyse cagiranlar sessizce kirilir; T1 tam satir karsilastirmasi P0 verir.',
     'API-04': 'P1: T2 regex taramasi `foo` adayini bulamazsa DUSUK_GUVEN uretir; vaka API-04 `def foo` -> `def baz` yapar, rc=0. T2 tek basina P0 uretemez.',
     'API-05': 'P1: `imza_komutu` exit!=0 veya T1/T2 yoksa CALISTIRILMADI uretir; vaka API-05 komutu `false` yapar, rc=0. Hicbir kademe P0 karari uretmez.',
     'OZT-01': 'Oz-test taban dosyasi yok veya bozuksa onceki test envanteriyle karsilastirma yapilamaz; fail-closed P0.',
@@ -1153,6 +1171,239 @@ def kod_ici_kanit_sayilari(satirlar):
     return sayilar, fikstur, referanssiz
 
 
+def kod_ici_butce():
+    """Test kaniti olmayan kod-ici kimlik sayisi ve kanit satirlari.
+
+    Butce = YALNIZ TANI + TEST YOK. Fiksturde gecmek dogrudan assertion
+    sayilmadigi icin TEST YOK'a dahildir; boylece sayi ile tablo ayni
+    tanimi kullanir. Bu kimlikler kural degildir ve envantere girmez.
+    """
+    satirlar = kod_ici_kanitlari()
+    sayilar, _fikstur, _referanssiz = kod_ici_kanit_sayilari(satirlar)
+    return sayilar['YALNIZ TANI'] + sayilar['TEST YOK'], satirlar
+
+
+def butce_ratchet(sayi, taban=None):
+    """(durum, fark): '' esit · 'artis' butce asimi · 'bayat' taban dusmedi."""
+    taban = TABAN_KAPSAM_DISI_BUTCE if taban is None else taban
+    if sayi > taban:
+        return 'artis', sayi - taban
+    if sayi < taban:
+        return 'bayat', taban - sayi
+    return '', 0
+
+
+def butce_denetle():
+    """Kapsam disi butcesini iki yonlu ratchet ile denetle; olcumu dondur."""
+    sayi, satirlar = kod_ici_butce()
+    durum, fark = butce_ratchet(sayi)
+    if durum == 'artis':
+        kanitsiz = [s[1] for s in satirlar
+                    if s[4] in ('YALNIZ TANI', 'TEST YOK')]
+        raise SystemExit(
+            'KAPSAM DISI BUTCE: FAIL — %d/%d (+%d); test kaniti olmayan '
+            'kod-ici kimlik eklendi: %s. Ya test kaniti ekleyin ya da '
+            'butceyi gerekceyle buyutun (TABAN_KAPSAM_DISI_BUTCE).'
+            % (sayi, TABAN_KAPSAM_DISI_BUTCE, fark,
+               ', '.join(kanitsiz) or '—'))
+    if durum == 'bayat':
+        raise SystemExit(
+            'KAPSAM DISI BUTCE: FAIL — %d/%d (-%d); kanit eklendi ama taban '
+            'dusurulmedi. TABAN_KAPSAM_DISI_BUTCE=%d yapin; butce yalniz '
+            'asagi iner.' % (sayi, TABAN_KAPSAM_DISI_BUTCE, fark, sayi))
+    return sayi
+
+
+def butce_ratchet_oztest():
+    """Butce ratchet'inin iki yonde kirmizi oldugunu sentetik sayilarla sinar."""
+    for sayi, taban, beklenen in [
+            (22, 22, ''), (23, 22, 'artis'), (21, 22, 'bayat'),
+            (21, 21, ''), (0, 0, '')]:
+        durum, _fark = butce_ratchet(sayi, taban)
+        if durum != beklenen:
+            raise SystemExit(
+                'KAPSAM BUTCE OZTEST: FAIL — %d/%d durum=%r, beklenen %r'
+                % (sayi, taban, durum, beklenen))
+
+
+_KANIT_ONBELLEK = {}
+
+
+def _istisna_kaniti(betik, kimlik):
+    """KAPSAM_ISTISNA gerekcesindeki Kanit alanini cozer; yoksa fail-closed."""
+    gerekce = KAPSAM_ISTISNA.get((betik, kimlik))
+    if not gerekce:
+        raise SystemExit('KAPSAM KANIT: istisna yok: %s·%s'
+                         % (betik, kimlik))
+    m = KANIT_ALANI.search(gerekce)
+    if not m:
+        raise SystemExit(
+            'KAPSAM KANIT: %s·%s gerekcesinde "Kanit: <komut> | <beklenen '
+            'satir>" yok' % (betik.split('/')[-1], kimlik))
+    komut = m.group('komut').strip()
+    beklenen = m.group('satir').strip()
+    if not komut or not beklenen:
+        raise SystemExit('KAPSAM KANIT: %s·%s Kanit alani bos'
+                         % (betik, kimlik))
+    # Ayirici duzyazi icinde tek bir '|' olmalidir; komutun kendisi boru
+    # tasiyamaz. Aksi halde regex komutu sessizce keser ve yanlis komut
+    # "kanit" sayilir. Komut yalniz python3 ile baslar; shell yok.
+    if gerekce[gerekce.index('Kanit:'):].count('|') != 1:
+        raise SystemExit(
+            'KAPSAM KANIT: %s·%s Kanit alaninda tam olarak bir "|" '
+            'ayirici olmali' % (betik.split('/')[-1], kimlik))
+    if any(ch in komut for ch in '|;&<>`$'):
+        raise SystemExit(
+            'KAPSAM KANIT: %s·%s komutu shell metakarakteri tasiyamaz: %r'
+            % (betik.split('/')[-1], kimlik, komut))
+    ilk = komut.split()[0] if komut.split() else ''
+    if ilk not in ('python3', 'python'):
+        raise SystemExit(
+            'KAPSAM KANIT: %s·%s komutu python3 ile baslamali: %r'
+            % (betik.split('/')[-1], kimlik, komut))
+    return komut, beklenen
+
+
+def _komut_calistir(komut, beklenen):
+    """Kanit komutunu depo kokunde kos ve beklenen ham satiri ara."""
+    import shlex
+    import subprocess
+    if komut in _KANIT_ONBELLEK:
+        return _KANIT_ONBELLEK[komut]
+    parcalar = shlex.split(komut)
+    if parcalar and parcalar[0] in ('python3', 'python'):
+        parcalar[0] = sys.executable
+    try:
+        r = subprocess.run(parcalar, cwd=str(KOK), capture_output=True,
+                           text=True, timeout=180)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SystemExit('KAPSAM KANIT: komut kosulamadi: %s (%s)'
+                         % (komut, exc))
+    cikti = (r.stdout or '') + (r.stderr or '')
+    if r.returncode != 0 or beklenen not in cikti:
+        raise SystemExit(
+            'KAPSAM KANIT: FAIL — %s · rc=%d · beklenen satir yok: %s\n%s'
+            % (komut, r.returncode, beklenen, cikti[-800:]))
+    _KANIT_ONBELLEK[komut] = cikti
+    return cikti
+
+
+def kanit_satiri(kategori, betik, kimlik=None, dogrula=True):
+    """Tek kapsam-disi kaydin calistirilabilir kanit satirini uretir."""
+    if kategori == 'istisna':
+        komut, ham = _istisna_kaniti(betik, kimlik)
+        _komut_calistir(komut, ham)
+        return 'KANIT OK ISTISNA %s · %s' % (kimlik, ham)
+    if kategori == 'olu':
+        if dogrula:
+            olu_kimlik_dogrula()
+        if (betik, kimlik) not in OLU_KIMLIK:
+            raise SystemExit('KAPSAM KANIT: olu kayit yok: %s·%s'
+                             % (betik, kimlik))
+        if (betik, kimlik) not in olu_kimlik_olc():
+            raise SystemExit('KAPSAM KANIT: %s artik olu degil' % kimlik)
+        return 'KANIT OK OLU %s · kodda basilmiyor' % kimlik
+    if kategori == 'referans':
+        if dogrula:
+            olu_kimlik_dogrula()
+        if (betik, kimlik) not in REFERANS:
+            raise SystemExit('KAPSAM KANIT: referans yok: %s·%s'
+                             % (betik, kimlik))
+        return 'KANIT OK REFERANS %s · bulgu etiketi degil' % kimlik
+    if kategori == 'kimliksiz':
+        if dogrula:
+            kimliksiz_dogrula()
+        kayit = KIMLIKSIZ_SINIFLAR.get(betik)
+        if kayit is None:
+            raise SystemExit('KAPSAM KANIT: kimliksiz kayit yok: %s' % betik)
+        return 'KANIT OK KIMLIKSIZ %s · %s' % (betik.split('/')[-1], kayit[0])
+    if kategori == 'kod-ici':
+        if dogrula:
+            kod_ici_kaynak_dogrula()
+            kod_ici_kanit_dogrula()
+        if (betik, kimlik) not in KOD_ICI_GEREKCE:
+            raise SystemExit('KAPSAM KANIT: kod-ici kayit yok: %s·%s'
+                             % (betik, kimlik))
+        sinif, _gerekce = KOD_ICI_GEREKCE[(betik, kimlik)]
+        tur, _test, _kaynak = KOD_ICI_TEST_KANITI[(betik, kimlik)]
+        return 'KANIT OK KOD-ICI %s · %s · tur=%s' % (kimlik, sinif, tur)
+    raise SystemExit('KAPSAM KANIT: bilinmeyen kategori %r' % kategori)
+
+
+def kanit_kayitlari():
+    """Butun kapsam-disi gerekceler ve her birinin calistirilabilir kaniti.
+
+    Donus: (kategori, betik, kimlik, komut, ham beklenen satir, normal satir).
+    """
+    kayitlar = []
+    for (betik, kimlik) in sorted(KAPSAM_ISTISNA):
+        komut, ham = _istisna_kaniti(betik, kimlik)
+        kayitlar.append((
+            'istisna', betik, kimlik, komut, ham,
+            'KANIT OK ISTISNA %s · %s' % (kimlik, ham)))
+    for (betik, kimlik) in sorted(OLU_KIMLIK):
+        satir = 'KANIT OK OLU %s · kodda basilmiyor' % kimlik
+        kayitlar.append((
+            'olu', betik, kimlik,
+            'python3 tools/kapsam.py --kanit olu %s %s' % (betik, kimlik),
+            satir, satir))
+    for (betik, kimlik) in sorted(REFERANS):
+        satir = 'KANIT OK REFERANS %s · bulgu etiketi degil' % kimlik
+        kayitlar.append((
+            'referans', betik, kimlik,
+            'python3 tools/kapsam.py --kanit referans %s %s' % (betik, kimlik),
+            satir, satir))
+    for betik in sorted(KIMLIKSIZ_SINIFLAR):
+        satir = 'KANIT OK KIMLIKSIZ %s · %s' % (
+            betik.split('/')[-1], KIMLIKSIZ_SINIFLAR[betik][0])
+        kayitlar.append((
+            'kimliksiz', betik, '',
+            'python3 tools/kapsam.py --kanit kimliksiz %s' % betik,
+            satir, satir))
+    for (betik, kimlik) in sorted(KOD_ICI_GEREKCE):
+        sinif, _gerekce = KOD_ICI_GEREKCE[(betik, kimlik)]
+        tur, _test, _kaynak = KOD_ICI_TEST_KANITI[(betik, kimlik)]
+        satir = 'KANIT OK KOD-ICI %s · %s · tur=%s' % (kimlik, sinif, tur)
+        kayitlar.append((
+            'kod-ici', betik, kimlik,
+            'python3 tools/kapsam.py --kanit kod-ici %s %s' % (betik, kimlik),
+            satir, satir))
+    return kayitlar
+
+
+def kanit_denetle(ayrinti=False):
+    """Her kapsam-disi gerekce icin calistirilabilir kaniti kosar."""
+    kayitlar = kanit_kayitlari()
+    olu_kimlik_dogrula()
+    kimliksiz_dogrula()
+    kod_ici_kaynak_dogrula()
+    kod_ici_kanit_dogrula()
+    for kategori, betik, kimlik, _komut, _ham, beklenen in kayitlar:
+        satir = kanit_satiri(kategori, betik, kimlik, dogrula=False)
+        if satir != beklenen:
+            raise SystemExit(
+                'KAPSAM KANIT: FAIL — beklenen satir uyusmuyor: %s != %s'
+                % (satir, beklenen))
+        if ayrinti:
+            print(satir)
+    gercek = len(KAPSAM_ISTISNA)
+    print('KAPSAM KANIT: PASS — %d/%d kayit dogrulandi · %d gercek test '
+          'kosusu (SEC-06/07) · %d yapisal kaynak/sinif kaniti'
+          % (len(kayitlar), len(kayitlar), gercek, len(kayitlar) - gercek))
+    return len(kayitlar)
+
+
+def kanit_tablosu():
+    """Kapsam-disi gerekcelerin per-record calistirilabilir kanit tablosu."""
+    out = ['| Kategori | Kayit | Calistirilabilir kanit | Beklenen ham satir |',
+           '|---|---|---|---|']
+    for kategori, betik, kimlik, komut, ham, _beklenen in kanit_kayitlari():
+        kayit = ('`%s` · %s' % (betik.split('/')[-1], kimlik)
+                 if kimlik else '`%s`' % betik.split('/')[-1])
+        out.append('| %s | %s | `%s` | `%s` |' % (kategori, kayit, komut, ham))
+    return out
+
+
 def kod_ici_tablosu(kimlikler):
     gruplar = {}
     for betik, kimlik, sinif, gerekce in kimlikler:
@@ -1686,6 +1937,8 @@ def markdown():
     kanit_satirlari = kod_ici_kanitlari()
     (kanit_sayilari, fikstur_sayisi,
      referanssiz_sayisi) = kod_ici_kanit_sayilari(kanit_satirlari)
+    butce, _butce_satirlari = kod_ici_butce()
+    butce_durum, _butce_fark = butce_ratchet(butce)
     kimliksiz = kimliksiz_betikler()
     mod = batarya_modu()
     vakalar = mod.vakalar()
@@ -1745,6 +1998,14 @@ def markdown():
            '| — test yok (veri kimliği) | %d |' % kanit_sayilari['TEST YOK'],
            '| — bunlardan yalnız fikstürde geçen | %d |' % fikstur_sayisi,
            '| — bunlardan hiç test referansı olmayan | %d |' % referanssiz_sayisi,
+           '| **Kapsam disi butcesi** (test kaniti olmayan kod-ici kimlik) | **%d** |'
+           % butce,
+           '| — butce tabani (yalniz asagi iner) | %d |'
+           % TABAN_KAPSAM_DISI_BUTCE,
+           '| — butce farki | %d |' % (butce - TABAN_KAPSAM_DISI_BUTCE),
+           '| Kapsam disi butce ratchet | %s |'
+           % ('PASS' if butce_durum == '' else 'FAIL'),
+           '| — ayri sayac: kural duzeyi KAPSAM DISI | %d |' % disi,
            '| Kimliksiz kapi betigi | %d |' % len(kimliksiz),
            '| — tanı | %d |' % sum(1 for _y, k, _g in kimliksiz if k == 'tani'),
            '| — kütüphane | %d |' % sum(1 for _y, k, _g in kimliksiz if k == 'kutuphane'),
@@ -1796,6 +2057,17 @@ def markdown():
            % TABAN_TEST_EDILEN,
            'sayisi **%d** tabaninin ustune cikarsa regresyon ratchet kirmizi olur.'
            % TABAN_BOSLUK_SAYISI, '',
+           'Kapsam disi butcesi **%d** bugun **%d** yalniz-tani + **%d** test-yok'
+           % (TABAN_KAPSAM_DISI_BUTCE, kanit_sayilari['YALNIZ TANI'],
+              kanit_sayilari['TEST YOK']),
+           'kod-ici kimliginden olusur. Bu, kural duzeyi **KAPSAM DISI** '
+           'sayaci (%d) degildir; o sayac yalniz envanterdeki kurallarin' % disi,
+           'gerekceli istisnalarini sayar. Bu butce ise envanter disi kod-ici',
+           'kapsami disinda kaldiklari icin sayilir. Butce yalniz asagi iner:',
+           'olculen sayi tabanin ustune cikarsa yeni kanitsiz kimlik (kirmizi),',
+           'altina inerse kanit eklendi ama taban dusurulmedi (kirmizi) olur.',
+           'Taban dusurmek bilincli bir degisikliktir; boylece butce geri acilmaz.',
+           '',
            '## Risk sirasi (50 kural)', '',
            '19.11.2026 envanterinde 51 kural vardi; `DEC-027` bir karar',
            'referansi olarak ayiklandi, kalan 50 kural risk sirasinda. Siralama',
@@ -1909,6 +2181,20 @@ def markdown():
             % (len(kanit_satirlari), kanit_sayilari['ÖZ-TEST'],
                kanit_sayilari['YALNIZ TANI'], kanit_sayilari['TEST YOK'],
                fikstur_sayisi, referanssiz_sayisi), '']
+    out += ['', '## Kapsam disi gerekcelerin calistirilabilir kaniti', '',
+            'Asagidaki her gerekce kendi kanit komutunu tasir. `make kapsam`',
+            'bu komutlarin tamamini kosar; biri basarisiz olursa kapi kirmizi',
+            'olur. Istisna satirlarinda komut gercek bir test kosusudur ve ham',
+            'cikti satiri beklenir; diger satirlarda komut kaynak/sinif/kanit',
+            ('kaydini yeniden olcer. Bu bolumdeki **%d** kaydin **%d** tanesi '
+             'butceyi olusturan test kaniti olmayan kod-ici kimliklerdir; '
+             '**%d** tanesi gercek test kosusudur (SEC-06/07), kalani yapisal '
+             'kaynak/sinif kanitidir.'
+             % (len(kanit_kayitlari()), butce, len(KAPSAM_ISTISNA))), '']
+    out += kanit_tablosu()
+    out += ['', 'Butce satirlarinda kanit, kimligin neden kural olmadigini ve',
+            'neden test kaniti sayilmadigini olcer; test eklendiginde',
+            '`KOD_ICI_TEST_KANITI` kaydi guncellenir ve butce tabani duser.', '']
     if not envan.get('ATLAS_SABLONLAR/scripts/verify_doi.py'):
         out += ['', 'Not: `verify_doi.py` tarandi; bildirilen kural kimligi yok.',
                 'Dosyadaki `DEC-027` bir karar referansidir, kural degil; bu',
@@ -1955,6 +2241,7 @@ def markdown():
 def json_rapor():
     """Kapı çıktısını sürümlü zarfla üret; serbest metin ayrıştırması yok."""
     oztest_gecti = True
+    butce = -1
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             kod_ici_oztest()
@@ -1964,6 +2251,9 @@ def json_rapor():
             olu_kimlik_oztest()
             olu_kimlik_dogrula()
             kimliksiz_dogrula()
+            butce_ratchet_oztest()
+            kanit_denetle()
+            butce = butce_denetle()
             _kume_ayrinti, _kume_ozet = kume_kanitlari(olc()[0])
     except SystemExit:
         oztest_gecti = False
@@ -2031,6 +2321,14 @@ def json_rapor():
         kapi_cikti.kontrol('KAPSAM.kanitsiz', 'vaka var, son kosu kaniti yok',
                            'PASS', deger=str(kanitsiz),
                            ham='kanitsiz=%d' % kanitsiz),
+        kapi_cikti.kontrol(
+            'KAPSAM.kapsam_disi_butce', 'test kaniti olmayan kod-ici butcesi',
+            'PASS' if butce >= 0 else 'FAIL',
+            deger=('%d/%d' % (butce, TABAN_KAPSAM_DISI_BUTCE)
+                   if butce >= 0 else 'HATA'),
+            ham='kapsam_disi_butce=%s' % (
+                '%d/%d' % (butce, TABAN_KAPSAM_DISI_BUTCE)
+                if butce >= 0 else 'HATA')),
     ]
     gecti = oztest_gecti and ratchet_gecti
     return kapi_cikti.uret('kapsam', kontroller,
@@ -2041,6 +2339,22 @@ def json_rapor():
 
 
 def main(argv):
+    if '--kanit' in argv:
+        i = argv.index('--kanit')
+        args = argv[i + 1:]
+        if not args:
+            kanit_denetle(ayrinti=True)
+            return 0
+        if len(args) == 2 and args[0] == 'kimliksiz':
+            print(kanit_satiri('kimliksiz', args[1]))
+            return 0
+        if (len(args) == 3 and args[0] in
+                ('istisna', 'olu', 'referans', 'kod-ici')):
+            print(kanit_satiri(args[0], args[1], args[2]))
+            return 0
+        raise SystemExit(
+            'KULLANIM: kapsam.py --kanit [istisna|olu|referans|kod-ici '
+            '<betik> <kimlik> | kimliksiz <betik>]')
     if '--json' in argv:
         try:
             rapor = json_rapor()
@@ -2058,6 +2372,9 @@ def main(argv):
         olu_kimlik_oztest()
         olu_kimlik_dogrula()
         kimliksiz_dogrula()
+        butce_ratchet_oztest()
+        kanit_denetle()
+        butce = butce_denetle()
         kume_ayrinti, kume_ozet = kume_kanitlari(olc()[0])
         print('KUME KAPSAM: PASS — %d kume · %d canli kural · %d olu kimlik'
               % (len(KAPSAM_KUMELERI), sum(o[1] for o in kume_ozet),
@@ -2068,8 +2385,9 @@ def main(argv):
         print('KAPSAM OZTEST: PASS — kimlik ve kaynak fail-closed · sozlesme ayrik · '
               'ratchet iki yonlu · FRZ-08 >100 · DEC-027 referans · '
               'olu kimlik %d gerekceli · kimliksiz %d siniflandirilmis · '
-              'meta %d arac'
-              % (len(OLU_KIMLIK), len(KIMLIKSIZ_SINIFLAR), len(meta)))
+              'meta %d arac · kapsam disi butce %d/%d'
+              % (len(OLU_KIMLIK), len(KIMLIKSIZ_SINIFLAR), len(meta),
+                 butce, TABAN_KAPSAM_DISI_BUTCE))
         return 0
     if '--kontrol' in argv or '--yaz' in argv:
         kod_ici_oztest()
@@ -2084,6 +2402,10 @@ def main(argv):
         olu_kimlik_oztest()
         olu_kimlik_dogrula()
         kimliksiz_dogrula()
+        butce_ratchet_oztest()
+        print('KAPSAM BUTCE OZTEST: PASS — butce yalniz asagi iner')
+        kanit_denetle()
+        butce = butce_denetle()
         kume_kanitlari(olc()[0])
         print('KUME KAPSAM: PASS — TSL/API/DEP canli kurallarin tamami vakali')
         meta = meta_arac_denetle(batarya())
@@ -2119,18 +2441,21 @@ def main(argv):
             print('KAPSAM: docs/MUTASYON_KAPSAM.md guncel degil — `make kapsam-yaz`')
             return 1
         print('KAPSAM: guncel (%d satir) · ratchet PASS '
-              '(test=%d/%d, bosluk=%d/%d, tarihsel taban=%d, guncel izinli=%d)'
+              '(test=%d/%d, bosluk=%d/%d, butce=%d/%d, tarihsel taban=%d, '
+              'guncel izinli=%d)'
               % (len(metin.splitlines()), test, TABAN_TEST_EDILEN,
-                 bosluk, TABAN_BOSLUK_SAYISI, len(TABAN_BOSLUKLAR),
+                 bosluk, TABAN_BOSLUK_SAYISI, butce,
+                 TABAN_KAPSAM_DISI_BUTCE, len(TABAN_BOSLUKLAR),
                  len(GUNCEL_IZINLI_BOSLUKLAR)))
         return 0
     if '--yaz' in argv:
         HEDEF.parent.mkdir(parents=True, exist_ok=True)
         HEDEF.write_text(metin, encoding='utf-8')
         print('KAPSAM: yazildi · %s · ratchet PASS '
-              '(test=%d/%d, bosluk=%d/%d)'
+              '(test=%d/%d, bosluk=%d/%d, butce=%d/%d)'
               % (HEDEF.relative_to(KOK), test, TABAN_TEST_EDILEN,
-                 bosluk, TABAN_BOSLUK_SAYISI))
+                 bosluk, TABAN_BOSLUK_SAYISI, butce,
+                 TABAN_KAPSAM_DISI_BUTCE))
         return 0
     print(metin)
     return 0

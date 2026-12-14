@@ -33,7 +33,7 @@ commit history, and a shallow clone fails that check.
   H2  python sozdizimi         PASS    <güncel> dosya
   H3  kabuk sozdizimi          PASS    8 dosya
   H4  sir taramasi             PASS    0 bulgu
-  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 19/19 gecti
+  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 20/20 gecti
   T1  ATLAS oz-testi           PASS    OZ-TEST: <güncel>/<güncel> gecti · KANIT commit=<sha> tree=<sha>
   T2  KOD oz-testi             PASS    KOD OZ-TEST: <güncel>/<güncel> gecti
   T3  Toolkit oz-testi         PASS    ...
@@ -91,21 +91,21 @@ after-mutation contract holds. A green baseline alone is not enough; a marker
 in the baseline fails the case before the mutation is even evaluated.
 
 ```text
-SONUC: 117/117 kural atesledi · 29/29 beklenen bulgu dogrulandi · taban temiz olmayan=0
-SOZLESME: 109/109 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 29/29 BEKLENEN_BULGU
+SONUC: 119/119 kural atesledi · 30/30 beklenen bulgu dogrulandi · taban temiz olmayan=0
+SOZLESME: 111/111 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 30/30 BEKLENEN_BULGU
 HUKUM: PASS — her vaka temiz tabanda sessiz, ihlalde kirmizi/beklenen bulgu.
 ```
 
 Exit code 0. Every published gate rule is listed in
-[`../MUTASYON_KAPSAM.md`](../MUTASYON_KAPSAM.md): of 118 rules, **93** are
+[`../MUTASYON_KAPSAM.md`](../MUTASYON_KAPSAM.md): of 122 rules, **95** are
 firing-tested (HATA or TERMINAL), **25** are verified only by an expected
 finding (P1; not added to the coverage count), and **0** are explicit gaps.
-Outside the inventory sit **3** dead identities — header identifiers no code
-branch ever emits (DEP-02, API-03, OZT-04) — and **1** external
+Outside the inventory sits **1** dead identity — a header identifier no code
+branch ever emits (OZT-04) — and **1** external
 reference (DEC-027); each carries a measured reason in its own table, and none
 of them is counted as a rule. Of the rules that are counted, 0 are mentioned
 only in self-tests and 0 appear in no test at all. All nine previous gaps now
-have mutation cases; the 29 expected-finding cases (including TST-06, CHK-05, FRZ-08-IMZASIZ and the
+have mutation cases; the 30 expected-finding cases (including TST-06, CHK-05, FRZ-08-IMZASIZ and the
 dedicated `QR-02-DENGE` case for the unbalanced-quote warning) are verified by
 a marker after the mutation with a silent clean baseline, not by a red verdict.
 Dead identities are not relabelled as tested and not silently dropped: they are
@@ -226,7 +226,7 @@ README, section *Tek bir iddiayı izlemek*.
 | Command | What it proves |
 |---|---|
 | `make kapsam` | `docs/MUTASYON_KAPSAM.md` matches the current gate inventory |
-| `make model-kimlik` | zero retired-ID references in active code/config/tests/docs; every candidate file is inspected (binary-safe, no size cap), gitignored files are enumerated separately and must match a reasoned `gorulmedi` pattern or fail, the PASS line reports `taranan`/`incelenmedi` with its approved/unapproved split/`gorulmedi` with its reason count/`onay`/`aktif`, an approved uninspected file still counts in `incelenmedi`, an uninspected file without an approval entry fails, and `onay` is the same total-record count in the inventory, and seven named mutants in `make mutasyon` revert each protection |
+| `make model-kimlik` | zero retired-ID references in active code/config/tests/docs; every candidate file is inspected (binary-safe, no size cap), gitignored files are enumerated separately and must match a reasoned `gorulmedi` pattern or fail, the PASS line reports `taranan`/`incelenmedi` with its approved/unapproved split/`gorulmedi` with its reason count/`onay`/`aktif`, the IDD evidence (`--iddia`) reports only `incelenmedi`/`onay`, the candidate count is checked separately by `--sayim` and a new-document case in `--oztest`, an approved uninspected file still counts in `incelenmedi`, an uninspected file without an approval entry fails, and `onay` is the same total-record count in the inventory, and seven named mutants in `make mutasyon` revert each protection |
 | `make guvenlik` | `pip-audit` findings, each named in `docs/GUVENLIK.md`; unlisted finding → red |
 | `make dogrula-ci` | runner mode used by GitHub Actions (same rules, no CI-only exemption) |
 | `make katalog-kontrol` | live models.dev gate: fixed allowlist IDs and all ten `profiller.bedava` roles, including `name`/`family`/`nvidia` family checks (`AILE_FARKLI`) driven by `bedava_politika.aile/ad_oneki/saglayici`; network required, run manually outside CI; `OLCULMEDI` fails, never passes; writes the append-only ledger by default (the canary does not) |

@@ -91,12 +91,17 @@ KORUNAN = {'SECURITY.md', 'README.md', 'LICENSE', 'Makefile', '.gitignore', 'doc
            # Public-only belgeler; aktarim bunlari silmemeli.
            'docs/CALISTIRMA-MAKBUZU.md', 'docs/YAYIN-PLANI.md',
            'docs/VAKA-CALISMASI.md', 'docs/BORC.md',
+           'docs/PUBLISHING.md',
+           # Yeni DEVIR: planda kalir; aktarim onu silmez.
+           'docs/DEVIR-2026-11-22-1923.md',
            'docs/BACKPORT-SOZLESMESI.md',
            'docs/DENETIM-2026-11-24-KAPSAM-DISI.md',
            'docs/DEVIR-2026-11-24-1507.md', 'docs/DEVIR-2026-11-26-1400.md',
            'docs/KURAL-KATALOGU.md',
            'KOD_SABLONLAR/.github/workflows/katalog-kontrol.yml',
            'KOD_SABLONLAR/scripts/katalog_kontrol.py',
+           # Kamu profili araci; aktarim silmemeli.
+           'ATLAS_SABLONLAR/scripts/atlas_profil.py',
            'docs/YAYIN-MANIFESTI.json',
            # Public-only manifest araclari ve CI; plan disidir, aktarim silmemeli.
            'tools/yayin_manifesti.py', 'tools/yayin_manifesti_dogrula.py',

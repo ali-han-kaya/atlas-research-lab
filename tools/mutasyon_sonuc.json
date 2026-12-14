@@ -1,11 +1,11 @@
 {
  "schema": "MUTASYON-SONUC/v1",
- "kaynak_sha256": "c470e217ac5b966ec704d3aac8863805365d39122956749fe9b2d14dea3f2300",
+ "kaynak_sha256": "12946c99f3d2151635b2748e1e71e571af7dd9ad7a5d0d234d993a804a765674",
  "kisa": false,
  "sayilar": {
-  "vaka": 146,
-  "gecti": 146,
-  "kalan": 0
+  "vaka": 149,
+  "gecti": 147,
+  "kalan": 2
  },
  "vakalar": [
   {
@@ -753,6 +753,18 @@
    "ayrinti": "taban sessiz · mutasyon bulgusu=FRZ-08 DUSUK_GUVEN (rc=0) · kontrol rc=0 · FAIL iz yok"
   },
   {
+   "id": "DEP-02",
+   "katman": "KOD",
+   "aciklama": "manifestteki paket kilitte yok",
+   "kural": "DEP-02",
+   "kural_onek": "",
+   "betik": "KOD_SABLONLAR/scripts/dep_audit.py",
+   "sozlesme": "HATA",
+   "durum": "GECTI",
+   "gecti": true,
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=DEP-02 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=1 P1=0 · siddet=P0 (yalniz)"
+  },
+  {
    "id": "DEP-01",
    "katman": "KOD",
    "aciklama": "manifest varken kilit beyani zorunlu",
@@ -762,7 +774,7 @@
    "sozlesme": "HATA",
    "durum": "GECTI",
    "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=DEP-01 (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=DEP-01 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · P1=0"
   },
   {
    "id": "DEP-05",
@@ -798,7 +810,7 @@
    "sozlesme": "HATA",
    "durum": "GECTI",
    "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-04 (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-04 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=1 P1=0 · siddet=P0 (yalniz)"
   },
   {
    "id": "TSL-06",
@@ -1516,9 +1528,9 @@
    "kural_onek": "",
    "betik": "tools/kanit_negatif.py",
    "sozlesme": "HATA",
-   "durum": "GECTI",
-   "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=KANIT NEGATIF: FAIL (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "durum": "TABAN_KIRIK",
+   "gecti": false,
+   "ayrinti": "taban rc=1 (beklenen 0) · KANIT NEGATIF: FAIL — 1/28"
   },
   {
    "id": "META-DURUM-CANLI",
@@ -1540,9 +1552,9 @@
    "kural_onek": "",
    "betik": "tools/kapsam.py",
    "sozlesme": "HATA",
-   "durum": "GECTI",
-   "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=KAPSAM RATCHET OZTEST: test kaybi yakalanmadi (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "durum": "TABAN_KIRIK",
+   "gecti": false,
+   "ayrinti": "taban rc=1 (beklenen 0) · KOD-ICI KAYNAK: ATLAS_SABLONLAR/scripts/olgu_lint.py:458-458 kimligi icermiyor · OLGU-01"
   },
   {
    "id": "DEP-03",
@@ -1554,7 +1566,7 @@
    "sozlesme": "BEKLENEN_BULGU",
    "durum": "GECTI-BULGU",
    "gecti": true,
-   "ayrinti": "taban sessiz · mutasyon bulgusu=DEP-03 (rc=0) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban sessiz · mutasyon bulgusu=DEP-03 (rc=0) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=0 P1=1 · siddet=P1 (yalniz)"
   },
   {
    "id": "DEP-04",
@@ -1590,7 +1602,7 @@
    "sozlesme": "HATA",
    "durum": "GECTI",
    "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-01 (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-01 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=1 P1=0 · siddet=P0 (yalniz)"
   },
   {
    "id": "TSL-02",
@@ -1602,7 +1614,7 @@
    "sozlesme": "HATA",
    "durum": "GECTI",
    "gecti": true,
-   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-02 (yalniz) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=TSL-02 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=1 P1=0 · siddet=P0 (yalniz)"
   },
   {
    "id": "TSL-05",
@@ -1614,7 +1626,19 @@
    "sozlesme": "BEKLENEN_BULGU",
    "durum": "GECTI-BULGU",
    "gecti": true,
-   "ayrinti": "taban sessiz · mutasyon bulgusu=TSL-05 (rc=0) · kontrol rc=0 · FAIL iz yok"
+   "ayrinti": "taban sessiz · mutasyon bulgusu=TSL-05 (rc=0) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=0 P1=1 · siddet=P1 (yalniz)"
+  },
+  {
+   "id": "TSL-05-ANAHTAR",
+   "katman": "ATLAS",
+   "aciklama": "imzali manifest, anahtar yok",
+   "kural": "TSL-05",
+   "kural_onek": "",
+   "betik": "ATLAS_SABLONLAR/scripts/teslim_imza.py",
+   "sozlesme": "BEKLENEN_BULGU",
+   "durum": "GECTI-BULGU",
+   "gecti": true,
+   "ayrinti": "taban sessiz · mutasyon bulgusu=TSL-05 (rc=0) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=0 P1=1 · siddet=P1 (yalniz)"
   },
   {
    "id": "API-01",
@@ -1639,6 +1663,18 @@
    "durum": "GECTI",
    "gecti": true,
    "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=API-02 (yalniz) · kontrol rc=0 · FAIL iz yok"
+  },
+  {
+   "id": "API-03",
+   "katman": "KOD",
+   "aciklama": "imza parametresi degisti",
+   "kural": "API-03",
+   "kural_onek": "",
+   "betik": "KOD_SABLONLAR/scripts/api_surface.py",
+   "sozlesme": "HATA",
+   "durum": "GECTI",
+   "gecti": true,
+   "ayrinti": "taban rc=0 · FAIL iz yok · mutasyon rc=1 · FAIL iz=API-03 (yalniz) · kontrol rc=0 · FAIL iz yok · taban P0=0 P1=0 · mutasyon P0=1 P1=0 · siddet=P0 (yalniz)"
   },
   {
    "id": "API-04",

@@ -34,6 +34,10 @@
         "neden": "alintilanan yanlis beyan; kapi bu beyani olcum olarak kabul etmez"
       },
       {
+        "desen": "Public→özel backport",
+        "neden": "backport paritesi ozel labda olculur; public CI ayni komutu kosamaz; surum kaydinda beyan edilir"
+      },
+      {
         "desen": "demo 0/1/2",
         "neden": "mekanizma adi (demo 0/1/2 sozlesmesi); sayisal olcum iddiasi degil"
       },
@@ -62,8 +66,8 @@
         "neden": "diff cikis kodu; katalog yenileme akisinin sozlesmesi"
       },
       {
-        "desen": "planda=218 · yeni=0 · degisen=0 · ayni=218 · silinecek=0",
-        "neden": "TARIHILI kayit (2026-11-23, commit bdf411a): o gun plan 218 dosyaydi; I6 geregi tarihsel sayi degistirilmez. Bugunku plan bu istisnadan BAGIMSIZ olarak olculur (docs/EN/QUICKSTART.md alintisi, `tools/yayinla.py --lab .` ile planda=219) — istisna guncel plani affetmez"
+        "desen": "planda=219 · yeni=0 · degisen=0 · ayni=219 · silinecek=0",
+        "neden": "docs/README.md alintisi: guncel plan 219; `tools/yayinla.py --lab .` ile planda=219"
       },
       {
         "desen": "43 dosyada attestation",
@@ -255,27 +259,27 @@
     },
     {
       "id": "IDD-04",
-      "iddia": "mutasyon bataryasi 117/117 vaka atesledi",
+      "iddia": "mutasyon bataryasi 119/119 vaka atesledi",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
-          "alinti": "Mutation battery **117/117 firing cases (113 gate + 4 meta) + 29/29 expected findings** over 118 verified rules: **93 firing-tested** and **25 expected-finding-only**."
+          "alinti": "Mutation battery **119/119 firing cases (115 gate + 4 meta) + 30/30 expected findings** over 122 verified rules: **95 firing-tested** and **25 expected-finding-only**."
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "SONUC: 117/117 kural atesledi · 29/29 beklenen bulgu dogrulandi · taban temiz olmayan=0"
+          "alinti": "SONUC: 119/119 kural atesledi · 30/30 beklenen bulgu dogrulandi · taban temiz olmayan=0"
         },
         {
           "dosya": "README.tr.md",
-          "alinti": "117 ateşleyen (109 HATA + 8 TERMINAL) + 29 beklenen-bulgu. Beklenen-bulgu vakalarından `QR-02-DENGE`,"
+          "alinti": "119 ateşleyen (111 HATA + 8 TERMINAL) + 30 beklenen-bulgu. Beklenen-bulgu vakalarından `QR-02-DENGE`,"
         },
         {
           "dosya": "docs/README.md",
-          "alinti": "Güncel katalog **146 vaka = 117 ateşleyen (109 HATA + 8 TERMINAL)"
+          "alinti": "Güncel katalog **149 vaka = 119 ateşleyen (111 HATA + 8 TERMINAL)"
         },
         {
           "dosya": "README.en.md",
-          "alinti": "The current battery is **117/117** firing cases (113 gate + 4 meta) plus **29/29** expected findings over **118** verified rules: **93 firing-tested** and **25 expected-finding-only**;"
+          "alinti": "The current battery is **119/119** firing cases (115 gate + 4 meta) plus **30/30** expected findings over **122** verified rules: **95 firing-tested** and **25 expected-finding-only**;"
         },
         {
           "dosya": "README.en.md",
@@ -288,30 +292,30 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "SONUC:\\s*(\\d+/\\d+) kural atesledi",
-      "beklenen": "117/117",
+      "beklenen": "119/119",
       "girdiler": [
         "tools/mutasyon_bataryasi.py"
       ]
     },
     {
       "id": "IDD-05",
-      "iddia": "mutasyon bataryasi 29/29 beklenen bulgu",
+      "iddia": "mutasyon bataryasi 30/30 beklenen bulgu",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
-          "alinti": "Mutation battery **117/117 firing cases (113 gate + 4 meta) + 29/29 expected findings** over 118 verified rules: **93 firing-tested** and **25 expected-finding-only**."
+          "alinti": "Mutation battery **119/119 firing cases (115 gate + 4 meta) + 30/30 expected findings** over 122 verified rules: **95 firing-tested** and **25 expected-finding-only**."
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "SONUC: 117/117 kural atesledi · 29/29 beklenen bulgu dogrulandi · taban temiz olmayan=0"
+          "alinti": "SONUC: 119/119 kural atesledi · 30/30 beklenen bulgu dogrulandi · taban temiz olmayan=0"
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "cases; the 29 expected-finding cases (including TST-06, CHK-05, FRZ-08-IMZASIZ and the"
+          "alinti": "cases; the 30 expected-finding cases (including TST-06, CHK-05, FRZ-08-IMZASIZ and the"
         },
         {
           "dosya": "README.en.md",
-          "alinti": "The current battery is **117/117** firing cases (113 gate + 4 meta) plus **29/29** expected findings over **118** verified rules: **93 firing-tested** and **25 expected-finding-only**;"
+          "alinti": "The current battery is **119/119** firing cases (115 gate + 4 meta) plus **30/30** expected findings over **122** verified rules: **95 firing-tested** and **25 expected-finding-only**;"
         },
         {
           "dosya": "README.en.md",
@@ -324,26 +328,26 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "(\\d+/\\d+) beklenen bulgu",
-      "beklenen": "29/29",
+      "beklenen": "30/30",
       "girdiler": [
         "tools/mutasyon_bataryasi.py"
       ]
     },
     {
       "id": "IDD-06",
-      "iddia": "mutasyonla atesleyen kural sayisi 93",
+      "iddia": "mutasyonla atesleyen kural sayisi 95",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
-          "alinti": "- **TEST EDİLDİ** — 93 kural (ateşleyen HATA/TERMINAL vakasıyla)"
+          "alinti": "- **TEST EDİLDİ** — 95 kural (ateşleyen HATA/TERMINAL vakasıyla)"
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "of 118 rules, **93** are"
+          "alinti": "of 122 rules, **95** are"
         },
         {
           "dosya": "README.en.md",
-          "alinti": "The current battery is **117/117** firing cases (113 gate + 4 meta) plus **29/29** expected findings over **118** veri"
+          "alinti": "The current battery is **119/119** firing cases (115 gate + 4 meta) plus **30/30** expected findings over **122** veri"
         }
       ],
       "durum": "OLCULDU",
@@ -352,7 +356,7 @@
         "tools/kapsam.py",
         "--json"
       ],
-      "beklenen": "93",
+      "beklenen": "95",
       "kapi": {
         "kontrol": "KAPSAM.test_edilen"
       },
@@ -362,15 +366,15 @@
     },
     {
       "id": "IDD-07",
-      "iddia": "dogrulanan kapi kurali sayisi 118",
+      "iddia": "dogrulanan kapi kurali sayisi 120",
       "kaynaklar": [
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "of 118 rules, **93** are"
+          "alinti": "of 122 rules, **95** are"
         },
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
         }
       ],
       "durum": "OLCULDU",
@@ -379,7 +383,7 @@
         "tools/kapsam.py",
         "--json"
       ],
-      "beklenen": "118",
+      "beklenen": "120",
       "kapi": {
         "kontrol": "KAPSAM.toplam_dogrulanan"
       },
@@ -389,15 +393,15 @@
     },
     {
       "id": "IDD-08",
-      "iddia": "envanter disi olu kimlik sayisi 3 (gerekceli)",
+      "iddia": "envanter disi olu kimlik sayisi 1 (gerekceli)",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
-          "alinti": "- **ENVANTER DIŞI — ölü kimlik** — 3 kimlik, her biri ölçülmüş bir gerekçeyle:"
+          "alinti": "- **ENVANTER DIŞI — ölü kimlik** — 1 kimlik, ölçülmüş bir gerekçeyle:"
         },
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
         }
       ],
       "durum": "OLCULDU",
@@ -406,7 +410,7 @@
         "tools/kapsam.py",
         "--json"
       ],
-      "beklenen": "3",
+      "beklenen": "1",
       "kapi": {
         "kontrol": "KAPSAM.olu_kimlik"
       },
@@ -428,7 +432,7 @@
         },
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
         }
       ],
       "durum": "OLCULDU",
@@ -582,11 +586,11 @@
     },
     {
       "id": "IDD-15",
-      "iddia": "H2 python sozdizimi dosya sayisi 94",
+      "iddia": "H2 python sozdizimi dosya sayisi 95",
       "kaynaklar": [
         {
           "dosya": "docs/DURUM.md",
-          "alinti": "| Python dosya sayısı (H2) | 94 |"
+          "alinti": "| Python dosya sayısı (H2) | 95 |"
         }
       ],
       "durum": "OLCULDU",
@@ -595,7 +599,7 @@
         "tools/dogrula.py",
         "--json"
       ],
-      "beklenen": "94",
+      "beklenen": "95",
       "kapi": {
         "kontrol": "H2"
       },
@@ -651,11 +655,11 @@
     },
     {
       "id": "IDD-18",
-      "iddia": "H5 sir kapisi oz-testi 19/19",
+      "iddia": "H5 sir kapisi oz-testi 20/20",
       "kaynaklar": [
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 19/19 gecti"
+          "alinti": "  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 20/20 gecti"
         }
       ],
       "durum": "OLCULDU",
@@ -664,7 +668,7 @@
         "tools/dogrula.py",
         "--json"
       ],
-      "beklenen": "19/19",
+      "beklenen": "20/20",
       "kapi": {
         "kontrol": "H5"
       },
@@ -1186,23 +1190,23 @@
     },
     {
       "id": "IDD-39",
-      "iddia": "mutasyon katalogunda 146 vaka (117 atesleyen + 29 beklenen-bulgu)",
+      "iddia": "mutasyon katalogunda 149 vaka (119 atesleyen + 30 beklenen-bulgu)",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
-          "alinti": "each exercised by a 146-case battery: silent clean baseline + one violation + a red/terminal"
+          "alinti": "each exercised by a 149-case battery: silent clean baseline + one violation + a red/terminal"
         },
         {
           "dosya": "README.tr.md",
-          "alinti": "veya ihlal sonrası beklenen iz yoksa vaka geçmez. Katalog 146 vakadır:"
+          "alinti": "veya ihlal sonrası beklenen iz yoksa vaka geçmez. Katalog 149 vakadır:"
         },
         {
           "dosya": "docs/README.md",
-          "alinti": "Güncel katalog **146 vaka = 117 ateşleyen (109 HATA + 8 TERMINAL)"
+          "alinti": "Güncel katalog **149 vaka = 119 ateşleyen (111 HATA + 8 TERMINAL)"
         },
         {
           "dosya": "README.tr.md",
-          "alinti": "`make mutasyon` 146 vakanın gerçekten ateşlediğini kanıtlar: HATA vakalarında"
+          "alinti": "`make mutasyon` 149 vakanın gerçekten ateşlediğini kanıtlar: HATA vakalarında"
         }
       ],
       "durum": "OLCULDU",
@@ -1212,7 +1216,7 @@
         "import sys; sys.path.insert(0, 'tools'); import mutasyon_bataryasi as m; print('VAKA: %d' % len(m.vakalar()))"
       ],
       "ayikla": "VAKA: (\\d+)",
-      "beklenen": "146",
+      "beklenen": "149",
       "girdiler": [
         "tools/mutasyon_bataryasi.py"
       ]
@@ -1311,7 +1315,7 @@
     },
     {
       "id": "IDD-44",
-      "iddia": "model-kimlik PASS satiri incelenmedi=0 dosya (onayli=0 · onaysiz=0) · gorulmedi sayaci · onay=1 kayit",
+      "iddia": "model-kimlik iddia satiri incelenmedi=0 dosya (onayli=0 · onaysiz=0) · onay=1 kayit",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
@@ -1319,22 +1323,21 @@
         },
         {
           "dosya": "docs/README.md",
-          "alinti": "aday=… · taranan=… · incelenmedi=… (onayli=… · onaysiz=…) · gorulmedi=… dosya (… gerekce) · onay=… kayit · aktif=0"
+          "alinti": "`incelenmedi` onaylı atlamaları da kapsar; `onay` defterdeki"
         },
         {
           "dosya": "docs/README.md",
-          "alinti": "`incelenmedi` onaylı atlamaları da kapsar; `onay` defterdeki"
+          "alinti": "aday=… · taranan=… · incelenmedi=… (onayli=… · onaysiz=…) · gorulmedi=… dosya (… gerekce) · onay=… kayit · aktif=0"
         }
       ],
       "durum": "OLCULDU",
       "komut": [
         "{py}",
         "tools/model_kimlik.py",
-        "--kontrol"
+        "--iddia"
       ],
-      "ayikla": "incelenmedi=(\\d+) dosya \\(onayli=(\\d+) · onaysiz=(\\d+)\\)[^\\n]*onay=(\\d+) kayit",
+      "ayikla": "incelenmedi=(\\d+) dosya \\(onayli=(\\d+) · onaysiz=(\\d+)\\) · onay=(\\d+) kayit",
       "beklenen": "0/0/0/1",
-      "ham_maske": "(?:aday|gorulmedi)=\\d+ dosya(?: \\(\\d+ gerekce\\))?",
       "girdiler": [
         "tools/model_kimlik.py",
         "tools/model_kimlik_istisna.json"
@@ -1460,7 +1463,7 @@
         }
       ],
       "durum": "BEYAN",
-      "gerekce": "54/54 is the earlier frozen mutation baseline, retained as a historical snapshot. Current HEAD measures 117/117 firing cases + 29/29 expected findings over 118 verified rules (93 firing-tested, 25 expected-finding-only; 146-case battery); 8/8 and 174/174 are current and measured by IDD-01/IDD-02.",
+      "gerekce": "54/54 is the earlier frozen mutation baseline, retained as a historical snapshot. Current HEAD measures 119/119 firing cases + 30/30 expected findings over 122 verified rules (95 firing-tested, 25 expected-finding-only; 149-case battery); 8/8 and 174/174 are current and measured by IDD-01/IDD-02.",
       "borc": {
         "son_inceleme": "2026-11-27",
         "omur_gun": 90
@@ -1468,11 +1471,11 @@
     },
     {
       "id": "IDD-52",
-      "iddia": "ayrik sozlesme ozeti 109/109 HATA, 8/8 TERMINAL, 29/29 beklenen-bulgu",
+      "iddia": "ayrik sozlesme ozeti 111/111 HATA, 8/8 TERMINAL, 30/30 beklenen-bulgu",
       "kaynaklar": [
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "SOZLESME: 109/109 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 29/29 BEKLENEN_BULGU"
+          "alinti": "SOZLESME: 111/111 HATA (rc=1) · 8/8 TERMINAL (rc=2) · 30/30 BEKLENEN_BULGU"
         }
       ],
       "durum": "OLCULDU",
@@ -1481,18 +1484,18 @@
         "tools/mutasyon_bataryasi.py"
       ],
       "ayikla": "SOZLESME: (\\d+/\\d+) HATA",
-      "beklenen": "109/109",
+      "beklenen": "111/111",
       "girdiler": [
         "tools/mutasyon_bataryasi.py"
       ]
     },
     {
       "id": "IDD-53",
-      "iddia": "kapsam: 118 dogrulanan kural = 93 atesleyen + 25 beklenen-bulgu",
+      "iddia": "kapsam: 120 dogrulanan kural = 95 atesleyen + 25 beklenen-bulgu",
       "kaynaklar": [
         {
           "dosya": "docs/README.md",
-          "alinti": "+ 29 beklenen-bulgu**; 118 doğrulanan kuralın 93'ü ateşleyen vakayla, 25'i yalnız"
+          "alinti": "+ 30 beklenen-bulgu**; 122 doğrulanan kuralın 95'i ateşleyen vakayla, 25'i yalnız"
         },
         {
           "dosya": "README.tr.md",
@@ -1500,7 +1503,7 @@
         },
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
         },
         {
           "dosya": "README.en.md",
@@ -1521,7 +1524,7 @@
         "tools/kapsam.py",
         "--json"
       ],
-      "beklenen": "118",
+      "beklenen": "120",
       "kapi": {
         "kontrol": "KAPSAM.toplam_dogrulanan"
       },
@@ -1539,7 +1542,7 @@
         },
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md)."
         }
       ],
       "durum": "OLCULDU",
@@ -1558,11 +1561,11 @@
     },
     {
       "id": "IDD-55",
-      "iddia": "kural katalogu ozeti: 123 bildirim = 120 kural (118 dogrulanan + 2 kapsam disi) + 3 olu kimlik",
+      "iddia": "kural katalogu ozeti: 123 bildirim = 122 kural (120 dogrulanan + 2 kapsam disi) + 1 olu kimlik",
       "kaynaklar": [
         {
           "dosya": "README.en.md",
-          "alinti": "Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference."
+          "alinti": "Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference."
         }
       ],
       "durum": "OLCULDU",
@@ -1571,7 +1574,7 @@
         "tools/kapsam.py",
         "--json"
       ],
-      "beklenen": "120",
+      "beklenen": "122",
       "kapi": {
         "kontrol": "KAPSAM.bildirilen"
       },

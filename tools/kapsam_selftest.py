@@ -17,6 +17,14 @@ kurulur ve gercek `make kapsam` / `make kapsam-yaz` girisleri calistirilir:
      gerekce yerine gecmez; yalniz tam kimlik anahtari kabul edilir.
   5. Kural kimligi olmayan yeni bir kapi betigi siniflandirilmadan eklenirse
      `make kapsam` onu adlandirarak durur.
+  6. Kapsam disi butcesi 22'dir; kanitsiz yeni bir kod-ici kimlik butceyi
+     asar ve kirmizi olur. Ayni kimlige gercek test kaniti eklenince butce
+     asilmaz ve `make kapsam` PASS olur.
+  7. `KAPSAM_ISTISNA` gerekcesi `Kanit: <komut> | <beklenen satir>` alanini
+     tasimazsa ya da komut beklenen ham satiri uretmezse kapi kirmizi olur.
+  8. Butce tabanini yukseltmek (22 -> 23) bayat taban olarak kirmizi olur;
+     boylece butce geriye acilamaz.
+  9. Kanit alaninda ikinci bir '|' varsa komut sessizce kesilmez; kapi durur.
 
 Kopyalar `.git`, `.venv` ve kanit paketi disarida tutulur; canli agac ve
 `docs/MUTASYON_KAPSAM.md` degismeden kalir.
@@ -70,6 +78,7 @@ def _yeni_kural(kok):
         "if (Path.cwd() / 'sandbox' / 'orn_ihlal.md').is_file():\n"
         "    print('FAIL ORN-99')\n"
         "    sys.exit(1)\n"
+        "print('KAPSAM GECICI TEMIZ')\n"
         "sys.exit(0)\n",
         encoding="utf-8")
 
@@ -158,18 +167,53 @@ def _kod_ici_gerekce_ekle(kok):
     yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
 
 
-def _istisna_ekle(kok):
+def _kod_ici_kanit_ekle(kok):
+    """Gecici kod-ici kimlige gercek bir oz-test kaniti bagla."""
     yol = kok / "tools" / "kapsam.py"
+    eski = "KOD_ICI_TEST_KANITI.update({\n"
+    yeni = (
+        "KOD_ICI_TEST_KANITI.update({\n"
+        "    ('%s', '%s'): ('oz-test', 'AI_98_T', "
+        "'ATLAS_SABLONLAR/scripts/atlas_selftest.py'),\n"
+        % (KOD_ICI_BETIK, GECICI_KOD_ICI))
+    metin = yol.read_text(encoding="utf-8")
+    if metin.count(eski) != 1:
+        raise RuntimeError("KOD_ICI_TEST_KANITI baslangici bulunamadi")
+    yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+    test = kok / "ATLAS_SABLONLAR/scripts/atlas_selftest.py"
+    test_metni = test.read_text(encoding="utf-8")
+    test.write_text(
+        test_metni.rstrip() + "\n\n# kapsam_selftest gecici test kaniti\n"
+        "def AI_98_T():\n"
+        "    assert \"AI-98\" in \"AI-98\"\n",
+        encoding="utf-8")
+
+
+def _istisna_ekle(kok, kanit=True, beklenen="KAPSAM GECICI TEMIZ"):
+    yol = kok / "tools" / "kapsam.py"
+    ek = (" Kanit: python3 %s | %s" % (GECICI_KURAL, beklenen)
+          if kanit else "")
     eski = "KAPSAM_ISTISNA = {\n"
     yeni = (
         "KAPSAM_ISTISNA = {\n"
         "    ('%s', 'ORN-99'):\n"
         "        'kapsam_selftest: gecici kural; gercek kapi degil ve '\n"
-        "        'mutasyonu yok.',\n"
-        % GECICI_KURAL)
+        "        'mutasyonu yok.%s',\n"
+        % (GECICI_KURAL, ek))
     metin = yol.read_text(encoding="utf-8")
     if metin.count(eski) != 1:
         raise RuntimeError("KAPSAM_ISTISNA baslangici bulunamadi")
+    yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+
+
+def _taban_yukselt(kok):
+    """Butce tabanini 23'e cikar; ratchet bunu bayat taban olarak reddetmeli."""
+    yol = kok / "tools" / "kapsam.py"
+    metin = yol.read_text(encoding="utf-8")
+    eski = "TABAN_KAPSAM_DISI_BUTCE = 22"
+    yeni = "TABAN_KAPSAM_DISI_BUTCE = 23"
+    if metin.count(eski) != 1:
+        raise RuntimeError("TABAN_KAPSAM_DISI_BUTCE bulunamadi")
     yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
 
 
@@ -317,10 +361,60 @@ def main():
               and "KOD-ICI KAPSAM" in cikti, cikti)
         _kod_ici_gerekce_ekle(vaka)
         r = _make(vaka, "kapsam-yaz")
-        bekle("kod-ici gerekce kapsam-yaz PASS", r.returncode == 0, _cikti(r))
+        cikti = _cikti(r)
+        bekle("kanitsiz kod-ici kimlik butceyi asar",
+              r.returncode != 0, cikti)
+        bekle("butce asimi adlandirilir",
+              "KAPSAM DISI BUTCE" in cikti and "23/22" in cikti, cikti)
+        _kod_ici_kanit_ekle(vaka)
+        r = _make(vaka, "kapsam-yaz")
+        bekle("kanitli kod-ici kimlik kapsam-yaz PASS",
+              r.returncode == 0, _cikti(r))
         r = _make(vaka, "kapsam")
-        bekle("kod-ici gerekce kapsam PASS",
+        bekle("kanitli kod-ici kimlik kapsam PASS",
               r.returncode == 0 and "KAPSAM: guncel" in _cikti(r), _cikti(r))
+
+        # 9) Istisna gerekcesi Kanit alani tasimadan gecemez.
+        vaka = Path(gecici) / "istisna-kanitsiz"
+        shutil.copytree(temel, vaka, symlinks=True)
+        _yeni_kural(vaka)
+        _istisna_ekle(vaka, kanit=False)
+        r = _make(vaka, "kapsam-yaz")
+        cikti = _cikti(r)
+        bekle("kanitsiz istisna kapsam-yaz rc!=0", r.returncode != 0, cikti)
+        bekle("kanitsiz istisna reddedilir", "Kanit:" in cikti, cikti)
+
+        # 10) Kanit komutu beklenen ham satiri uretmezse kapi kirmizi.
+        vaka = Path(gecici) / "istisna-yanlis-kanit"
+        shutil.copytree(temel, vaka, symlinks=True)
+        _yeni_kural(vaka)
+        _istisna_ekle(vaka, beklenen="YANLIS CIKTI")
+        r = _make(vaka, "kapsam-yaz")
+        cikti = _cikti(r)
+        bekle("yanlis kanit kapsam-yaz rc!=0", r.returncode != 0, cikti)
+        bekle("yanlis kanit reddedilir",
+              "KAPSAM KANIT: FAIL" in cikti, cikti)
+
+        # 11) Butce tabanini yukseltmek bayat taban olarak reddedilir.
+        vaka = Path(gecici) / "butce-yukselt"
+        shutil.copytree(temel, vaka, symlinks=True)
+        _taban_yukselt(vaka)
+        r = _make(vaka, "kapsam")
+        cikti = _cikti(r)
+        bekle("butce tabani yukseltilemez", r.returncode != 0, cikti)
+        bekle("bayat taban adlandirilir",
+              "KAPSAM DISI BUTCE" in cikti and "-1" in cikti, cikti)
+
+        # 12) Kanit alaninda ikinci bir '|' komutu sessizce kesemez.
+        vaka = Path(gecici) / "kanit-boru"
+        shutil.copytree(temel, vaka, symlinks=True)
+        _yeni_kural(vaka)
+        _istisna_ekle(vaka, beklenen="A | B")
+        r = _make(vaka, "kapsam-yaz")
+        cikti = _cikti(r)
+        bekle("ikinci ayirici reddedilir", r.returncode != 0, cikti)
+        bekle("kanit ayirici adlandirilir",
+              "tam olarak bir" in cikti, cikti)
 
     bekle("canli kapsam tablosu degismedi",
           (KOK / "docs" / "MUTASYON_KAPSAM.md").read_bytes() == canli_kapsam,

@@ -49,7 +49,7 @@ gecersiz kilmaz, ama kapi kodunu degistirmek kiler.
 
 | Olcum | Deger |
 |---|---|
-| Taranan betik | 32 |
+| Taranan betik | 33 |
 | Kural bildiren betik | 20 |
 | Bildirilen kural (envanter) | 120 |
 | — envanter disi: olu kimlik (bildirilir, basilMAZ) | 3 |
@@ -60,21 +60,26 @@ gecersiz kilmaz, ama kapi kodunu degistirmek kiler.
 | — test yok (veri kimliği) | 18 |
 | — bunlardan yalnız fikstürde geçen | 6 |
 | — bunlardan hiç test referansı olmayan | 12 |
-| Kimliksiz kapi betigi | 12 |
+| **Kapsam disi butcesi** (test kaniti olmayan kod-ici kimlik) | **22** |
+| — butce tabani (yalniz asagi iner) | 22 |
+| — butce farki | 0 |
+| Kapsam disi butce ratchet | PASS |
+| — ayri sayac: kural duzeyi KAPSAM DISI | 2 |
+| Kimliksiz kapi betigi | 13 |
 | — tanı | 2 |
-| — kütüphane | 3 |
+| — kütüphane | 4 |
 | — kapsam dışı | 7 |
-| Batarya vakasi (toplam) | 146 |
-| — atesleyen (HATA + TERMINAL) | 117 |
-| — HATA (rc=1) | 109 |
+| Batarya vakasi (toplam) | 149 |
+| — atesleyen (HATA + TERMINAL) | 119 |
+| — HATA (rc=1) | 111 |
 | — TERMINAL (rc=2) | 8 |
-| — beklenen bulgu | 29 |
+| — beklenen bulgu | 30 |
 | Atesleyen vakayla test edilen kural (TEST EDILDI) | 93 |
-| — bunlardan son kosuda GECEN (kanitli) | 93 |
-| — vaka VAR, son kosu kaniti YOK | 0 |
+| — bunlardan son kosuda GECEN (kanitli) | 0 |
+| — vaka VAR, son kosu kaniti YOK | 93 |
 | Yalniz beklenen-bulgu ile dogrulanan kural (BEKLENEN BULGU) | 25 |
-| — bunlardan son kosuda GECEN (kanitli) | 25 |
-| — vaka VAR, son kosu kaniti YOK | 0 |
+| — bunlardan son kosuda GECEN (kanitli) | 0 |
+| — vaka VAR, son kosu kaniti YOK | 25 |
 | Toplam dogrulanan kural | 118 |
 | Gerekceli kapsam disi kural | 2 |
 | Bosluk (gerekce yok) | 0 |
@@ -101,6 +106,14 @@ guncel izinli bosluk **0**. Yeni bir kural icin test veya
 Kapanmis bir taban kuralinin yeniden bosluga dusmesi de kirmizi olur.
 Ayrica test edilen kural sayisi **93** tabaninin altina veya bosluk
 sayisi **0** tabaninin ustune cikarsa regresyon ratchet kirmizi olur.
+
+Kapsam disi butcesi **22** bugun **4** yalniz-tani + **18** test-yok
+kod-ici kimliginden olusur. Bu, kural duzeyi **KAPSAM DISI** sayaci (2) degildir; o sayac yalniz envanterdeki kurallarin
+gerekceli istisnalarini sayar. Bu butce ise envanter disi kod-ici
+kapsami disinda kaldiklari icin sayilir. Butce yalniz asagi iner:
+olculen sayi tabanin ustune cikarsa yeni kanitsiz kimlik (kirmizi),
+altina inerse kanit eklendi ama taban dusurulmedi (kirmizi) olur.
+Taban dusurmek bilincli bir degisikliktir; boylece butce geri acilmaz.
 
 ## Risk sirasi (50 kural)
 
@@ -132,35 +145,35 @@ saglamlik/etki sirasina gore sabittir. Kapatilan her kural
 | 19 | TST-03 | `test_attest.py` | Kanit/yesil butunlugu — P0 | TEST EDILDI (24.11.2026) | En az bir test kosmali; sifir test temiz degildir. |
 | 20 | TST-05 | `test_attest.py` | Kanit/yesil butunlugu — P0 | TEST EDILDI (24.11.2026) | Atlanan test tabandan fazla olamaz; test atlayarak yesil olunmaz. |
 | 21 | TST-06 | `test_attest.py` | Kanit/yesil butunlugu — P0 | BEKLENEN BULGU (24.11.2026) | Kapsam tabanin bir altina kadar korunmali; sessiz kapsam kaybi P1. |
-| 22 | DEP-01 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Manifest varken kilit anahtari yok, bos ya da kilit dosyasi eksikse bagimlilik surumleri denetimsiz kalir; kapi P0 verir. |
-| 23 | DEP-02 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | ENVANTER DISI (olu kimlik) | OLCULDU: AST string sabiti ve `batarya` vakasi yok. `dep_audit.py` yalniz kilit dosyasinin varligini denetler; kilit paket adlarini manifestle karsilastiran dal yok. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
-| 24 | DEP-06 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: profilde `bagimlilik_manifesti` bos liste ise CALISTIRILMADI + OLCULMEYEN uretir; vaka DEP-06 listeyi bosaltir, rc=0. Bagimlilik denetimi hic kosmaz. |
-| 25 | DEP-03 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: regex `*`, `latest`, `^`, `~` veya bos surumu yakalar; vaka DEP-03 `flask==latest` ekler, rc=0. Bu bir uyari dalidir, P0 degildir. |
-| 26 | DEP-04 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: `git diff --name-only HEAD` yalniz kilit dosyasini gorurse uyarir; vaka DEP-04 kilit dosyasina dokunur, manifest sabit kalir, rc=0. |
-| 27 | TSL-03 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Teslim dosyasinin sha256 degeri manifestten farkliysa artefakt yolda degistirilmistir; P0 tahrifat. |
-| 28 | TSL-04 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Teslim imzasi gecersizse manifest baska anahtarla imzalanmis veya sonradan degistirilmis olabilir; P0. |
-| 29 | TSL-06 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Zorunlu teslim artefakti manifestte hic yoksa imza eksik kumeyi dogrular; kapsam boslugu P0. |
-| 30 | TSL-01 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Teslim manifesti yok veya bozuksa imza dogrulanamaz; kapi fail-closed P0 verir. |
-| 31 | TSL-02 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | Manifestte listelenen dosya diskte yoksa teslim kumesi eksiktir; imza eksik artefakti kurtarmaz, P0. |
-| 32 | TSL-05 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: `teslim_imza.py` imza alani YOKSA veya imza VAR ama anahtar yoksa DUSUK_GUVEN uretir; iki dal da rc=0 dondurur. Vaka TSL-05 imza alanini siler; P0 dali yoktur. |
-| 33 | API-02 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI | KFAZ0 envanterindeki disa acik imza kaybolursa mevcut cagiranlar sessizce kirilir; P0. |
-| 34 | API-03 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | ENVANTER DISI (olu kimlik) | OLCULDU: AST string sabiti ve `batarya` vakasi yok. T1 dali `onceki - sonraki` ad kumesiyle yalniz API-02 (kayip) uretir; parametre/donus bilgisi tasinmadigi icin degisen imza ayirt edilemez. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
-| 35 | API-01 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: `api_surface.py` taban.get("dis_imza") None ise CALISTIRILMADI uretir; vaka API-01 bu alani siler, rc=0. Karsilastirma yapilamaz, P0 yolu yoktur. |
-| 36 | API-05 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: `imza_komutu` exit!=0 veya T1/T2 yoksa CALISTIRILMADI uretir; vaka API-05 komutu `false` yapar, rc=0. Hicbir kademe P0 karari uretmez. |
-| 37 | API-04 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU | P1: T2 regex taramasi `foo` adayini bulamazsa DUSUK_GUVEN uretir; vaka API-04 `def foo` -> `def baz` yapar, rc=0. T2 tek basina P0 uretemez. |
-| 38 | OZT-01 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Oz-test taban dosyasi yok veya bozuksa onceki test envanteriyle karsilastirma yapilamaz; fail-closed P0. |
-| 39 | OZT-02 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Tabandaki bir test kimligi bu kosuda yoksa test sessizce silinmistir; P0 kapsam kaybi. |
-| 40 | OZT-03 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Kosuda hic test yoksa sifir test yesil sayilmamali; fail-closed P0. |
+| 22 | DEP-01 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Manifest varken kilit anahtari yok, bos ya da kilit dosyasi eksikse bagimlilik surumleri denetimsiz kalir; kapi P0 verir. |
+| 23 | DEP-02 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | ENVANTER DISI (olu kimlik) | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi DEP-01 ile olculur. |
+| 24 | DEP-06 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: profilde `bagimlilik_manifesti` bos liste ise CALISTIRILMADI + OLCULMEYEN uretir; vaka DEP-06 listeyi bosaltir, rc=0. Bagimlilik denetimi hic kosmaz. |
+| 25 | DEP-03 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: regex `*`, `latest`, `^`, `~` veya bos surumu yakalar; vaka DEP-03 pinli surumu `latest` yapar, rc=0. Bu bir uyari dalidir, P0 degildir. |
+| 26 | DEP-04 | `dep_audit.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: `git diff --name-only HEAD` yalniz kilit dosyasini gorurse uyarir; vaka DEP-04 kilit dosyasina dokunur, manifest sabit kalir, rc=0. |
+| 27 | TSL-03 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Teslim dosyasinin sha256 degeri manifestten farkliysa artefakt yolda degistirilmistir; P0 tahrifat. |
+| 28 | TSL-04 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Teslim imzasi gecersizse manifest baska anahtarla imzalanmis veya sonradan degistirilmis olabilir; P0. |
+| 29 | TSL-06 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Zorunlu teslim artefakti manifestte hic yoksa imza eksik kumeyi dogrular; kapsam boslugu P0. |
+| 30 | TSL-01 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Teslim manifesti yok veya bozuksa imza dogrulanamaz; kapi fail-closed P0 verir. |
+| 31 | TSL-02 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | Manifestte listelenen dosya diskte yoksa teslim kumesi eksiktir; imza eksik artefakti kurtarmaz, P0. |
+| 32 | TSL-05 | `teslim_imza.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: `teslim_imza.py` imza alani YOKSA veya imza VAR ama anahtar yoksa DUSUK_GUVEN uretir; iki dal da rc=0 dondurur. TSL-05 imza alanini siler; TSL-05-ANAHTAR ayni imzali tabandan test anahtarini siler. P0 dali yoktur. |
+| 33 | API-02 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | TEST EDILDI·KANITSIZ | KFAZ0 envanterindeki disa acik imza kaybolursa mevcut cagiranlar sessizce kirilir; P0. |
+| 34 | API-03 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | ENVANTER DISI (olu kimlik) | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi API-02 ile olculur. |
+| 35 | API-01 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: `api_surface.py` taban.get("dis_imza") None ise CALISTIRILMADI uretir; vaka API-01 bu alani siler, rc=0. Karsilastirma yapilamaz, P0 yolu yoktur. |
+| 36 | API-05 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: `imza_komutu` exit!=0 veya T1/T2 yoksa CALISTIRILMADI uretir; vaka API-05 komutu `false` yapar, rc=0. Hicbir kademe P0 karari uretmez. |
+| 37 | API-04 | `api_surface.py` | Tedarik, teslim ve disa acik yuzey — P0/P1 | BEKLENEN BULGU·KANITSIZ | P1: T2 regex taramasi `foo` adayini bulamazsa DUSUK_GUVEN uretir; vaka API-04 `def foo` -> `def baz` yapar, rc=0. T2 tek basina P0 uretemez. |
+| 38 | OZT-01 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Oz-test taban dosyasi yok veya bozuksa onceki test envanteriyle karsilastirma yapilamaz; fail-closed P0. |
+| 39 | OZT-02 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Tabandaki bir test kimligi bu kosuda yoksa test sessizce silinmistir; P0 kapsam kaybi. |
+| 40 | OZT-03 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Kosuda hic test yoksa sifir test yesil sayilmamali; fail-closed P0. |
 | 41 | OZT-04 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | ENVANTER DISI (olu kimlik) | Kaldirilmis sayac kurali. Baslikta yalniz "OZT-04 NICIN YOK" aciklamasi olarak gecer; kodda bu kimligi basan dal yok. Kimlik sayisi dususu zaten OZT-02 ile yakalanir. |
-| 42 | OZT-05 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | BEKLENEN BULGU | Tabanda olmayan yeni bir test kimligi gorulurse pin guncellenmelidir; aksi halde envanter gercek kosuyu yansitmaz, P1. |
-| 43 | OZT-06 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Taban kimlik hash degeri kendi listesiyle uyusmazsa taban elle kurcalanmistir; test envanteri guvenilmez olur, P0. |
-| 44 | OLGU-04 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Kamu attestation kaydi yok veya bozuksa kamu iddialari gercek commit ve agac kanitiyla baglanamaz; FAIL. |
-| 45 | OLGU-05 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | ATLAS, attest ve KOD ciktilarindaki sayilar kanonik kayda uymazsa yayimlanan olcum yanlis olur; FAIL. |
-| 46 | OLGU-06 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI | Son DEVIR sonrasi mekanizma commit hash degerleri DERSLER kaydinda yok veya cozulmuyorsa degisiklik izi kopar; FAIL. |
+| 42 | OZT-05 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | BEKLENEN BULGU·KANITSIZ | Tabanda olmayan yeni bir test kimligi gorulurse pin guncellenmelidir; aksi halde envanter gercek kosuyu yansitmaz, P1. |
+| 43 | OZT-06 | `oztest_attest.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Taban kimlik hash degeri kendi listesiyle uyusmazsa taban elle kurcalanmistir; test envanteri guvenilmez olur, P0. |
+| 44 | OLGU-04 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Kamu attestation kaydi yok veya bozuksa kamu iddialari gercek commit ve agac kanitiyla baglanamaz; FAIL. |
+| 45 | OLGU-05 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | ATLAS, attest ve KOD ciktilarindaki sayilar kanonik kayda uymazsa yayimlanan olcum yanlis olur; FAIL. |
+| 46 | OLGU-06 | `olgu_lint.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI·KANITSIZ | Son DEVIR sonrasi mekanizma commit hash degerleri DERSLER kaydinda yok veya cozulmuyorsa degisiklik izi kopar; FAIL. |
 | 47 | CHK-01 | `provenance_check.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI (24.11.2026) | Her zorunlu SCOPE-ID MASTER icinde markdown basligi olarak bulunmali; metinde gecmesi yetmez. |
 | 48 | CHK-02 | `provenance_check.py` | Test envanteri, olcum ve provenance — P0/P1 | TEST EDILDI (24.11.2026) | Her zorunlu ID PROVENANCE tablosunda kapsiyor durumunda olmali. |
 | 49 | CHK-05 | `provenance_check.py` | Test envanteri, olcum ve provenance — P0/P1 | BEKLENEN BULGU (24.11.2026) | Basliklar benzersiz olmali; tekrar eden baslik izlenebilirligi bozar. |
-| 50 | SEC-04 | `secret_scan.py` | Bilgi seviyesi — P0/P1 disi | BEKLENEN BULGU | Ikili veya kilit dosyasi taranmadan atlanirsa icine gomulmus bir sir gorunmez; atlama yalniz BILGI olarak raporlanir. |
+| 50 | SEC-04 | `secret_scan.py` | Bilgi seviyesi — P0/P1 disi | BEKLENEN BULGU·KANITSIZ | Ikili veya kilit dosyasi taranmadan atlanirsa icine gomulmus bir sir gorunmez; atlama yalniz BILGI olarak raporlanir. |
 
 ## Uc kume: teslim_imza, api_surface, dep_audit
 
@@ -175,23 +188,23 @@ Bu kesim, adi gecen uc betikteki butun canli kurallari ve varsa olu kimlikleri t
 
 | Kume | Kural | Durum | Vaka | Kanit / gerekce |
 |---|---|---|---|---|
-| api_surface | API-01 | BEKLENEN BULGU | API-01 | son kosuda gecti: API-01 |
-| api_surface | API-02 | TEST EDILDI | API-02 | son kosuda gecti: API-02 |
-| api_surface | API-04 | BEKLENEN BULGU | API-04 | son kosuda gecti: API-04 |
-| api_surface | API-05 | BEKLENEN BULGU | API-05 | son kosuda gecti: API-05 |
-| api_surface | API-03 | OLU KIMLIK | — | OLCULDU: AST string sabiti ve `batarya` vakasi yok. T1 dali `onceki - sonraki` ad kumesiyle yalniz API-02 (kayip) uretir; parametre/donus bilgisi tasinmadigi icin degisen imza ayirt edilemez. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
-| dep_audit | DEP-01 | TEST EDILDI | DEP-01 | son kosuda gecti: DEP-01 |
-| dep_audit | DEP-03 | BEKLENEN BULGU | DEP-03 | son kosuda gecti: DEP-03 |
-| dep_audit | DEP-04 | BEKLENEN BULGU | DEP-04 | son kosuda gecti: DEP-04 |
-| dep_audit | DEP-05 | TEST EDILDI | DEP-05 | son kosuda gecti: DEP-05 |
-| dep_audit | DEP-06 | BEKLENEN BULGU | DEP-06 | son kosuda gecti: DEP-06 |
-| dep_audit | DEP-02 | OLU KIMLIK | — | OLCULDU: AST string sabiti ve `batarya` vakasi yok. `dep_audit.py` yalniz kilit dosyasinin varligini denetler; kilit paket adlarini manifestle karsilastiran dal yok. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
-| teslim_imza | TSL-01 | TEST EDILDI | TSL-01 | son kosuda gecti: TSL-01 |
-| teslim_imza | TSL-02 | TEST EDILDI | TSL-02 | son kosuda gecti: TSL-02 |
-| teslim_imza | TSL-03 | TEST EDILDI | TSL-03 | son kosuda gecti: TSL-03 |
-| teslim_imza | TSL-04 | TEST EDILDI | TSL-04 | son kosuda gecti: TSL-04 |
-| teslim_imza | TSL-05 | BEKLENEN BULGU | TSL-05 | son kosuda gecti: TSL-05 |
-| teslim_imza | TSL-06 | TEST EDILDI | TSL-06 | son kosuda gecti: TSL-06 |
+| api_surface | API-01 | BEKLENEN BULGU | API-01 | vaka var, son kosu kaniti YOK: API-01 |
+| api_surface | API-02 | TEST EDILDI | API-02 | vaka var, son kosu kaniti YOK: API-02 |
+| api_surface | API-04 | BEKLENEN BULGU | API-04 | vaka var, son kosu kaniti YOK: API-04 |
+| api_surface | API-05 | BEKLENEN BULGU | API-05 | vaka var, son kosu kaniti YOK: API-05 |
+| api_surface | API-03 | OLU KIMLIK | — | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi API-02 ile olculur. |
+| dep_audit | DEP-01 | TEST EDILDI | DEP-01 | vaka var, son kosu kaniti YOK: DEP-01 |
+| dep_audit | DEP-03 | BEKLENEN BULGU | DEP-03 | vaka var, son kosu kaniti YOK: DEP-03 |
+| dep_audit | DEP-04 | BEKLENEN BULGU | DEP-04 | vaka var, son kosu kaniti YOK: DEP-04 |
+| dep_audit | DEP-05 | TEST EDILDI | DEP-05 | vaka var, son kosu kaniti YOK: DEP-05 |
+| dep_audit | DEP-06 | BEKLENEN BULGU | DEP-06 | vaka var, son kosu kaniti YOK: DEP-06 |
+| dep_audit | DEP-02 | OLU KIMLIK | — | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi DEP-01 ile olculur. |
+| teslim_imza | TSL-01 | TEST EDILDI | TSL-01 | vaka var, son kosu kaniti YOK: TSL-01 |
+| teslim_imza | TSL-02 | TEST EDILDI | TSL-02 | vaka var, son kosu kaniti YOK: TSL-02 |
+| teslim_imza | TSL-03 | TEST EDILDI | TSL-03 | vaka var, son kosu kaniti YOK: TSL-03 |
+| teslim_imza | TSL-04 | TEST EDILDI | TSL-04 | vaka var, son kosu kaniti YOK: TSL-04 |
+| teslim_imza | TSL-05 | BEKLENEN BULGU | TSL-05, TSL-05-ANAHTAR | vaka var, son kosu kaniti YOK: TSL-05, TSL-05-ANAHTAR |
+| teslim_imza | TSL-06 | TEST EDILDI | TSL-06 | vaka var, son kosu kaniti YOK: TSL-06 |
 
 ## Meta arac mutasyonlari (tools/)
 
@@ -210,7 +223,7 @@ Ayrintili P1/P0 gerekcesi risk tablosunda; kodda hic basilmayan kimliklerin gere
 ## Sonraki dilim
 
 24.11.2026 itibariyla kapatilmayan bosluk yok (0). Dokuz eski boslugun her biri
-gercek bir mutasyon vakasiyla kapatildi; 29 beklenen-bulgu vakasi
+gercek bir mutasyon vakasiyla kapatildi; 30 beklenen-bulgu vakasi
 uyari modunda, digerleri kirmizi/terminal hukumle dogrulandi.
 
 
@@ -223,8 +236,8 @@ Olcum yontemi: her kapi betigi AST ile gezilir; kimlik docstring DISINDA bir str
 | Betik | Kimlik | Olcum | Gerekce |
 |---|---|---|---|
 | `oztest_attest.py` | OZT-04 | kodda basilmiyor | Kaldirilmis sayac kurali. Baslikta yalniz "OZT-04 NICIN YOK" aciklamasi olarak gecer; kodda bu kimligi basan dal yok. Kimlik sayisi dususu zaten OZT-02 ile yakalanir. |
-| `api_surface.py` | API-03 | kodda basilmiyor | OLCULDU: AST string sabiti ve `batarya` vakasi yok. T1 dali `onceki - sonraki` ad kumesiyle yalniz API-02 (kayip) uretir; parametre/donus bilgisi tasinmadigi icin degisen imza ayirt edilemez. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
-| `dep_audit.py` | DEP-02 | kodda basilmiyor | OLCULDU: AST string sabiti ve `batarya` vakasi yok. `dep_audit.py` yalniz kilit dosyasinin varligini denetler; kilit paket adlarini manifestle karsilastiran dal yok. Bu bir uygulama boslugu; P0 vaadi karsilanmiyor. |
+| `api_surface.py` | API-03 | kodda basilmiyor | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi API-02 ile olculur. |
+| `dep_audit.py` | DEP-02 | kodda basilmiyor | Baslikta bildirilir; kodda basan dal yok. Kapsam disi butcede gerekce ile tutulur; kimlik sayisi DEP-01 ile olculur. |
 
 Toplam envanter disi kimlik: **3**; her biri için ölçüm `tools/kapsam.py --oztest` ile her koşuda yeniden alinir.
 
@@ -244,7 +257,7 @@ Gerekceler tahmin degil; her satir betigin kodundaki bagimliliga dayanir (asagid
 
 | Sinif | Gerekce (betikte olculen bagimlilik) | Betik | Kural |
 |---|---|---|---|
-| istisna | Olculdu: tools/sir_gecmis_selftest.py vaka_bolunmus_eposta + vaka_eski_kisisel_eposta ile PII kuralini uctan uca atesler; mutasyon bataryasinin kopyasi .git tasimadigi icin ayni Git senaryosu orada kurulmuyor. Gelecekte ayni fixture bataryaya tasinirsa bu istisna kaldirilmalidir. | secret_scan.py | 2 |
+| istisna | Olculdu: tools/sir_gecmis_selftest.py vaka_bolunmus_eposta + vaka_eski_kisisel_eposta ile PII kuralini uctan uca atesler; mutasyon bataryasinin kopyasi .git tasimadigi icin ayni Git senaryosu orada kurulmuyor. Gelecekte ayni fixture bataryaya tasinirsa bu istisna kaldirilmalidir. Kanit: python3 tools/sir_gecmis_selftest.py | PASS  eski commit kisisel e-postasi yakalanir | secret_scan.py | 2 |
 
 ## Kimliksiz kapi betikleri
 
@@ -254,6 +267,7 @@ Asagidaki betiklerde `KURALLAR` basligi veya `# --- KIMLIK` bolum basligi yok. B
 |---|---|---|
 | `ATLAS_SABLONLAR/scripts/ai_disclosure.py` | tanı | AI beyan uretici/checker; AI-00..04 alt tani kodlari var, bagimsiz KURAL kimligi yok; AI-1 testiyle olculur. |
 | `ATLAS_SABLONLAR/scripts/apply_routing.py` | kütüphane | Yonlendirme profili uygulayici; ORTAK masterinin birebir kopyasi ve RT-1/RT-2 testleri var; kapi kurali degil. |
+| `ATLAS_SABLONLAR/scripts/atlas_profil.py` | kütüphane | Profil/olcum yardimcisi; bagimsiz kural kimligi yok, atlas_selftest.py icinden cagrilir; kapi kurali degil. |
 | `ATLAS_SABLONLAR/scripts/budget_guard.py` | kapsam dışı | Butce on-kontrol kapisi (--preflight); BG-1..BG-4 testleri var, ancak bagimsiz KURAL kimligi ve kural mutasyon vakasi yok. Envantere alinmadi; betik duzeyinde gerekceli kapsam disi. |
 | `ATLAS_SABLONLAR/scripts/gate_2c.py` | kapsam dışı | Gate-2C pivotal istisna kapisi; G2C-00..05 hata/tani kodlari var, ancak KURAL kimligi yok. Gercek kapi `check_integrity.sh --gate2c` ile harici panel ve Crossref DOI girdisi ister; ag hatasinda BLOCKED doner. Hermetik atlas_selftest G2C matrisi davranisi olcer, kural basina mutasyon vakasi yoktur; envantere alinmadi. |
 | `ATLAS_SABLONLAR/scripts/gate_merge.py` | kapsam dışı | 2A/2B birlestirici; P0/P1 degerlerini ham dizilerden yeniden hesaplar ve GM testleri vardir, ancak bagimsiz KURAL kimligi ve kural mutasyon vakasi yok. Envantere alinmadi. |
@@ -265,8 +279,8 @@ Asagidaki betiklerde `KURALLAR` basligi veya `# --- KIMLIK` bolum basligi yok. B
 | `KOD_SABLONLAR/scripts/katalog_kontrol.py` | kapsam dışı | Canli models.dev katalog kapisi; allowlist ve bedava profili testleriyle olculur, ancak bagimsiz KURAL kimligi ve kural mutasyon vakasi yok. Envantere alinmadi. |
 | `KOD_SABLONLAR/scripts/kod_gate_merge.py` | kapsam dışı | KOD 2-of-2/3-of-3 birlestirici; ORTAK/scripts/ortak_gate.py ilkelerini import eder ve GM testleri vardir, ancak bagimsiz KURAL kimligi ve kural mutasyon vakasi yok. Envantere alinmadi. |
 
-Toplam kimliksiz kapi betigi: **12**.
-Sınıf dağılımı: **2 tanı · 3 kütüphane · 7 kapsam dışı**.
+Toplam kimliksiz kapi betigi: **13**.
+Sınıf dağılımı: **2 tanı · 4 kütüphane · 7 kapsam dışı**.
 Bu betik düzeyi sınıflandırma, kural düzeyi `KAPSAM_DISI` sayacına girmez: burada kural kimliği yoktur; sayaç yalnız envanterdeki kuralların gerekçeli istisnalarını sayar.
 
 
@@ -292,9 +306,9 @@ fail-closed durur:
 | `ai_disclosure.py` | tani-kodu | AI-02 | Entry alan/usage/evidence dogrulamasi; AI-1 selftestinin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/ai_disclosure.py:131 (_metin_al). |
 | `ai_disclosure.py` | tani-kodu | AI-01 | Manifest kok/schema/scope/entries sozlesmesi; AI-1 selftestinin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/ai_disclosure.py:145 (manifest_dogrula). |
 | `ai_disclosure.py` | tani-kodu | AI-00 | Manifest veya sema yok/bozuk; AI-1 onkosul tanisi, bagimsiz KURALLAR kurali degil. Kaynak: ATLAS_SABLONLAR/scripts/ai_disclosure.py:144 (manifest_dogrula). |
-| `olgu_lint.py` | tani-kodu | OLGU-03 | Ic deger uyusmazligi; OLGU-04..06 kapsamindaki tarihce denetiminin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:510 (main). |
-| `olgu_lint.py` | tani-kodu | OLGU-02 | OLGULAR JSON/sema girdisi gecersiz; onkosul tanisi. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:466 (main). |
-| `olgu_lint.py` | tani-kodu | OLGU-01 | OLGULAR kanonu yok; olgu_lint onkosulu, OLGU-04..06 kurallarindan ayri. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:458 (main). |
+| `olgu_lint.py` | tani-kodu | OLGU-03 | Ic deger uyusmazligi; OLGU-04..06 kapsamindaki tarihce denetiminin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:555 (main). |
+| `olgu_lint.py` | tani-kodu | OLGU-02 | OLGULAR JSON/sema girdisi gecersiz; onkosul tanisi. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:121 (main). |
+| `olgu_lint.py` | tani-kodu | OLGU-01 | OLGULAR kanonu yok; olgu_lint onkosulu, OLGU-04..06 kurallarindan ayri. Kaynak: ATLAS_SABLONLAR/scripts/olgu_lint.py:503 (main). |
 | `review_panel.py` | tani-kodu | HJ-07 | Attempt/maliyet siniri; HJ-1 selftestinin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/review_panel.py:93 (maliyet). |
 | `review_panel.py` | tani-kodu | HJ-03 | Hukum kapsami/yinelenen kimlik/severity; HJ-1 selftestinin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/review_panel.py:179 (dizi). |
 | `review_panel.py` | tani-kodu | HJ-01 | JSON/kapali sema/alan sozlesmesi; HJ-1 selftestinin alt tanisi. Kaynak: ATLAS_SABLONLAR/scripts/review_panel.py:73 (json_oku). |
@@ -362,6 +376,82 @@ Her kimlik icin test dosyalari AST ile tarandi; docstring ve yorumlar sayilmaz. 
 Toplam: **41** kod-ici kimlik · **19** öz-test · **4** yalnız tanı · **18** test yok (bunlardan **6** yalnız fikstür, **12** hiç test referansı yok).
 
 
+## Kapsam disi gerekcelerin calistirilabilir kaniti
+
+Asagidaki her gerekce kendi kanit komutunu tasir. `make kapsam`
+bu komutlarin tamamini kosar; biri basarisiz olursa kapi kirmizi
+olur. Istisna satirlarinda komut gercek bir test kosusudur ve ham
+cikti satiri beklenir; diger satirlarda komut kaynak/sinif/kanit
+kaydini yeniden olcer. Bu bolumdeki **60** kaydin **22** tanesi butceyi olusturan test kaniti olmayan kod-ici kimliklerdir; **2** tanesi gercek test kosusudur (SEC-06/07), kalani yapisal kaynak/sinif kanitidir.
+
+| Kategori | Kayit | Calistirilabilir kanit | Beklenen ham satir |
+|---|---|---|---|
+| istisna | `secret_scan.py` · SEC-06 | `python3 tools/sir_gecmis_selftest.py` | `PASS  eski commit kisisel e-postasi yakalanir` |
+| istisna | `secret_scan.py` · SEC-07 | `python3 tools/sir_gecmis_selftest.py` | `PASS  sig klon fail-closed` |
+| olu | `oztest_attest.py` · OZT-04 | `python3 tools/kapsam.py --kanit olu ATLAS_SABLONLAR/scripts/oztest_attest.py OZT-04` | `KANIT OK OLU OZT-04 · kodda basilmiyor` |
+| olu | `api_surface.py` · API-03 | `python3 tools/kapsam.py --kanit olu KOD_SABLONLAR/scripts/api_surface.py API-03` | `KANIT OK OLU API-03 · kodda basilmiyor` |
+| olu | `dep_audit.py` · DEP-02 | `python3 tools/kapsam.py --kanit olu KOD_SABLONLAR/scripts/dep_audit.py DEP-02` | `KANIT OK OLU DEP-02 · kodda basilmiyor` |
+| referans | `verify_doi.py` · DEC-027 | `python3 tools/kapsam.py --kanit referans ATLAS_SABLONLAR/scripts/verify_doi.py DEC-027` | `KANIT OK REFERANS DEC-027 · bulgu etiketi degil` |
+| kimliksiz | `ai_disclosure.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/ai_disclosure.py` | `KANIT OK KIMLIKSIZ ai_disclosure.py · tani` |
+| kimliksiz | `apply_routing.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/apply_routing.py` | `KANIT OK KIMLIKSIZ apply_routing.py · kutuphane` |
+| kimliksiz | `atlas_profil.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/atlas_profil.py` | `KANIT OK KIMLIKSIZ atlas_profil.py · kutuphane` |
+| kimliksiz | `budget_guard.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/budget_guard.py` | `KANIT OK KIMLIKSIZ budget_guard.py · kapsam-disi` |
+| kimliksiz | `gate_2c.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/gate_2c.py` | `KANIT OK KIMLIKSIZ gate_2c.py · kapsam-disi` |
+| kimliksiz | `gate_merge.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/gate_merge.py` | `KANIT OK KIMLIKSIZ gate_merge.py · kapsam-disi` |
+| kimliksiz | `review_panel.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/review_panel.py` | `KANIT OK KIMLIKSIZ review_panel.py · kapsam-disi` |
+| kimliksiz | `verify_doi.py` | `python3 tools/kapsam.py --kanit kimliksiz ATLAS_SABLONLAR/scripts/verify_doi.py` | `KANIT OK KIMLIKSIZ verify_doi.py · tani` |
+| kimliksiz | `apply_routing.py` | `python3 tools/kapsam.py --kanit kimliksiz KOD_SABLONLAR/scripts/apply_routing.py` | `KANIT OK KIMLIKSIZ apply_routing.py · kutuphane` |
+| kimliksiz | `budget_guard.py` | `python3 tools/kapsam.py --kanit kimliksiz KOD_SABLONLAR/scripts/budget_guard.py` | `KANIT OK KIMLIKSIZ budget_guard.py · kapsam-disi` |
+| kimliksiz | `imzala.py` | `python3 tools/kapsam.py --kanit kimliksiz KOD_SABLONLAR/scripts/imzala.py` | `KANIT OK KIMLIKSIZ imzala.py · kutuphane` |
+| kimliksiz | `katalog_kontrol.py` | `python3 tools/kapsam.py --kanit kimliksiz KOD_SABLONLAR/scripts/katalog_kontrol.py` | `KANIT OK KIMLIKSIZ katalog_kontrol.py · kapsam-disi` |
+| kimliksiz | `kod_gate_merge.py` | `python3 tools/kapsam.py --kanit kimliksiz KOD_SABLONLAR/scripts/kod_gate_merge.py` | `KANIT OK KIMLIKSIZ kod_gate_merge.py · kapsam-disi` |
+| kod-ici | `ai_disclosure.py` · AI-00 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/ai_disclosure.py AI-00` | `KANIT OK KOD-ICI AI-00 · tani-kodu · tur=oz-test` |
+| kod-ici | `ai_disclosure.py` · AI-01 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/ai_disclosure.py AI-01` | `KANIT OK KOD-ICI AI-01 · tani-kodu · tur=oz-test` |
+| kod-ici | `ai_disclosure.py` · AI-02 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/ai_disclosure.py AI-02` | `KANIT OK KOD-ICI AI-02 · tani-kodu · tur=oz-test` |
+| kod-ici | `ai_disclosure.py` · AI-03 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/ai_disclosure.py AI-03` | `KANIT OK KOD-ICI AI-03 · tani-kodu · tur=yok` |
+| kod-ici | `ai_disclosure.py` · AI-04 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/ai_disclosure.py AI-04` | `KANIT OK KOD-ICI AI-04 · tani-kodu · tur=oz-test` |
+| kod-ici | `olgu_lint.py` · OLGU-01 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/olgu_lint.py OLGU-01` | `KANIT OK KOD-ICI OLGU-01 · tani-kodu · tur=oz-test` |
+| kod-ici | `olgu_lint.py` · OLGU-02 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/olgu_lint.py OLGU-02` | `KANIT OK KOD-ICI OLGU-02 · tani-kodu · tur=yok` |
+| kod-ici | `olgu_lint.py` · OLGU-03 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/olgu_lint.py OLGU-03` | `KANIT OK KOD-ICI OLGU-03 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-00 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-00` | `KANIT OK KOD-ICI HJ-00 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-01 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-01` | `KANIT OK KOD-ICI HJ-01 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-02 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-02` | `KANIT OK KOD-ICI HJ-02 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-03 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-03` | `KANIT OK KOD-ICI HJ-03 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-04 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-04` | `KANIT OK KOD-ICI HJ-04 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-05 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-05` | `KANIT OK KOD-ICI HJ-05 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-06 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-06` | `KANIT OK KOD-ICI HJ-06 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-07 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-07` | `KANIT OK KOD-ICI HJ-07 · tani-kodu · tur=oz-test` |
+| kod-ici | `review_panel.py` · HJ-08 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/review_panel.py HJ-08` | `KANIT OK KOD-ICI HJ-08 · tani-kodu · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-001 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-001` | `KANIT OK KOD-ICI SC-001 · veri-kimligi · tur=fikstur` |
+| kod-ici | `scope_profile_check.py` · SC-002 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-002` | `KANIT OK KOD-ICI SC-002 · veri-kimligi · tur=oz-test` |
+| kod-ici | `scope_profile_check.py` · SC-003 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-003` | `KANIT OK KOD-ICI SC-003 · veri-kimligi · tur=fikstur` |
+| kod-ici | `scope_profile_check.py` · SC-004 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-004` | `KANIT OK KOD-ICI SC-004 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-005 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-005` | `KANIT OK KOD-ICI SC-005 · veri-kimligi · tur=oz-test` |
+| kod-ici | `scope_profile_check.py` · SC-006 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-006` | `KANIT OK KOD-ICI SC-006 · veri-kimligi · tur=oz-test` |
+| kod-ici | `scope_profile_check.py` · SC-007 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-007` | `KANIT OK KOD-ICI SC-007 · veri-kimligi · tur=oz-test` |
+| kod-ici | `scope_profile_check.py` · SC-008 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-008` | `KANIT OK KOD-ICI SC-008 · veri-kimligi · tur=fikstur` |
+| kod-ici | `scope_profile_check.py` · SC-009 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-009` | `KANIT OK KOD-ICI SC-009 · veri-kimligi · tur=fikstur` |
+| kod-ici | `scope_profile_check.py` · SC-010 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-010` | `KANIT OK KOD-ICI SC-010 · veri-kimligi · tur=fikstur` |
+| kod-ici | `scope_profile_check.py` · SC-011 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-011` | `KANIT OK KOD-ICI SC-011 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-012 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-012` | `KANIT OK KOD-ICI SC-012 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-013 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-013` | `KANIT OK KOD-ICI SC-013 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-014 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-014` | `KANIT OK KOD-ICI SC-014 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-015 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-015` | `KANIT OK KOD-ICI SC-015 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-016 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-016` | `KANIT OK KOD-ICI SC-016 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-017 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-017` | `KANIT OK KOD-ICI SC-017 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-018 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-018` | `KANIT OK KOD-ICI SC-018 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-019 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-019` | `KANIT OK KOD-ICI SC-019 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-020 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-020` | `KANIT OK KOD-ICI SC-020 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-021 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-021` | `KANIT OK KOD-ICI SC-021 · veri-kimligi · tur=yok` |
+| kod-ici | `scope_profile_check.py` · SC-022 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-022` | `KANIT OK KOD-ICI SC-022 · veri-kimligi · tur=oz-test` |
+| kod-ici | `scope_profile_check.py` · SC-030 | `python3 tools/kapsam.py --kanit kod-ici ATLAS_SABLONLAR/scripts/scope_profile_check.py SC-030` | `KANIT OK KOD-ICI SC-030 · veri-kimligi · tur=fikstur` |
+| kod-ici | `chg_reconcile.py` · RECK-00 | `python3 tools/kapsam.py --kanit kod-ici KOD_SABLONLAR/scripts/chg_reconcile.py RECK-00` | `KANIT OK KOD-ICI RECK-00 · tani-kodu · tur=yok` |
+
+Butce satirlarinda kanit, kimligin neden kural olmadigini ve
+neden test kaniti sayilmadigini olcer; test eklendiginde
+`KOD_ICI_TEST_KANITI` kaydi guncellenir ve butce tabani duser.
+
+
 Not: `verify_doi.py` tarandi; bildirilen kural kimligi yok.
 Dosyadaki `DEC-027` bir karar referansidir, kural degil; bu
 yuzden `ag` sinifi envanterde kural olarak temsil edilmiyor.
@@ -388,6 +478,7 @@ sessizce yok sayilmaz.
 |---|---|---|---|---|
 | `ai_disclosure.py` | 0 | 0 | 0 | 0 |
 | `apply_routing.py` | 0 | 0 | 0 | 0 |
+| `atlas_profil.py` | 0 | 0 | 0 | 0 |
 | `budget_guard.py` | 0 | 0 | 0 | 0 |
 | `check_models.py` | 8 | 0 | 0 | 8 |
 | `cite_match.py` | 3 | 3 | 0 | 3 |
@@ -419,7 +510,7 @@ sessizce yok sayilmaz.
 | `secret_scan.py` | 7 | 0 | 0 | 7 |
 | `test_attest.py` | 12 | 1 | 0 | 12 |
 
-Toplam: 32 betik · 120 tekil kural; her satirda Envanter = Baslikta ∪ Bolum basligi.
+Toplam: 33 betik · 120 tekil kural; her satirda Envanter = Baslikta ∪ Bolum basligi.
 
 ## Referans olarak ayiklanan kimlikler
 
@@ -454,123 +545,123 @@ tip ihlalidir; kopya degil, farkli hata dalidir.
 
 | Betik | Kural | Mutasyon vakasi | Durum | Gerekce |
 |---|---|---|---|---|
-| `check_models.py` | MOD-01 | MOD-01 | BEKLENEN BULGU | son kosuda gecti: MOD-01 |
-| `check_models.py` | MOD-02 | MOD-02 | TEST EDILDI | son kosuda gecti: MOD-02 |
-| `check_models.py` | MOD-03 | MOD-03 | TEST EDILDI | son kosuda gecti: MOD-03 |
-| `check_models.py` | MOD-04 | MOD-04 | TEST EDILDI | son kosuda gecti: MOD-04 |
-| `check_models.py` | MOD-05 | MOD-05, MOD-05-TOOLCALL | TEST EDILDI | son kosuda gecti: MOD-05, MOD-05-TOOLCALL |
-| `check_models.py` | MOD-06 | MOD-06 | TEST EDILDI | son kosuda gecti: MOD-06 |
-| `check_models.py` | MOD-07 | MOD-07 | BEKLENEN BULGU | son kosuda gecti: MOD-07 |
-| `check_models.py` | MOD-08 | MOD-08, MOD-08-KOK-DISI, MOD-08-DOSYA-DEGIL | TEST EDILDI | son kosuda gecti: MOD-08, MOD-08-KOK-DISI, MOD-08-DOSYA-DEGIL |
-| `cite_match.py` | CITE-01 | CITE-01 | TEST EDILDI | son kosuda gecti: CITE-01 |
-| `cite_match.py` | CITE-02 | CITE-02 | TEST EDILDI | son kosuda gecti: CITE-02 |
-| `cite_match.py` | CITE-03 | CITE-03 | BEKLENEN BULGU | son kosuda gecti: CITE-03 |
-| `declaration_check.py` | DEC-01 | DEC-01 | TEST EDILDI | son kosuda gecti: DEC-01 |
-| `declaration_check.py` | DEC-02 | DEC-02 | TEST EDILDI | son kosuda gecti: DEC-02 |
-| `declaration_check.py` | DEC-03 | ATLAS-DEC-03 | TEST EDILDI | son kosuda gecti: ATLAS-DEC-03 |
-| `declaration_check.py` | DEC-04 | DEC-04 | TEST EDILDI | son kosuda gecti: DEC-04 |
-| `declaration_check.py` | DEC-05 | DEC-05 | TEST EDILDI | son kosuda gecti: DEC-05 |
-| `declaration_check.py` | DEC-06 | DEC-06 | TEST EDILDI | son kosuda gecti: DEC-06 |
-| `declaration_check.py` | DEC-07 | DEC-07 | TEST EDILDI | son kosuda gecti: DEC-07 |
-| `fix_reconcile.py` | REC-01 | REC-01 | TEST EDILDI | son kosuda gecti: REC-01 |
-| `fix_reconcile.py` | REC-02 | REC-02, REC-02-CIFT-ONCELIK | TEST EDILDI | son kosuda gecti: REC-02, REC-02-CIFT-ONCELIK |
-| `fix_reconcile.py` | REC-03 | REC-03 | TEST EDILDI | son kosuda gecti: REC-03 |
-| `fix_reconcile.py` | REC-04 | REC-04 | TEST EDILDI | son kosuda gecti: REC-04 |
-| `fix_reconcile.py` | REC-05 | REC-05, REC-05-BOZUK-JSON, REC-05-REKONSILIASYON-BOZUK | TEST EDILDI | son kosuda gecti: REC-05, REC-05-BOZUK-JSON, REC-05-REKONSILIASYON-BOZUK |
-| `fix_reconcile.py` | REC-06 | REC-06, REC-06-COKLU-HAYALET | TEST EDILDI | son kosuda gecti: REC-06, REC-06-COKLU-HAYALET |
-| `olgu_lint.py` | OLGU-04 | OLGU-04 | TEST EDILDI | son kosuda gecti: OLGU-04 |
-| `olgu_lint.py` | OLGU-05 | OLGU-05 | TEST EDILDI | son kosuda gecti: OLGU-05 |
-| `olgu_lint.py` | OLGU-06 | OLGU-06 | TEST EDILDI | son kosuda gecti: OLGU-06 |
-| `oztest_attest.py` | OZT-01 | OZT-01 | TEST EDILDI | son kosuda gecti: OZT-01 |
-| `oztest_attest.py` | OZT-02 | OZT-02 | TEST EDILDI | son kosuda gecti: OZT-02 |
-| `oztest_attest.py` | OZT-03 | OZT-03 | TEST EDILDI | son kosuda gecti: OZT-03 |
-| `oztest_attest.py` | OZT-05 | OZT-05 | BEKLENEN BULGU | son kosuda gecti: OZT-05 |
-| `oztest_attest.py` | OZT-06 | OZT-06 | TEST EDILDI | son kosuda gecti: OZT-06 |
-| `prompt_lint.py` | PL-01 | PL-01 | TEST EDILDI | son kosuda gecti: PL-01 |
-| `prompt_lint.py` | PL-02 | PL-02 | TEST EDILDI | son kosuda gecti: PL-02 |
-| `prompt_lint.py` | PL-04 | PL-04 | TEST EDILDI | son kosuda gecti: PL-04 |
-| `prompt_lint.py` | PL-09 | PL-09 | TEST EDILDI | son kosuda gecti: PL-09 |
-| `prompt_lint.py` | PL-10 | ATLAS-PL-10 | TEST EDILDI | son kosuda gecti: ATLAS-PL-10 |
-| `prompt_lint.py` | PL-11 | PL-11 | TEST EDILDI | son kosuda gecti: PL-11 |
-| `prompt_lint.py` | PL-12 | PL-12 | BEKLENEN BULGU | son kosuda gecti: PL-12 |
-| `prompt_lint.py` | PL-13 | PL-13 | TEST EDILDI | son kosuda gecti: PL-13 |
-| `prompt_lint.py` | PL-14 | PL-14 | BEKLENEN BULGU | son kosuda gecti: PL-14 |
-| `prompt_lint.py` | PL-16 | PL-16 | TEST EDILDI | son kosuda gecti: PL-16 |
-| `prompt_lint.py` | PL-18 | PL-18 | TEST EDILDI | son kosuda gecti: PL-18 |
-| `prompt_lint.py` | PL-19 | PL-19, PL-19-UYARI, PL-19-JSON-YOK | TEST EDILDI | son kosuda gecti: PL-19, PL-19-UYARI, PL-19-JSON-YOK |
-| `provenance_check.py` | CHK-01 | CHK-01 | TEST EDILDI | son kosuda gecti: CHK-01 |
-| `provenance_check.py` | CHK-02 | CHK-02 | TEST EDILDI | son kosuda gecti: CHK-02 |
-| `provenance_check.py` | CHK-05 | CHK-05 | BEKLENEN BULGU | son kosuda gecti: CHK-05 |
-| `quote_ratio.py` | QR-01 | QR-01 | BEKLENEN BULGU | son kosuda gecti: QR-01 |
-| `quote_ratio.py` | QR-02 | ATLAS-QR-02, QR-02-DENGE | TEST EDILDI | son kosuda gecti: ATLAS-QR-02, QR-02-DENGE |
-| `scope_profile_check.py` | SP-01 | SP-01 | TEST EDILDI | son kosuda gecti: SP-01 |
-| `scope_profile_check.py` | SP-02 | SP-02 | TEST EDILDI | son kosuda gecti: SP-02 |
-| `scope_profile_check.py` | SP-03 | SP-03 | TEST EDILDI | son kosuda gecti: SP-03 |
-| `scope_profile_check.py` | SP-04 | SP-04 | TEST EDILDI | son kosuda gecti: SP-04 |
-| `scope_profile_check.py` | SP-05 | SP-05 | BEKLENEN BULGU | son kosuda gecti: SP-05 |
-| `scope_profile_check.py` | SP-06 | SP-06 | TEST EDILDI | son kosuda gecti: SP-06 |
-| `scope_profile_check.py` | SP-07 | SP-07 | TEST EDILDI | son kosuda gecti: SP-07 |
-| `source_class_check.py` | SRC-01 | SRC-01 | TEST EDILDI | son kosuda gecti: SRC-01 |
-| `source_class_check.py` | SRC-02 | SRC-02 | TEST EDILDI | son kosuda gecti: SRC-02 |
-| `source_class_check.py` | SRC-03 | SRC-03 | TEST EDILDI | son kosuda gecti: SRC-03 |
-| `teslim_imza.py` | TSL-01 | TSL-01 | TEST EDILDI | son kosuda gecti: TSL-01 |
-| `teslim_imza.py` | TSL-02 | TSL-02 | TEST EDILDI | son kosuda gecti: TSL-02 |
-| `teslim_imza.py` | TSL-03 | TSL-03 | TEST EDILDI | son kosuda gecti: TSL-03 |
-| `teslim_imza.py` | TSL-04 | TSL-04 | TEST EDILDI | son kosuda gecti: TSL-04 |
-| `teslim_imza.py` | TSL-05 | TSL-05 | BEKLENEN BULGU | son kosuda gecti: TSL-05 |
-| `teslim_imza.py` | TSL-06 | TSL-06 | TEST EDILDI | son kosuda gecti: TSL-06 |
-| `translit_check.py` | TR-01 | TR-01 | TEST EDILDI | son kosuda gecti: TR-01 |
-| `translit_check.py` | TR-02 | TR-02 | TEST EDILDI | son kosuda gecti: TR-02 |
-| `api_surface.py` | API-01 | API-01 | BEKLENEN BULGU | son kosuda gecti: API-01 |
-| `api_surface.py` | API-02 | API-02 | TEST EDILDI | son kosuda gecti: API-02 |
-| `api_surface.py` | API-04 | API-04 | BEKLENEN BULGU | son kosuda gecti: API-04 |
-| `api_surface.py` | API-05 | API-05 | BEKLENEN BULGU | son kosuda gecti: API-05 |
-| `chg_reconcile.py` | RECK-01 | RECK-01 | TEST EDILDI | son kosuda gecti: RECK-01 |
-| `chg_reconcile.py` | RECK-02 | RECK-02 | TEST EDILDI | son kosuda gecti: RECK-02 |
-| `chg_reconcile.py` | RECK-03 | RECK-03 | TEST EDILDI | son kosuda gecti: RECK-03 |
-| `chg_reconcile.py` | RECK-04 | RECK-04 | TEST EDILDI | son kosuda gecti: RECK-04 |
-| `chg_reconcile.py` | RECK-05 | RECK-05 | TEST EDILDI | son kosuda gecti: RECK-05 |
-| `chg_reconcile.py` | RECK-06 | RECK-06 | TEST EDILDI | son kosuda gecti: RECK-06 |
-| `chg_reconcile.py` | RECK-07 | RECK-07 | TEST EDILDI | son kosuda gecti: RECK-07 |
-| `chg_reconcile.py` | RECK-08 | RECK-08 | TEST EDILDI | son kosuda gecti: RECK-08 |
-| `chg_reconcile.py` | RECK-09 | RECK-09 | TEST EDILDI | son kosuda gecti: RECK-09 |
-| `dep_audit.py` | DEP-01 | DEP-01 | TEST EDILDI | son kosuda gecti: DEP-01 |
-| `dep_audit.py` | DEP-03 | DEP-03 | BEKLENEN BULGU | son kosuda gecti: DEP-03 |
-| `dep_audit.py` | DEP-04 | DEP-04 | BEKLENEN BULGU | son kosuda gecti: DEP-04 |
-| `dep_audit.py` | DEP-05 | DEP-05 | TEST EDILDI | son kosuda gecti: DEP-05 |
-| `dep_audit.py` | DEP-06 | DEP-06 | BEKLENEN BULGU | son kosuda gecti: DEP-06 |
-| `freeze_check.py` | FRZ-01 | FRZ-01, FRZ-01-KAYIP, FRZ-01-02 | TEST EDILDI | son kosuda gecti: FRZ-01, FRZ-01-KAYIP, FRZ-01-02 |
-| `freeze_check.py` | FRZ-02 | FRZ-01-02, FRZ-02, FRZ-02-KAYIP | TEST EDILDI | son kosuda gecti: FRZ-01-02, FRZ-02, FRZ-02-KAYIP |
-| `freeze_check.py` | FRZ-03 | FRZ-03 | TEST EDILDI | son kosuda gecti: FRZ-03 |
-| `freeze_check.py` | FRZ-04 | FRZ-04 | TEST EDILDI | son kosuda gecti: FRZ-04 |
-| `freeze_check.py` | FRZ-05 | FRZ-05 | TEST EDILDI | son kosuda gecti: FRZ-05 |
-| `freeze_check.py` | FRZ-06 | FRZ-06 | TEST EDILDI | son kosuda gecti: FRZ-06 |
-| `freeze_check.py` | FRZ-07 | FRZ-07 | TEST EDILDI | son kosuda gecti: FRZ-07 |
-| `freeze_check.py` | FRZ-08 | FRZ-08, FRZ-08-IMZA, FRZ-08-GECERSIZ-IMZA, FRZ-08-P1, FRZ-08-IMZASIZ | TEST EDILDI | son kosuda gecti: FRZ-08, FRZ-08-IMZA, FRZ-08-GECERSIZ-IMZA, FRZ-08-P1, FRZ-08-IMZASIZ |
-| `perm_lint.py` | PERM-01 | KOD-PERM-01 | TEST EDILDI | son kosuda gecti: KOD-PERM-01 |
-| `perm_lint.py` | PERM-02 | PERM-02 | TEST EDILDI | son kosuda gecti: PERM-02 |
-| `perm_lint.py` | PERM-03 | PERM-03 | BEKLENEN BULGU | son kosuda gecti: PERM-03 |
-| `perm_lint.py` | PERM-04 | PERM-04 | TEST EDILDI | son kosuda gecti: PERM-04 |
-| `perm_lint.py` | PERM-05 | PERM-05 | BEKLENEN BULGU | son kosuda gecti: PERM-05 |
-| `perm_lint.py` | PERM-06 | PERM-06 | BEKLENEN BULGU | son kosuda gecti: PERM-06 |
-| `perm_lint.py` | PERM-07 | PERM-07 | BEKLENEN BULGU | son kosuda gecti: PERM-07 |
-| `perm_lint.py` | PERM-08 | PERM-08 | BEKLENEN BULGU | son kosuda gecti: PERM-08 |
-| `secret_scan.py` | SEC-01 | SEC-01 | TEST EDILDI | son kosuda gecti: SEC-01 |
-| `secret_scan.py` | SEC-02 | KOD-SEC-02 | TEST EDILDI | son kosuda gecti: KOD-SEC-02 |
-| `secret_scan.py` | SEC-03 | SEC-03 | BEKLENEN BULGU | son kosuda gecti: SEC-03 |
-| `secret_scan.py` | SEC-04 | SEC-04 | BEKLENEN BULGU | son kosuda gecti: SEC-04 |
-| `secret_scan.py` | SEC-05 | SEC-05 | BEKLENEN BULGU | son kosuda gecti: SEC-05 |
-| `secret_scan.py` | SEC-06 | — | KAPSAM DISI | istisna: Olculdu: tools/sir_gecmis_selftest.py vaka_bolunmus_eposta + vaka_eski_kisisel_eposta ile PII kuralini uctan uca atesler; mutasyon bataryasinin kopyasi .git tasimadigi icin ayni Git senaryosu orada kurulmuyor. Gelecekte ayni fixture bataryaya tasinirsa bu istisna kaldirilmalidir. |
-| `secret_scan.py` | SEC-07 | — | KAPSAM DISI | istisna: Olculdu: tools/sir_gecmis_selftest.py vaka_shallow + vaka_git_yok ile eksik/bozuk Git gecmisini fail-closed atesler; batarya kopyasi .git tasimadigi icin bu senaryo dogrudan bataryada kurulamiyor. Gercek kapi make dogrula on kosulu olarak kosar. |
-| `test_attest.py` | TST-01 | TST-01 | TEST EDILDI | son kosuda gecti: TST-01 |
-| `test_attest.py` | TST-02 | TST-02 | TEST EDILDI | son kosuda gecti: TST-02 |
-| `test_attest.py` | TST-03 | TST-03 | TEST EDILDI | son kosuda gecti: TST-03 |
-| `test_attest.py` | TST-04 | TST-04 | TEST EDILDI | son kosuda gecti: TST-04 |
-| `test_attest.py` | TST-05 | TST-05 | TEST EDILDI | son kosuda gecti: TST-05 |
-| `test_attest.py` | TST-06 | TST-06 | BEKLENEN BULGU | son kosuda gecti: TST-06 |
-| `test_attest.py` | TST-07 | TST-07 | TEST EDILDI | son kosuda gecti: TST-07 |
-| `test_attest.py` | TST-08 | TST-08 | TEST EDILDI | son kosuda gecti: TST-08 |
-| `test_attest.py` | TST-09 | TST-09 | TEST EDILDI | son kosuda gecti: TST-09 |
-| `test_attest.py` | TST-10 | TST-10 | TEST EDILDI | son kosuda gecti: TST-10 |
-| `test_attest.py` | TST-11 | TST-11 | TEST EDILDI | son kosuda gecti: TST-11 |
-| `test_attest.py` | TST-12 | TST-12 | TEST EDILDI | son kosuda gecti: TST-12 |
+| `check_models.py` | MOD-01 | MOD-01 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-01 |
+| `check_models.py` | MOD-02 | MOD-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-02 |
+| `check_models.py` | MOD-03 | MOD-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-03 |
+| `check_models.py` | MOD-04 | MOD-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-04 |
+| `check_models.py` | MOD-05 | MOD-05, MOD-05-TOOLCALL | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-05, MOD-05-TOOLCALL |
+| `check_models.py` | MOD-06 | MOD-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-06 |
+| `check_models.py` | MOD-07 | MOD-07 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-07 |
+| `check_models.py` | MOD-08 | MOD-08, MOD-08-KOK-DISI, MOD-08-DOSYA-DEGIL | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: MOD-08, MOD-08-KOK-DISI, MOD-08-DOSYA-DEGIL |
+| `cite_match.py` | CITE-01 | CITE-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: CITE-01 |
+| `cite_match.py` | CITE-02 | CITE-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: CITE-02 |
+| `cite_match.py` | CITE-03 | CITE-03 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: CITE-03 |
+| `declaration_check.py` | DEC-01 | DEC-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-01 |
+| `declaration_check.py` | DEC-02 | DEC-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-02 |
+| `declaration_check.py` | DEC-03 | ATLAS-DEC-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: ATLAS-DEC-03 |
+| `declaration_check.py` | DEC-04 | DEC-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-04 |
+| `declaration_check.py` | DEC-05 | DEC-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-05 |
+| `declaration_check.py` | DEC-06 | DEC-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-06 |
+| `declaration_check.py` | DEC-07 | DEC-07 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEC-07 |
+| `fix_reconcile.py` | REC-01 | REC-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-01 |
+| `fix_reconcile.py` | REC-02 | REC-02, REC-02-CIFT-ONCELIK | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-02, REC-02-CIFT-ONCELIK |
+| `fix_reconcile.py` | REC-03 | REC-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-03 |
+| `fix_reconcile.py` | REC-04 | REC-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-04 |
+| `fix_reconcile.py` | REC-05 | REC-05, REC-05-BOZUK-JSON, REC-05-REKONSILIASYON-BOZUK | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-05, REC-05-BOZUK-JSON, REC-05-REKONSILIASYON-BOZUK |
+| `fix_reconcile.py` | REC-06 | REC-06, REC-06-COKLU-HAYALET | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: REC-06, REC-06-COKLU-HAYALET |
+| `olgu_lint.py` | OLGU-04 | OLGU-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OLGU-04 |
+| `olgu_lint.py` | OLGU-05 | OLGU-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OLGU-05 |
+| `olgu_lint.py` | OLGU-06 | OLGU-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OLGU-06 |
+| `oztest_attest.py` | OZT-01 | OZT-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OZT-01 |
+| `oztest_attest.py` | OZT-02 | OZT-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OZT-02 |
+| `oztest_attest.py` | OZT-03 | OZT-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OZT-03 |
+| `oztest_attest.py` | OZT-05 | OZT-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: OZT-05 |
+| `oztest_attest.py` | OZT-06 | OZT-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: OZT-06 |
+| `prompt_lint.py` | PL-01 | PL-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-01 |
+| `prompt_lint.py` | PL-02 | PL-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-02 |
+| `prompt_lint.py` | PL-04 | PL-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-04 |
+| `prompt_lint.py` | PL-09 | PL-09 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-09 |
+| `prompt_lint.py` | PL-10 | ATLAS-PL-10 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: ATLAS-PL-10 |
+| `prompt_lint.py` | PL-11 | PL-11 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-11 |
+| `prompt_lint.py` | PL-12 | PL-12 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PL-12 |
+| `prompt_lint.py` | PL-13 | PL-13 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-13 |
+| `prompt_lint.py` | PL-14 | PL-14 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PL-14 |
+| `prompt_lint.py` | PL-16 | PL-16 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-16 |
+| `prompt_lint.py` | PL-18 | PL-18 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-18 |
+| `prompt_lint.py` | PL-19 | PL-19, PL-19-UYARI, PL-19-JSON-YOK | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PL-19, PL-19-UYARI, PL-19-JSON-YOK |
+| `provenance_check.py` | CHK-01 | CHK-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: CHK-01 |
+| `provenance_check.py` | CHK-02 | CHK-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: CHK-02 |
+| `provenance_check.py` | CHK-05 | CHK-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: CHK-05 |
+| `quote_ratio.py` | QR-01 | QR-01 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: QR-01 |
+| `quote_ratio.py` | QR-02 | ATLAS-QR-02, QR-02-DENGE | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: ATLAS-QR-02, QR-02-DENGE |
+| `scope_profile_check.py` | SP-01 | SP-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-01 |
+| `scope_profile_check.py` | SP-02 | SP-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-02 |
+| `scope_profile_check.py` | SP-03 | SP-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-03 |
+| `scope_profile_check.py` | SP-04 | SP-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-04 |
+| `scope_profile_check.py` | SP-05 | SP-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: SP-05 |
+| `scope_profile_check.py` | SP-06 | SP-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-06 |
+| `scope_profile_check.py` | SP-07 | SP-07 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SP-07 |
+| `source_class_check.py` | SRC-01 | SRC-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SRC-01 |
+| `source_class_check.py` | SRC-02 | SRC-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SRC-02 |
+| `source_class_check.py` | SRC-03 | SRC-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SRC-03 |
+| `teslim_imza.py` | TSL-01 | TSL-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-01 |
+| `teslim_imza.py` | TSL-02 | TSL-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-02 |
+| `teslim_imza.py` | TSL-03 | TSL-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-03 |
+| `teslim_imza.py` | TSL-04 | TSL-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-04 |
+| `teslim_imza.py` | TSL-05 | TSL-05, TSL-05-ANAHTAR | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-05, TSL-05-ANAHTAR |
+| `teslim_imza.py` | TSL-06 | TSL-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TSL-06 |
+| `translit_check.py` | TR-01 | TR-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TR-01 |
+| `translit_check.py` | TR-02 | TR-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TR-02 |
+| `api_surface.py` | API-01 | API-01 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: API-01 |
+| `api_surface.py` | API-02 | API-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: API-02 |
+| `api_surface.py` | API-04 | API-04 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: API-04 |
+| `api_surface.py` | API-05 | API-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: API-05 |
+| `chg_reconcile.py` | RECK-01 | RECK-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-01 |
+| `chg_reconcile.py` | RECK-02 | RECK-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-02 |
+| `chg_reconcile.py` | RECK-03 | RECK-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-03 |
+| `chg_reconcile.py` | RECK-04 | RECK-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-04 |
+| `chg_reconcile.py` | RECK-05 | RECK-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-05 |
+| `chg_reconcile.py` | RECK-06 | RECK-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-06 |
+| `chg_reconcile.py` | RECK-07 | RECK-07 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-07 |
+| `chg_reconcile.py` | RECK-08 | RECK-08 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-08 |
+| `chg_reconcile.py` | RECK-09 | RECK-09 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: RECK-09 |
+| `dep_audit.py` | DEP-01 | DEP-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEP-01 |
+| `dep_audit.py` | DEP-03 | DEP-03 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: DEP-03 |
+| `dep_audit.py` | DEP-04 | DEP-04 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: DEP-04 |
+| `dep_audit.py` | DEP-05 | DEP-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: DEP-05 |
+| `dep_audit.py` | DEP-06 | DEP-06 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: DEP-06 |
+| `freeze_check.py` | FRZ-01 | FRZ-01, FRZ-01-KAYIP, FRZ-01-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-01, FRZ-01-KAYIP, FRZ-01-02 |
+| `freeze_check.py` | FRZ-02 | FRZ-01-02, FRZ-02, FRZ-02-KAYIP | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-01-02, FRZ-02, FRZ-02-KAYIP |
+| `freeze_check.py` | FRZ-03 | FRZ-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-03 |
+| `freeze_check.py` | FRZ-04 | FRZ-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-04 |
+| `freeze_check.py` | FRZ-05 | FRZ-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-05 |
+| `freeze_check.py` | FRZ-06 | FRZ-06 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-06 |
+| `freeze_check.py` | FRZ-07 | FRZ-07 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-07 |
+| `freeze_check.py` | FRZ-08 | FRZ-08, FRZ-08-IMZA, FRZ-08-GECERSIZ-IMZA, FRZ-08-P1, FRZ-08-IMZASIZ | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: FRZ-08, FRZ-08-IMZA, FRZ-08-GECERSIZ-IMZA, FRZ-08-P1, FRZ-08-IMZASIZ |
+| `perm_lint.py` | PERM-01 | KOD-PERM-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: KOD-PERM-01 |
+| `perm_lint.py` | PERM-02 | PERM-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-02 |
+| `perm_lint.py` | PERM-03 | PERM-03 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-03 |
+| `perm_lint.py` | PERM-04 | PERM-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-04 |
+| `perm_lint.py` | PERM-05 | PERM-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-05 |
+| `perm_lint.py` | PERM-06 | PERM-06 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-06 |
+| `perm_lint.py` | PERM-07 | PERM-07 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-07 |
+| `perm_lint.py` | PERM-08 | PERM-08 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: PERM-08 |
+| `secret_scan.py` | SEC-01 | SEC-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: SEC-01 |
+| `secret_scan.py` | SEC-02 | KOD-SEC-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: KOD-SEC-02 |
+| `secret_scan.py` | SEC-03 | SEC-03 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: SEC-03 |
+| `secret_scan.py` | SEC-04 | SEC-04 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: SEC-04 |
+| `secret_scan.py` | SEC-05 | SEC-05 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: SEC-05 |
+| `secret_scan.py` | SEC-06 | — | KAPSAM DISI | istisna: Olculdu: tools/sir_gecmis_selftest.py vaka_bolunmus_eposta + vaka_eski_kisisel_eposta ile PII kuralini uctan uca atesler; mutasyon bataryasinin kopyasi .git tasimadigi icin ayni Git senaryosu orada kurulmuyor. Gelecekte ayni fixture bataryaya tasinirsa bu istisna kaldirilmalidir. Kanit: python3 tools/sir_gecmis_selftest.py | PASS  eski commit kisisel e-postasi yakalanir |
+| `secret_scan.py` | SEC-07 | — | KAPSAM DISI | istisna: Olculdu: tools/sir_gecmis_selftest.py vaka_shallow + vaka_git_yok ile eksik/bozuk Git gecmisini fail-closed atesler; batarya kopyasi .git tasimadigi icin bu senaryo dogrudan bataryada kurulamiyor. Gercek kapi make dogrula on kosulu olarak kosar. Kanit: python3 tools/sir_gecmis_selftest.py | PASS  sig klon fail-closed |
+| `test_attest.py` | TST-01 | TST-01 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-01 |
+| `test_attest.py` | TST-02 | TST-02 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-02 |
+| `test_attest.py` | TST-03 | TST-03 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-03 |
+| `test_attest.py` | TST-04 | TST-04 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-04 |
+| `test_attest.py` | TST-05 | TST-05 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-05 |
+| `test_attest.py` | TST-06 | TST-06 | BEKLENEN BULGU·KANITSIZ | vaka var, son kosu kaniti YOK: TST-06 |
+| `test_attest.py` | TST-07 | TST-07 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-07 |
+| `test_attest.py` | TST-08 | TST-08 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-08 |
+| `test_attest.py` | TST-09 | TST-09 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-09 |
+| `test_attest.py` | TST-10 | TST-10 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-10 |
+| `test_attest.py` | TST-11 | TST-11 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-11 |
+| `test_attest.py` | TST-12 | TST-12 | TEST EDILDI·KANITSIZ | vaka var, son kosu kaniti YOK: TST-12 |

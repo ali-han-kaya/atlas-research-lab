@@ -9,8 +9,9 @@ NEDEN VAR
   `tools/sir_kapisi_mutasyon_kaniti.json` içine yazar ve DEVIR'deki insan-okur
   bölümü aynı kayıttan üretir.
 
-  Kayıt süs değildir: `--kontrol` her koşuda dört mutasyonu yeniden uygular,
-  baseline 19/19 ile her vakanın 18/19 FAIL çıktısını birebir arar, kaynak/test
+  Kayıt süs değildir: `--kontrol` her koşuda dört mutasyonu yeniden uygular;
+  baseline 20/20'yi, H5-MUT-01'de iki merge testinin 18/20 FAIL çıktısını,
+  diğer üç vakada 19/20 FAIL çıktısını birebir arar; kaynak/test
   SHA-256'larını ve sürümü denetler. CI'da `make sir-mutasyon` ile koşar.
 
 HERMETİK ORTAM
@@ -46,8 +47,7 @@ SELFTEST = 'tools/sir_kapisi_selftest.py'
 SEMA = 'ATLAS-SIR-MUTASYON/v1'
 BASLANGIC = '<!-- SIR_MUTASYON_KANITI:BASLA -->'
 BITIS = '<!-- SIR_MUTASYON_KANITI:BITISI -->'
-BEKLENEN_TEST = 19
-BEKLENEN_BASARISIZ = 18
+BEKLENEN_TEST = 20
 BASLIK = 'SIR KAPISI OZ-TEST:'
 
 # Her vaka: (id, kenar, düzeltme, test adı, mutasyon açıklaması, dosya, eski, yeni)
@@ -59,6 +59,7 @@ VAKALAR = [
         'kenar': 'merge',
         'duzeltme': 'git show --first-parent',
         'test': 'merge commit canliyi yakalar',
+        'fail_sayisi': 2,  # --aralik vakasi ve gercek pre-push hook vakasi
         'mutasyon': "git show komutundan --first-parent kaldirildi",
         'dosya': KAPI,
         'eski': "['git', 'show', '--first-parent', '--format='",
@@ -242,9 +243,11 @@ def olc():
         fail_satiri = _satir(cikti1, vaka['test'])
         satirlar1 = _satirlari_ayikla(cikti1)
         fail_sayisi = sum(1 for s in satirlar1 if ' FAIL ' in s)
-        if (rc1 != 1 or _test_sayisi(ozet1) != '%d/%d' % (BEKLENEN_BASARISIZ, BEKLENEN_TEST)
+        beklenen_fail = vaka.get('fail_sayisi', 1)
+        if (rc1 != 1 or _test_sayisi(ozet1) != '%d/%d' % (
+                BEKLENEN_TEST - beklenen_fail, BEKLENEN_TEST)
                 or not fail_satiri or ' FAIL ' not in fail_satiri
-                or fail_sayisi != 1):
+                or fail_sayisi != beklenen_fail):
             raise RuntimeError(
                 '%s: mutasyon beklenen FAIL vermedi: rc=%d · fail=%s · %s'
                 % (vaka['id'], rc1, fail_satiri or '-', ozet1 or cikti1[-400:]))
@@ -257,6 +260,7 @@ def olc():
             'fail_rc': rc1,
             'fail_test_sayisi': _test_sayisi(ozet1),
             'fail_satiri': fail_satiri,
+            'fail_satirlari': [s for s in satirlar1 if ' FAIL ' in s],
             'pass_rc': rc0,
             'pass_test_sayisi': _test_sayisi(ozet0),
             'pass_satiri': pass_satiri,
@@ -309,6 +313,11 @@ def _karsilastir(kayitli, yeni):
         if _normalize(eski[vid].get('fail_satiri', '')) != _normalize(
                 yeni_v[vid].get('fail_satiri', '')):
             raise RuntimeError('%s: fail_satiri farkli' % vid)
+        eski_liste = eski[vid].get('fail_satirlari', [eski[vid].get('fail_satiri', '')])
+        yeni_liste = yeni_v[vid].get('fail_satirlari', [yeni_v[vid].get('fail_satiri', '')])
+        if ([_normalize(s) for s in eski_liste]
+                != [_normalize(s) for s in yeni_liste]):
+            raise RuntimeError('%s: fail_satirlari farkli' % vid)
         if eski[vid].get('pass_satiri') != yeni_v[vid].get('pass_satiri'):
             raise RuntimeError('%s: pass_satiri farkli' % vid)
     if kayitli.get('kod_commit') != git_metin('rev-parse', 'HEAD'):
@@ -350,7 +359,9 @@ def blok(kayit):
             % (_hucre(v['id']), _hucre(v['kenar']), _hucre(v['duzeltme']),
                _hucre(v['test']), _hucre(v['mutasyon']),
                v['fail_rc'], _hucre(v['fail_test_sayisi']),
-               _hucre(v['fail_satiri']), v['pass_rc'],
+               '<br>'.join(_hucre(s) for s in v.get('fail_satirlari',
+                                                     [v['fail_satiri']])),
+               v['pass_rc'],
                _hucre(v['pass_test_sayisi']), _hucre(v['pass_satiri'])))
     satirlar += ['', BITIS]
     return '\n'.join(satirlar)

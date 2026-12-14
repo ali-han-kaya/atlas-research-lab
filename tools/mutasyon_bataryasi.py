@@ -79,6 +79,10 @@ DEC_BASLIKLAR = ['Etik Kurul', 'Cikar Catismasi', 'Finansman', 'credit',
 # Yalniz REC ailesi: "tek ihlal -> yalniz hedef FAIL etiketi" ve "ihlali geri al
 # -> yeniden yesil" sozlesmesini her kosuda zorunlu kilar.
 FAIL_ETIKET = re.compile(r'\bFAIL\s+([A-Z]{2,8}(?:-[A-Z0-9]{1,8}){0,2}-\d{2,3})\b')
+# `P0 TSL-04 ...` bicimli BULGU satirlari. Bazi kapilar FAIL etiketi degil
+# siddet + kural kimligi basar; yalniz-hedef sozlesmesi bu satirlari da kapsar.
+SIDDET_ETIKET = re.compile(
+    r'(?m)^\s*(P0|P1)\s+([A-Z]{2,8}(?:-[A-Z0-9]{1,8}){0,2}-\d{2,3})\b')
 # iz degerinden izinli kural kimlikleri turetilirken kullanilir.
 KIMLIK_ARAMA = re.compile(r'[A-Z]{2,8}(?:-[A-Z0-9]{1,8}){0,2}-\d{2,3}')
 ONEK_ARAMA = re.compile(r'[A-Z]{2,8}-\Z')
@@ -137,6 +141,48 @@ def sizan_etiketler(iz, cikti):
         return sorted(e for e in etiketler if not e.startswith(kume))
     return sorted(etiketler - set(kume))
 REC_KONTROL = {'kontrol': True, 'yalniz': True}
+
+
+def siddet_ihlali(iz, cikti, siddet):
+    """Cikti hedef kimligi YALNIZ `siddet` ile mi basiyor? (kod, mesaj)
+
+    Uygun cikti (None, ''). Kodlar: 'SOZLESME_HATASI' (iz somut kimlik degil),
+    'SIZINTI' (baska kuralin P0/P1 satiri var), 'SIDDET_YANLIS' (hedef kimlik
+    yok ya da ayni kimlik baska siddetle de basilir). Satirlar girintili de
+    eslesir; `  P0 TSL-03 ...` gibi bir sizinti gorunmez kalmaz.
+    """
+    tur, kume = izinli_etiketler(iz)
+    if tur != 'KUME':
+        return 'SOZLESME_HATASI', (
+            'siddet kontrolu yalniz somut kimlikle kullanilir (iz=%r)' % (iz,))
+    bulunan = {}
+    for s, e in SIDDET_ETIKET.findall(cikti):
+        bulunan.setdefault(e, set()).add(s)
+    sizan = sorted(set(bulunan) - set(kume))
+    if sizan:
+        return 'SIZINTI', 'baska kural siddet satiri sizdi: %s' % ', '.join(
+            '%s %s' % (s, e) for e in sizan for s in sorted(bulunan[e]))
+    for et in sorted(kume):
+        if siddet not in bulunan.get(et, set()):
+            mevcut = ', '.join(sorted(bulunan.get(et, set()))) or 'satir yok'
+            return 'SIDDET_YANLIS', (
+                'mutasyon ciktisinda `%s %s` satiri yok (bulunan: %s)' % (
+                    siddet, et, mevcut))
+        fazla = bulunan[et] - {siddet}
+        if fazla:
+            return 'SIDDET_YANLIS', (
+                '`%s` ayni ciktida %s siddetiyle de basilir' % (
+                    et, ', '.join(sorted(fazla))))
+    return None, ''
+
+
+def sayac_uygun(sayac, cikti):
+    """`P0=<n> P1=<n>` sayaci rakam sinirinda mi geciyor?
+
+    Duz substring `P0=1 P1=0` ifadesini `P0=1 P1=01` icinde de bulurdu;
+    sinir kontrolu sayaci yapisal olarak tek anlamli kilar.
+    """
+    return re.search(r'(?<!\d)' + re.escape(sayac) + r'(?!\d)', cikti) is not None
 
 
 def kos(komut, cwd=None, env=None):
@@ -353,15 +399,26 @@ def vaka_sozlesmesi(vaka):
         etiket = SOZLESME_TERMINAL if opsiyon.get('terminal') else SOZLESME_HATA
     if opsiyon.get('terminal') and etiket != SOZLESME_TERMINAL:
         raise SystemExit('SOZLESME: terminal=True ile %s birlikte olamaz' % etiket)
+    if opsiyon.get('siddet') not in (None, 'P0', 'P1'):
+        raise SystemExit('SOZLESME: siddet yalniz P0/P1 olabilir: %r'
+                         % (opsiyon.get('siddet'),))
+    sayac = opsiyon.get('sayac')
+    if sayac is not None and not re.fullmatch(r'P0=\d+ P1=\d+', str(sayac)):
+        raise SystemExit('SOZLESME: sayac `P0=<n> P1=<n>` olmali: %r' % (sayac,))
     return etiket, opsiyon
 
 
 def taban_ve_mutasyon(kok, kapi, argumanlar, mutasyon, iz, taban_rc=0, cwd=None,
                       terminal=False, env=None, kontrol=VARSAYILAN_KONTROL,
-                      yalniz=VARSAYILAN_YALNIZ, taban_bilgi=None):
+                      yalniz=VARSAYILAN_YALNIZ, taban_bilgi=None,
+                      taban_sessiz=None, p1_sessiz=None, siddet=None,
+                      sayac=None):
     """(durum, ayrinti) dondurur. taban_rc: temiz kopyada beklenen cikis kodu.
 
     `iz` bir dize veya dize dizisi olabilir; hepsi mutasyon ciktisinda aranir.
+    taban_sessiz: temiz taban ciktisinda bulunmasi gereken sessizlik isareti.
+    p1_sessiz: mutasyon ve geri alma ciktilarinda bulunmasi gereken P1
+    sessizlik isareti. Ornek: dep_audit icin `P0=0 P1=0` ve `P1=0`.
     terminal=True ise temiz tabanda GATE_TAMPERED/TERMINAL izi BULUNMAZ, mutasyon
     sonrasi rc=2, `GATE_TAMPERED` ve `TERMINAL FAIL` birlikte aranir; yalniz
     kirmizi yanmak terminal sozlesmesini kanitlamaz.
@@ -373,7 +430,18 @@ def taban_ve_mutasyon(kok, kapi, argumanlar, mutasyon, iz, taban_rc=0, cwd=None,
     "her mutasyonda kirmizi" olan vacuous bir test degildir.
     yalniz=True ise mutasyon ciktisindaki FAIL etiketleri tam olarak `iz` olmali;
     baska bir kuralin FAIL etiketi sizarsa vaka yanlis etiketlenmistir.
+    siddet='P0'|'P1' ise temiz tabanda ve geri almada hicbir `P0/P1 <kimlik>`
+    satiri cikmamali; mutasyonda hedef kimlik YALNIZ bu siddette basilmalidir.
+    Etiket dogru ama siddet P1 ise vaka SIDDET_YANLIS ile duser; boylece
+    "kirmizi yandi" ile "P0 kirmizisi yandi" ayri olculur. `sayac` ise mutasyon
+    ciktisinda bulunmasi gereken sayac ozetidir (or. `P0=1 P1=0`): yalniz bulgu
+    satiri olup sayaci `P0=0` diyen cikti gecemez. `taban_sessiz` verildiginde
+    geri alma ciktisinda da ayni sessizlik isareti aranir.
     """
+    if siddet not in (None, 'P0', 'P1'):
+        return 'SOZLESME_HATASI', 'siddet yalniz P0/P1 olabilir: %r' % (siddet,)
+    if callable(env):
+        env = env(kok)
     betik = kok / kapi
     if not betik.is_file():
         return 'EKSIK', 'kapi betigi yok: %s' % kapi
@@ -393,6 +461,13 @@ def taban_ve_mutasyon(kok, kapi, argumanlar, mutasyon, iz, taban_rc=0, cwd=None,
     if yalniz and FAIL_ETIKET.findall(o0):
         return 'TABAN_KIRLI', 'temiz tabanda FAIL etiketi var: %s' % (
             ', '.join(sorted(set(FAIL_ETIKET.findall(o0)))))
+    if taban_sessiz and taban_sessiz not in o0:
+        son = o0.strip().splitlines()[-1] if o0.strip() else 'bos cikti'
+        return 'TABAN_KIRLI', 'temiz tabanda beklenen sessizlik yok (%s): %s' % (
+            taban_sessiz, son)
+    if siddet and SIDDET_ETIKET.findall(o0):
+        return 'TABAN_KIRLI', 'temiz tabanda siddet satiri var: %s' % (
+            ', '.join('%s %s' % (s, e) for s, e in SIDDET_ETIKET.findall(o0)))
     if terminal:
         yasak = ('GATE_TAMPERED', 'TERMINAL FAIL') + tuple(izler)
         if taban_bilgi and any(
@@ -425,6 +500,22 @@ def taban_ve_mutasyon(kok, kapi, argumanlar, mutasyon, iz, taban_rc=0, cwd=None,
         diger = sizan_etiketler(iz, o1)
         if diger:
             return 'ATESLEMEDI', 'baska kural etiketi sizdi: %s' % ', '.join(diger)
+    if siddet:
+        kod, mesaj = siddet_ihlali(iz, o1, siddet)
+        if kod == 'SOZLESME_HATASI':
+            return kod, mesaj
+        if kod == 'SIZINTI':
+            return 'ATESLEMEDI', mesaj
+        if kod:
+            return 'SIDDET_YANLIS', mesaj
+    if sayac and not sayac_uygun(sayac, o1):
+        son = o1.strip().splitlines()[-1] if o1.strip() else 'bos cikti'
+        return 'CIKTI_KIRLI', 'mutasyon ciktisinda beklenen sayac yok (%s): %s' % (
+            sayac, son)
+    if p1_sessiz and p1_sessiz not in o1:
+        son = o1.strip().splitlines()[-1] if o1.strip() else 'bos cikti'
+        return 'CIKTI_KIRLI', 'mutasyon ciktisinda P1 sessizligi yok (%s): %s' % (
+            p1_sessiz, son)
 
     if kontrol:
         kontrol_geri(kok, yedek, kopya)
@@ -437,17 +528,38 @@ def taban_ve_mutasyon(kok, kapi, argumanlar, mutasyon, iz, taban_rc=0, cwd=None,
                 ', '.join(sorted(set(FAIL_ETIKET.findall(o2)))))
         if terminal and any(x in o2 for x in ('GATE_TAMPERED', 'TERMINAL FAIL')):
             return 'KONTROL_KIRMIZI', 'kontrol ciktisinda terminal izi var'
+        if taban_sessiz and taban_sessiz not in o2:
+            son = o2.strip().splitlines()[-1] if o2.strip() else 'bos cikti'
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda taban sessizligi yok (%s): %s' % (
+                taban_sessiz, son)
+        if siddet and SIDDET_ETIKET.findall(o2):
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda siddet satiri var: %s' % (
+                ', '.join('%s %s' % (s, e) for s, e in SIDDET_ETIKET.findall(o2)))
+        if p1_sessiz and p1_sessiz not in o2:
+            son = o2.strip().splitlines()[-1] if o2.strip() else 'bos cikti'
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda P1 sessizligi yok (%s): %s' % (
+                p1_sessiz, son)
 
     if terminal:
         return 'GECTI-TERMINAL', (
             'taban rc=0 · FAIL iz yok · mutasyon rc=2 · '
             'GATE_TAMPERED+TERMINAL · FAIL iz=%s (yalniz) · '
             'kontrol rc=0 · FAIL iz yok' % '+'.join(izler))
+    ek = ''
+    if taban_sessiz:
+        ek += ' · taban %s' % taban_sessiz
+    if sayac:
+        ek += ' · mutasyon %s' % sayac
+    if p1_sessiz:
+        ek += ' · %s' % p1_sessiz
+    if siddet:
+        ek += ' · siddet=%s (yalniz)' % siddet
     if kontrol:
         return 'GECTI', ('taban rc=0 · FAIL iz yok · mutasyon rc=%d · '
-                         'FAIL iz=%s (yalniz) · kontrol rc=0 · FAIL iz yok' % (
-                             rc1, '+'.join(izler)))
-    return 'GECTI', 'taban rc=0 · mutasyon rc=%d · iz=%s' % (rc1, '+'.join(izler))
+                         'FAIL iz=%s (yalniz) · kontrol rc=0 · FAIL iz yok%s' % (
+                             rc1, '+'.join(izler), ek))
+    return 'GECTI', 'taban rc=0 · mutasyon rc=%d · iz=%s%s' % (
+        rc1, '+'.join(izler), ek)
 
 
 def taban_ve_terminal(kok, kapi, argumanlar, mutasyon, iz, **kwargs):
@@ -568,21 +680,6 @@ def _frz02_kayip(k):
     return None
 
 
-def _dep01_hazirla(k):
-    """DEP-01: manifest + kilit dosyasi birlikte var; taban sessiz."""
-    yaz(k / 'bagimlilik-manifest.txt', 'requests==2.32.0\n')
-    yaz(k / 'bagimlilik-kilit.txt', 'requests==2.32.0\n')
-    return _json_duzenle(k, 'kod_profil.json', lambda v: (
-        v.__setitem__('bagimlilik_manifesti', ['bagimlilik-manifest.txt']),
-        v.__setitem__('kilit_dosyasi', ['bagimlilik-kilit.txt'])))
-
-
-def _dep01(k):
-    """Tek ihlal: kilit_dosyasi anahtari profilden silinir."""
-    return _json_duzenle(k, 'kod_profil.json',
-                         lambda v: v.pop('kilit_dosyasi', None))
-
-
 def _teslim_hazirla(k, imzala=False):
     """8 zorunlu artefakt + kapi betiginin kendi --uret manifesti.
 
@@ -611,6 +708,55 @@ def _tsl03_hazirla(k):
 
 def _tsl04_hazirla(k):
     return _teslim_hazirla(k, imzala=True)
+
+
+TESLIM_TEST_ANAHTARI = 'a' * 64
+
+
+def _teslim_anahtar_env(k):
+    """Ortak test anahtari icin izole ortam.
+
+    `LAB_IMZA_ANAHTARI` temizlenir; aksi halde gelistiricinin gercek anahtari
+    testi sessizce farkli bir yola sokar. `HOME` sandbox icindeki `.test-home`
+    olur; boylece `~/.config/lab_imza.key` aranir ve bulunmaz. Anahtar yalniz
+    `sandbox_teslim/.lab_imza.key` dosyasindan okunur. Gecici HOME sandbox ile
+    birlikte silinir; depo kokunde yan urun birakmaz.
+    """
+    env = dict(os.environ)
+    env.pop('LAB_IMZA_ANAHTARI', None)
+    env['HOME'] = str(k / 'sandbox_teslim' / '.test-home')
+    return env
+
+
+def _teslim_anahtar_hazirla(k):
+    """TSL-01/02/05 ortak fiksturu: ayni test anahtariyla imzali manifest.
+
+    Manifest uretimi de dogrulama da ayni `.lab_imza.key` dosyasini okur.
+    Boylece temiz taban gercek bir HMAC dogrulamasindan gecer; anahtar
+    silindiginde TSL-05'in "imzali ama anahtar yok" dali olculur.
+    """
+    sandbox = k / 'sandbox_teslim'
+    for ad in TESLIM_ZORUNLU:
+        yaz(sandbox / ad, '# artefakt\n')
+    yaz(sandbox / '.lab_imza.key', TESLIM_TEST_ANAHTARI + '\n')
+    r = subprocess.run(
+        [sys.executable, str(k / 'ATLAS_SABLONLAR' / 'scripts' / 'teslim_imza.py'),
+         '--uret'], cwd=str(sandbox), capture_output=True, text=True, timeout=120,
+        env=_teslim_anahtar_env(k))
+    if r.returncode != 0:
+        yaz(sandbox / 'URETIM-HATASI.txt',
+            (r.stdout or '') + (r.stderr or '') + '\n')
+        return
+    try:
+        veri = json.loads((sandbox / 'TESLIM-MANIFEST.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        yaz(sandbox / 'URETIM-HATASI.txt', 'manifest okunamadi: %s\n' % exc)
+        return
+    imza = veri.get('imza') if isinstance(veri, dict) else None
+    if not isinstance(imza, str) or len(imza) != 64:
+        # Sessiz imzasiz taban, TSL-05 P1'ini temiz tabana sizdirirdi.
+        yaz(sandbox / 'URETIM-HATASI.txt',
+            'manifest test anahtariyla imzalanmadi\n')
 
 
 def _tsl03(k):
@@ -646,7 +792,8 @@ def _git_komut(k, *args):
     """Gecici depo icin kimlik enjekte edilmis git cagrisi."""
     r = subprocess.run(
         ['git', '-C', str(k), '-c', 'user.name=Atlas Test',
-         '-c', 'user.email=test@example.invalid', *args],
+         '-c', 'user.email=test@example.invalid',
+         '-c', 'commit.gpgsign=false', *args],
         capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
         raise RuntimeError('git %s: %s' % (
@@ -655,7 +802,12 @@ def _git_komut(k, *args):
 
 
 def _dep_hazirla(k):
-    """DEP-03/04/06: gecici git deposu + manifest/kilit cifti."""
+    """DEP-01/03/04/06: gecici git deposu + manifest/kilit cifti.
+
+    Kucuk depo, temiz tabanda dep_audit'in DEP-04 dalini sessiz tutar: HEAD ile
+    calisma agaci ayni oldugu icin `git diff` bos doner. Boylece her DEP vakasi
+    yalniz kendi kuralini olcer; ilgisiz CALISTIRILMADI P1 sizmaz.
+    """
     sandbox = k / 'sandbox_dep'
     yaz(sandbox / 'bagimlilik-manifest.txt', 'requests==2.32.0\n')
     yaz(sandbox / 'bagimlilik-kilit.txt', 'requests==2.32.0\n')
@@ -669,12 +821,23 @@ def _dep_hazirla(k):
     _git_komut(sandbox, 'commit', '-qm', 'DEP tabani')
 
 
+def _dep01(k):
+    """Tek ihlal: kilit_dosyasi anahtari profilden silinir."""
+    return _json_duzenle(k, 'sandbox_dep/kod_profil.json',
+                         lambda v: v.pop('kilit_dosyasi', None))
+
+
 def _dep_argumanlar(k):
     return ['--profil', str(k / 'sandbox_dep' / 'kod_profil.json')]
 
 
 def _dep03(k):
-    return ekle(k, 'sandbox_dep/bagimlilik-manifest.txt', 'flask==latest\n')
+    return degistir(k, 'sandbox_dep/bagimlilik-manifest.txt',
+                    'requests==2.32.0', 'requests==latest')
+
+
+def _dep02(k):
+    return ekle(k, 'sandbox_dep/bagimlilik-manifest.txt', 'flask==3.1.0\n')
 
 
 def _dep04(k):
@@ -695,24 +858,38 @@ def _tsl02(k):
     return _sil(k, 'sandbox_teslim/03-FAZ-3-MASTER-v5.5.md')
 
 
-def _tsl05(k):
+def _tsl05_imza_sil(k):
+    """Tek ihlal: imzali manifestten yalniz imza alanini sil."""
     return _json_duzenle(
         k, 'sandbox_teslim/TESLIM-MANIFEST.json',
         lambda v: v.pop('imza', None))
 
 
+def _tsl05_anahtar_sil(k):
+    """Tek ihlal: imzali manifest kalir, ortak test anahtari silinir."""
+    p = k / 'sandbox_teslim' / '.lab_imza.key'
+    if not p.is_file():
+        return 'HATA: test anahtari yok: %s' % p.name
+    p.unlink()
+    return None
+
+
 def _api_hazirla(k, t2=False):
     sandbox = k / 'sandbox_api'
     yaz(sandbox / 'kaynak.py',
-        'def foo():\n    return 1\n\ndef bar():\n    return 2\n')
-    yaz(sandbox / 'imza-envanter.txt', 'foo\nbar\n')
+        'def foo(a: int) -> int:\n    return a\n\n'
+        'def bar() -> int:\n    return 2\n')
     profil = {'profil': 'test'}
     if not t2:
-        profil['imza_komutu'] = 'cat imza-envanter.txt'
+        profil['imza_komutu'] = "grep '^def ' kaynak.py | sed 's/:$//'"
     yaz(sandbox / 'kod_profil.json',
         json.dumps(profil, ensure_ascii=False, indent=2) + '\n')
+    # T2 regex yalniz AD uretir; taban da ad-only olmali. Aksi halde temiz
+    # taban API-04 ile kirlenir (imza bicimi T2'nin yetkisi disindadir).
+    taban = ['foo', 'bar'] if t2 else ['def foo(a: int) -> int',
+                                        'def bar() -> int']
     yaz(sandbox / '_KOSU' / 'gate' / 'BASELINE.json',
-        json.dumps({'dis_imza': ['foo', 'bar']},
+        json.dumps({'dis_imza': taban},
                    ensure_ascii=False, indent=2) + '\n')
 
 
@@ -738,8 +915,14 @@ def _api02(k):
         lambda v: v['dis_imza'].append('kayip'))
 
 
+def _api03(k):
+    return degistir(k, 'sandbox_api/kaynak.py',
+                    'def foo(a: int) -> int:', 'def foo(a: str) -> int:')
+
+
 def _api04(k):
-    return degistir(k, 'sandbox_api/kaynak.py', 'def foo():', 'def baz():')
+    return degistir(k, 'sandbox_api/kaynak.py',
+                    'def foo(a: int) -> int:', 'def baz(a: int) -> int:')
 
 
 def _api05(k):
@@ -934,6 +1117,19 @@ def _meta_kanit_hazirla(k):
     if att.exists():
         att.unlink()
     _git_komut(k, 'init', '-q')
+    # Kopya calisma agacini temsil eder; gercek depoda IZLENMEYEN kullanici
+    # dosyalari (or. WIP) fiksturun commit'ine girmemeli. Aksi halde kopyada
+    # `git add -A` onlari sahneye alir ve temiz-taban sozlesmesi bozulur.
+    r = subprocess.run(
+        ['git', '-C', str(KOK), 'ls-files', '--others', '--exclude-standard'],
+        capture_output=True, text=True, timeout=120)
+    if r.returncode == 0:
+        _d = [x.strip() for x in r.stdout.split('\n') if x.strip()]
+        if _d:
+            _ex = k / '.git' / 'info' / 'exclude'
+            with _ex.open('a', encoding='utf-8') as f:
+                for _y in _d:
+                    f.write('\n/%s\n' % _y.replace('\\', '/'))
     _git_komut(k, 'add', '-A')
     _git_komut(k, 'commit', '-qm', 'META kanit tabani')
     r = subprocess.run(
@@ -1403,8 +1599,19 @@ def _meta_kapsam_ratchet(k):
 
 
 def taban_ve_bulgu(kok, kapi, argumanlar, mutasyon, iz, cwd=None, env=None,
-                   kontrol=VARSAYILAN_KONTROL, yalniz=VARSAYILAN_YALNIZ):
-    """Kirmizi uretmeyen kural icin: temiz tabanda iz YOK, ihlalde iz VAR."""
+                   kontrol=VARSAYILAN_KONTROL, yalniz=VARSAYILAN_YALNIZ,
+                   taban_sessiz=None, p1_sessiz=None, siddet=None, sayac=None):
+    """Kirmizi uretmeyen kural icin: temiz tabanda iz YOK, ihlalde iz VAR.
+
+    taban_sessiz: temiz taban ciktisinda bulunmasi gereken sessizlik isareti.
+    p1_sessiz: mutasyon ve geri alma ciktilarinda bulunmasi gereken P1
+    sessizlik isareti. Ornek: dep_audit icin `P0=0 P1=0` ve `P1=0`.
+        siddet: hedef kimlik mutasyonda YALNIZ bu siddette basilmalidir (or. P1);
+    baska kural satiri sizarsa veya siddet yanlissa vaka duser.
+    sayac: mutasyon ciktisinda bulunmasi gereken sayac ozeti (or. `P0=0 P1=1`).
+    """
+    if callable(env):
+        env = env(kok)
     betik = kok / kapi
     if not betik.is_file():
         return 'EKSIK', 'kapi betigi yok: %s' % kapi
@@ -1419,6 +1626,13 @@ def taban_ve_bulgu(kok, kapi, argumanlar, mutasyon, iz, cwd=None, env=None,
             rc0, o0.strip().splitlines()[-1] if o0.strip() else '')
     if iz in o0:
         return 'TABAN_KIRLI', 'beklenen bulgu (%s) temiz tabanda da var' % iz
+    if taban_sessiz and taban_sessiz not in o0:
+        son = o0.strip().splitlines()[-1] if o0.strip() else 'bos cikti'
+        return 'TABAN_KIRLI', 'temiz tabanda beklenen sessizlik yok (%s): %s' % (
+            taban_sessiz, son)
+    if siddet and SIDDET_ETIKET.findall(o0):
+        return 'TABAN_KIRLI', 'temiz tabanda siddet satiri var: %s' % (
+            ', '.join('%s %s' % (s, e) for s, e in SIDDET_ETIKET.findall(o0)))
     hata = mutasyon(kok)
     if hata:
         return 'MUTASYON_UYGULANMADI', hata
@@ -1429,6 +1643,22 @@ def taban_ve_bulgu(kok, kapi, argumanlar, mutasyon, iz, cwd=None, env=None,
         diger = sizan_etiketler(iz, o1)
         if diger:
             return 'ATESLEMEDI', 'baska kural etiketi sizdi: %s' % ', '.join(diger)
+    if siddet:
+        kod, mesaj = siddet_ihlali(iz, o1, siddet)
+        if kod == 'SOZLESME_HATASI':
+            return kod, mesaj
+        if kod == 'SIZINTI':
+            return 'ATESLEMEDI', mesaj
+        if kod:
+            return 'SIDDET_YANLIS', mesaj
+    if sayac and not sayac_uygun(sayac, o1):
+        son = o1.strip().splitlines()[-1] if o1.strip() else 'bos cikti'
+        return 'CIKTI_KIRLI', 'mutasyon ciktisinda beklenen sayac yok (%s): %s' % (
+            sayac, son)
+    if p1_sessiz and p1_sessiz not in o1:
+        son = o1.strip().splitlines()[-1] if o1.strip() else 'bos cikti'
+        return 'CIKTI_KIRLI', 'mutasyon ciktisinda P1 sessizligi yok (%s): %s' % (
+            p1_sessiz, son)
     if kontrol:
         kontrol_geri(kok, yedek, kopya)
         rc2, o2 = kos(komut, cwd=calisma, env=env)
@@ -1440,8 +1670,103 @@ def taban_ve_bulgu(kok, kapi, argumanlar, mutasyon, iz, cwd=None, env=None,
         if FAIL_ETIKET.findall(o2):
             return 'KONTROL_KIRMIZI', 'kontrol ciktisinda FAIL etiketi var: %s' % (
                 ', '.join(sorted(set(FAIL_ETIKET.findall(o2)))))
+        if taban_sessiz and taban_sessiz not in o2:
+            son = o2.strip().splitlines()[-1] if o2.strip() else 'bos cikti'
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda taban sessizligi yok (%s): %s' % (
+                taban_sessiz, son)
+        if siddet and SIDDET_ETIKET.findall(o2):
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda siddet satiri var: %s' % (
+                ', '.join('%s %s' % (s, e) for s, e in SIDDET_ETIKET.findall(o2)))
+        if p1_sessiz and p1_sessiz not in o2:
+            son = o2.strip().splitlines()[-1] if o2.strip() else 'bos cikti'
+            return 'KONTROL_KIRMIZI', 'kontrol ciktisinda P1 sessizligi yok (%s): %s' % (
+                p1_sessiz, son)
+    ek = ''
+    if taban_sessiz:
+        ek += ' · taban %s' % taban_sessiz
+    if sayac:
+        ek += ' · mutasyon %s' % sayac
+    if p1_sessiz:
+        ek += ' · %s (mutasyon+kontrol)' % p1_sessiz
+    if siddet:
+        ek += ' · siddet=%s (yalniz)' % siddet
     return 'GECTI-BULGU', ('taban sessiz · mutasyon bulgusu=%s (rc=%d) · '
-                            'kontrol rc=0 · FAIL iz yok' % (iz, rc1))
+                            'kontrol rc=0 · FAIL iz yok%s' % (iz, rc1, ek))
+
+
+GUARD_GATE = r'''import pathlib, sys
+kok = pathlib.Path(__file__).parent
+s = (kok / 'senaryo.txt').read_text(encoding='utf-8').strip()
+if s == 'temiz':
+    print('DEP-AUDIT PASS — P0=0 P1=0'); sys.exit(0)
+if s == 'taban-p1':
+    print('P1 TSL-04 imza dogrulanamadi'); print('TESLIM FAIL — P0=0 P1=1'); sys.exit(0)
+if s == 'p1':
+    print('P1 TSL-04 imza GECERSIZ'); print('TESLIM FAIL — P0=1 P1=1'); sys.exit(1)
+if s == 'girintili':
+    print('P0 TSL-04 imza GECERSIZ'); print('   P0 TSL-03 TAHRIFAT')
+    print('TESLIM FAIL — P0=2 P1=0'); sys.exit(1)
+if s == 'sayac0':
+    print('P0 TSL-04 imza GECERSIZ'); print('TESLIM FAIL — P0=0 P1=0'); sys.exit(1)
+if s == 'p0':
+    print('P0 TSL-04 imza GECERSIZ'); print('TESLIM FAIL — P0=1 P1=0'); sys.exit(1)
+if s == 'dep03':
+    print('P1 DEP-03 sabitlenmemis surum'); print('DEP-AUDIT PASS — P0=0 P1=1'); sys.exit(0)
+'''
+
+GUARD_OPSIYON_P0 = {'kontrol': True, 'taban_sessiz': 'P0=0 P1=0',
+                    'siddet': 'P0', 'sayac': 'P0=1 P1=0'}
+GUARD_OPSIYON_P1 = {'kontrol': True, 'taban_sessiz': 'P0=0 P1=0',
+                    'siddet': 'P1', 'sayac': 'P0=0 P1=1'}
+GUARD_VAKALAR = (
+    ('temiz taban kirli', SOZLESME_HATA, 'taban-p1', 'p0',
+     GUARD_OPSIYON_P0, 'TABAN_KIRLI'),
+    ('siddet yanlis', SOZLESME_HATA, 'temiz', 'p1', GUARD_OPSIYON_P0,
+     'SIDDET_YANLIS'),
+    ('girintili sizinti', SOZLESME_HATA, 'temiz', 'girintili',
+     GUARD_OPSIYON_P0, 'ATESLEMEDI'),
+    ('celiskili sayac', SOZLESME_HATA, 'temiz', 'sayac0', GUARD_OPSIYON_P0,
+     'CIKTI_KIRLI'),
+    ('yalniz hedef P0', SOZLESME_HATA, 'temiz', 'p0', GUARD_OPSIYON_P0, 'GECTI'),
+    ('yalniz hedef P1 bulgu', SOZLESME_BULGU, 'temiz', 'dep03',
+     GUARD_OPSIYON_P1, 'GECTI-BULGU'),
+)
+
+
+def _guard_senaryo(sozlesme, senaryo, hedef, opsiyon):
+    """Gecici fiksturde tek guard senaryosunu kosar; durumu dondurur."""
+    td = Path(tempfile.mkdtemp(prefix='atlas_guard_'))
+    try:
+        kok = td / 'depo'
+        kok.mkdir()
+        yaz(kok / 'kapi.py', GUARD_GATE)
+        yaz(kok / 'senaryo.txt', senaryo)
+
+        def mutasyon(k):
+            yaz(k / 'senaryo.txt', hedef)
+
+        iz = 'DEP-03' if sozlesme == SOZLESME_BULGU else 'TSL-04'
+        karsilastir = (taban_ve_bulgu if sozlesme == SOZLESME_BULGU
+                       else taban_ve_mutasyon)
+        durum, _ayrinti = karsilastir(kok, 'kapi.py', lambda k: [], mutasyon,
+                                      iz, cwd=kok, **opsiyon)
+        return durum
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
+
+def guard_oztest():
+    """Batarya karsilastiricisinin kendi negatiflerini sinar.
+
+    Kapi guard'lari (sessizlik, siddet, sayac) silinirse bu test kirmizi olur;
+    boylece "yalniz hedef kural" iddiasi kendi kanitini her kosuda korur.
+    """
+    sonuc = [(ad, _guard_senaryo(s, senaryo, hedef, opt) == beklenen)
+             for ad, s, senaryo, hedef, opt, beklenen in GUARD_VAKALAR]
+    for ad, gecti in sonuc:
+        print('%s GUARD %s' % ('PASS' if gecti else 'FAIL', ad))
+    print('GUARD OZTEST: %d/%d' % (sum(1 for _, g in sonuc if g), len(sonuc)))
+    return all(g for _, g in sonuc)
 
 
 def vakalar():
@@ -1782,11 +2107,19 @@ def vakalar():
          'FRZ-08 DUSUK_GUVEN', 'BULGU', {'sozlesme': SOZLESME_BULGU,
                                           'kur': _frz08_imza_hazirla,
                                           'env': _frz08_env()}),
+        ('DEP-02', 'KOD', 'manifestteki paket kilitte yok',
+         'KOD_SABLONLAR/scripts/dep_audit.py',
+         _dep_argumanlar, _dep02, 'DEP-02',
+         {'cwd': 'sandbox_dep', 'kur': _dep_hazirla, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=1 P1=0',
+          'siddet': 'P0'}),
         ('DEP-01', 'KOD', 'manifest varken kilit beyani zorunlu',
          'KOD_SABLONLAR/scripts/dep_audit.py',
-         lambda k: [],
+         _dep_argumanlar,
          _dep01,
-         'DEP-01', {'kur': _dep01_hazirla, 'kontrol': True}),
+         'DEP-01', {'cwd': 'sandbox_dep', 'kur': _dep_hazirla,
+                    'kontrol': True, 'taban_sessiz': 'P0=0 P1=0',
+                    'p1_sessiz': 'P1=0'}),
         ('DEP-05', 'KOD', 'lisans catismasi P0', 'KOD_SABLONLAR/scripts/dep_audit.py',
          lambda k: [],
          lambda k: yaz(k / 'LICENSES.json', '{"paket": "GPL-3.0"}\n'),
@@ -1802,7 +2135,8 @@ def vakalar():
          lambda k: ['--dogrula'],
          _tsl04,
          'TSL-04', {'cwd': 'sandbox_teslim', 'kur': _tsl04_hazirla,
-                    'kontrol': True,
+                    'kontrol': True, 'taban_sessiz': 'P0=0 P1=0',
+                    'sayac': 'P0=1 P1=0', 'siddet': 'P0',
                     'env': dict(os.environ, LAB_IMZA_ANAHTARI='a' * 64)}),
         ('TSL-06', 'ATLAS', 'zorunlu artefakt manifestte eksik olamaz',
          'ATLAS_SABLONLAR/scripts/teslim_imza.py',
@@ -2179,11 +2513,13 @@ def vakalar():
          _meta_kapsam_ratchet, 'KAPSAM RATCHET OZTEST: test kaybi yakalanmadi',
          {'meta': 'kapsam', 'hedef': 'tools/kapsam.py'}),
         # --- kapsam disi kalan uygulanabilir kurallar: sentetik fikstur ------
-        # dep_audit: DEP-03/04/06 P1'dir; rc=0 oldugu icin beklenen-bulgu.
+        # dep_audit: DEP-02 P0; DEP-03/04/06 P1'dir.
         ('DEP-03', 'KOD', 'sabitlenmemis surum P1',
          'KOD_SABLONLAR/scripts/dep_audit.py',
          _dep_argumanlar, _dep03, 'DEP-03', 'BULGU',
-         {'cwd': 'sandbox_dep', 'kur': _dep_hazirla}),
+         {'cwd': 'sandbox_dep', 'kur': _dep_hazirla,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=0 P1=1',
+          'siddet': 'P1'}),
         ('DEP-04', 'KOD', 'kilit/manifest diff uyusmazligi P1',
          'KOD_SABLONLAR/scripts/dep_audit.py',
          _dep_argumanlar, _dep04, 'DEP-04', 'BULGU',
@@ -2192,21 +2528,37 @@ def vakalar():
          'KOD_SABLONLAR/scripts/dep_audit.py',
          _dep_argumanlar, _dep06, 'DEP-06', 'BULGU',
          {'cwd': 'sandbox_dep', 'kur': _dep_hazirla}),
-        # teslim_imza: TSL-01/02 P0, TSL-05 P1.
+        # teslim_imza: TSL-01/02 P0, TSL-05 P1. Uc kural da ayni test
+        # anahtari fiksturunu kullanir: imzali manifest + `.lab_imza.key`.
         ('TSL-01', 'ATLAS', 'manifest yok fail-closed',
          'ATLAS_SABLONLAR/scripts/teslim_imza.py',
          lambda k: ['--dogrula'], _tsl01, 'TSL-01',
-         {'cwd': 'sandbox_teslim', 'kur': _teslim_hazirla}),
+         {'cwd': 'sandbox_teslim', 'kur': _teslim_anahtar_hazirla,
+          'env': _teslim_anahtar_env, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=1 P1=0',
+          'siddet': 'P0'}),
         ('TSL-02', 'ATLAS', 'manifestteki dosya diskte yok',
          'ATLAS_SABLONLAR/scripts/teslim_imza.py',
          lambda k: ['--dogrula'], _tsl02, 'TSL-02',
-         {'cwd': 'sandbox_teslim', 'kur': _teslim_hazirla}),
+         {'cwd': 'sandbox_teslim', 'kur': _teslim_anahtar_hazirla,
+          'env': _teslim_anahtar_env, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=1 P1=0',
+          'siddet': 'P0'}),
         ('TSL-05', 'ATLAS', 'imza yok dusuk guven',
          'ATLAS_SABLONLAR/scripts/teslim_imza.py',
-         lambda k: ['--dogrula'], _tsl05, 'TSL-05', 'BULGU',
-         {'cwd': 'sandbox_teslim', 'kur': _tsl04_hazirla,
-          'env': _frz08_env()}),
-        # api_surface: API-02 P0; API-01/04/05 P1.
+         lambda k: ['--dogrula'], _tsl05_imza_sil, 'TSL-05', 'BULGU',
+         {'cwd': 'sandbox_teslim', 'kur': _teslim_anahtar_hazirla,
+          'env': _teslim_anahtar_env, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=0 P1=1',
+          'siddet': 'P1'}),
+        ('TSL-05-ANAHTAR', 'ATLAS', 'imzali manifest, anahtar yok',
+         'ATLAS_SABLONLAR/scripts/teslim_imza.py',
+         lambda k: ['--dogrula'], _tsl05_anahtar_sil, 'TSL-05', 'BULGU',
+         {'cwd': 'sandbox_teslim', 'kur': _teslim_anahtar_hazirla,
+          'env': _teslim_anahtar_env, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=0 P1=1',
+          'siddet': 'P1'}),
+        # api_surface: API-02/03 P0; API-01/04/05 P1.
         ('API-01', 'KOD', 'KFAZ0 imza envanteri yok P1',
          'KOD_SABLONLAR/scripts/api_surface.py',
          _api_argumanlar, _api01, 'API-01', 'BULGU',
@@ -2215,6 +2567,12 @@ def vakalar():
          'KOD_SABLONLAR/scripts/api_surface.py',
          _api_argumanlar, _api02, 'API-02',
          {'cwd': 'sandbox_api', 'kur': _api_hazirla}),
+        ('API-03', 'KOD', 'imza parametresi degisti',
+         'KOD_SABLONLAR/scripts/api_surface.py',
+         _api_argumanlar, _api03, 'API-03',
+         {'cwd': 'sandbox_api', 'kur': _api_hazirla, 'kontrol': True,
+          'taban_sessiz': 'P0=0 P1=0', 'sayac': 'P0=1 P1=0',
+          'siddet': 'P0'}),
         ('API-04', 'KOD', 'T2 regex adayi kayboldu P1',
          'KOD_SABLONLAR/scripts/api_surface.py',
          _api_argumanlar, _api04, 'API-04', 'BULGU',
@@ -2488,6 +2846,8 @@ def katalog_oztest():
 
 
 def main():
+    if '--guard-oztest' in sys.argv:
+        return 0 if guard_oztest() else 1
     if '--katalog-tutarlilik' in sys.argv:
         return 0 if katalog_kontrolu() else 1
     if '--katalog-tutarlilik-oztest' in sys.argv:
@@ -2498,6 +2858,9 @@ def main():
     print()
     if not katalog_kontrolu():
         print('HUKUM: FAIL — katalog tutarsiz; batarya eski kimliklerle kosmaz.')
+        return 1
+    if not guard_oztest():
+        print('HUKUM: FAIL — guard oz-testi dustu; karsilastirici kaniti guvenilmez.')
         return 1
 
     try:
@@ -2554,7 +2917,11 @@ def main():
                     hedef, kapi, argumanlar, mutasyon, iz, cwd=calisma,
                     env=opsiyon.get('env'),
                     kontrol=bool(opsiyon.get('kontrol', VARSAYILAN_KONTROL)),
-                    yalniz=bool(opsiyon.get('yalniz', VARSAYILAN_YALNIZ)))
+                    yalniz=bool(opsiyon.get('yalniz', VARSAYILAN_YALNIZ)),
+                    taban_sessiz=opsiyon.get('taban_sessiz'),
+                    p1_sessiz=opsiyon.get('p1_sessiz'),
+                    siddet=opsiyon.get('siddet'),
+                    sayac=opsiyon.get('sayac'))
             elif sozlesme == SOZLESME_TERMINAL:
                 durum, ayrinti = taban_ve_terminal(
                     hedef, kapi, argumanlar, mutasyon, iz, cwd=calisma,
@@ -2568,7 +2935,11 @@ def main():
                     env=opsiyon.get('env'),
                     kontrol=bool(opsiyon.get('kontrol', VARSAYILAN_KONTROL)),
                     yalniz=bool(opsiyon.get('yalniz', VARSAYILAN_YALNIZ)),
-                    taban_bilgi=opsiyon.get('taban_bilgi'))
+                    taban_bilgi=opsiyon.get('taban_bilgi'),
+                    taban_sessiz=opsiyon.get('taban_sessiz'),
+                    p1_sessiz=opsiyon.get('p1_sessiz'),
+                    siddet=opsiyon.get('siddet'),
+                    sayac=opsiyon.get('sayac'))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

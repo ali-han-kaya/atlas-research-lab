@@ -21,9 +21,9 @@ BEKLENEN KIRMIZI — bu komut bilerek rc=1 doner.
 
 **8/8** gate checks · prior mutation baseline · **174/174** KOD self-tests.
 
-The mutation baseline above is historical. The current battery is **117/117** firing cases (113 gate + 4 meta) plus **29/29** expected findings over **118** verified rules: **93 firing-tested** and **25 expected-finding-only**; `make dogrula` reports **8/8**.
+The mutation baseline above is historical. The current battery is **119/119** firing cases (115 gate + 4 meta) plus **30/30** expected findings over **122** verified rules: **95 firing-tested** and **25 expected-finding-only**; `make dogrula` reports **8/8**.
 
-Gate scripts declare **123** identifiers. **120** of them are rules: **118** are verified — **93** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **3** are dead identities that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md).
+Gate scripts declare **123** identifiers. **122** of them are rules: **120** are verified — **95** proven by a case that turns the gate red and **25** that only emit an expected marker — while **2** are declared but out of scope with a measured reason. **1** is a dead identity that no code branch ever prints, plus **1** external decision reference. Zero verified rules are out of scope, and zero are unexplained gaps. The full per-rule table is generated from code: [`docs/KURAL-KATALOGU.md`](docs/KURAL-KATALOGU.md).
 
 ATLAS ships the production mechanism itself — the academic audit and code pipelines, agents, templates, executable gates, self-tests and a mutation battery — and deliberately excludes the papers, corpora and session handoffs it produces. Its sharpest evidence is a frozen defective run (`DENEME/`): the fix manifest declared every fix applied while only a fraction reached the master text, and the gate of that day still said `PASS`; `./demo` reproduces that false `PASS` and returns a red verdict by design.
 
@@ -67,7 +67,9 @@ survive the same seven layers:
 6. claim ledger        tools/iddia.py
                        every number printed in the docs is re-measured by running it
 7. tree attestation    tools/kanit.py + attestation.json
-                       commit/tree SHA-256, recomputed by the entry gate
+                       commit/tree SHA-256, recomputed by the entry gate;
+                       tools/kanit_zinciri.py verifies the previous-record
+                       hash chain and the CI artifact seal
 ```
 
 Two properties matter more than the layer count. First, **evidence is a run,
@@ -98,7 +100,7 @@ those numbers into prose.
 | `make mutasyon` | Every case starts with a silent clean baseline and injects one violation. Error cases must turn red (`rc=1`) with the expected marker; expected-finding cases must emit the expected warning/finding (`rc=0` is allowed). A finding present in the baseline fails the case. |
 | `./demo` | Reproduces the frozen `DENEME/` contradiction: the manifest claims more fixes than the master text contains, while the frozen gate says `PASS`. The expected result is a red verdict. |
 | `make iddia` | Re-measures the numeric claims printed in the public docs and requires each stored raw output line to match the current output **verbatim**. A mismatch is named by `IDD-*`. It does not change the `make dogrula` verdict. The scope gate is default-deny: every numeric token must be quoted in the ledger or covered by a narrow justified exception unless it is a structural identity, version, date/time, exit code, pure table cell, sequence/range, or command option. The whole line is stored, never just the numeric part; the only normalisation is the line's own variable provenance (`commit=<sha>` · `tree=<sha>`), so the `T1` evidence is the full `OZ-TEST: … KANIT commit=… tree=…` line. |
-| `make kanit` / `make kanit-yaz` / `make kanit-paket-dogrula` / `make makbuz-dogrula` | `make kanit` produces the attestation in the ignored `kanit-cikti/` path and a portable package containing the commit/tree attestation, command exit codes, finding IDs, raw command logs and a SHA-256 manifest; tracked `attestation.json` is refreshed only by the explicit `make kanit-yaz` target. `makbuz.json` binds each command's argv, exit code and raw output line to the commit/tree attestation; `make makbuz-dogrula` cross-checks it against the package logs and manifest. CI uploads it as the `atlas-kanit-paketi` artifact. |
+| `make kanit` / `make kanit-yaz` / `make kanit-paket-dogrula` / `make makbuz-dogrula` | `make kanit` produces the attestation in the ignored `kanit-cikti/` path and a portable package containing the commit/tree attestation, command exit codes, finding IDs, raw command logs and a SHA-256 manifest; tracked `attestation.json` is refreshed only by the explicit `make kanit-yaz` target. `makbuz.json` binds each command's argv, exit code and raw output line to the commit/tree attestation; `make makbuz-dogrula` cross-checks it against the package logs and manifest. CI uploads it as the `atlas-kanit-paketi` artifact. CI also writes `ci-kanit.json` with the run identity, package digest and command result lines, signs it through a GitHub artifact attestation, and verifies that signature with `gh attestation verify`; the `atlas-ci-kanit` artifact carries the record and Sigstore bundle. |
 
 The same `make kanit` run also writes `MAKBUZ.md`, a one-page human-readable receipt
 with commit/tree, environment, the measured claim table and raw-evidence links;

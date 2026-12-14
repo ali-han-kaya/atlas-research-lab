@@ -41,10 +41,10 @@ Bu tek ve katı JSON bloğu `olgu_lint.py` tarafından okunur. Tarihsel tablo li
 ```json
 {
   "schema": "OLGULAR/v2",
-  "lab_surum": "v1.7.424",
+  "lab_surum": "v1.7.484",
   "kamu_kaniti": "attestation.json",
-  "atlas_envanter_sayisi": 146,
-  "atlas_son_gecen": 146,
+  "atlas_envanter_sayisi": 145,
+  "atlas_son_gecen": 145,
   "kod_son_gecen": 174,
   "attest_canli": 134,
   "attest_taban": 134,

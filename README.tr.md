@@ -61,7 +61,7 @@ kapılarıdır. Yukarıdaki girişler gerçek dosyalardır; hedef projede kopyal
 | Tek giriş | `make dogrula` | Depo hijyeni, sözdizimi, sır taraması, kapı öz-testleri ve üç öz-test paketi |
 | Sayısal iddia | `make iddia` | README ve kamu belgelerindeki sayıları, onları üreten komut ve ham çıktıyla |
 | Kapı davranışı | `make mutasyon` | Temiz taban + tek ihlal + kırmızı hüküm; kuralların gerçekten ateşlediğini |
-| Ağaç kanıtı | `make kanit-dogrula` | `attestation.json` içindeki commit, ağaç ve dosya hash'lerini |
+| Ağaç kanıtı | `make kanit-dogrula` | `attestation.json` içindeki commit, ağaç, dosya hash'lerini ve önceki kayıtların zincirini |
 | Yayın sınırı | `make yayin-kapisi` | Manifest, listelenmemiş dosya, makale izi, sır ve kişisel mutlak yol |
 | Kod arama kanıtı | `make kamu-arama` | GitHub kod aramasında repo kapsamlı sorgular; yalnız `incomplete_results=false` olan sıfır sonuçlar kanıt; indeks gecikmesi `OLCULEMEDI` |
 | Kırmızı demo | `./demo` | Bilerek kusurlu koşuda beklenen reddi; `make demo` değil, doğrudan `./demo` |
@@ -101,8 +101,8 @@ unknown label becomes `SCHEMA_INVALID` → P0; KEEP fingerprints so silent delet
 visible; evidence levels (`BIRINCIL`/`DIJITAL`/`BEYAN`/`OLCULMEDI`); fail-closed handling
 (unmeasured is never a pass); and tamper detection (`GATE_TAMPERED` → P0).
 - **How claims are verified.** `make dogrula` (hygiene, syntax, secret scan, secret-gate
-self-test, three self-test suites), `make mutasyon` (ninety-three firing-tested gate rules,
-each exercised by a 146-case battery: silent clean baseline + one violation + a red/terminal
+self-test, three self-test suites), `make mutasyon` (ninety-five firing-tested gate rules,
+each exercised by a 149-case battery: silent clean baseline + one violation + a red/terminal
 verdict or expected finding), and `tools/yayinla.py`
 (publish parity: 0 new / 0 changed / 0 deleted). The same commands run in CI on GitHub Actions.
 `make iddia` closes the remaining gap: it re-measures the numbers printed in this README.
@@ -110,7 +110,7 @@ verdict or expected finding), and `tools/yayinla.py`
 exit code 1** (fixture drift: 2; consistent fixture: 0). `make demo` is only a thin
 wrapper and cannot carry 1 vs 2, because GNU make always exits 2 on a failing recipe. `make dogrula` → **8 pass / 0 fail / 0 not run** (T1, `OLG-1`, now
 runs against this tree's `attestation.json`); current self-test and inventory values are generated in
-[`docs/DURUM.md`](docs/DURUM.md). Mutation battery **117/117 firing cases (113 gate + 4 meta) + 29/29 expected findings** over 118 verified rules: **93 firing-tested** and **25 expected-finding-only**. Mutation-tested vs untested gate rules are measured
+[`docs/DURUM.md`](docs/DURUM.md). Mutation battery **119/119 firing cases (115 gate + 4 meta) + 30/30 expected findings** over 122 verified rules: **95 firing-tested** and **25 expected-finding-only**. Mutation-tested vs untested gate rules are measured
 in [`docs/MUTASYON_KAPSAM.md`](docs/MUTASYON_KAPSAM.md); dependent-package findings in
 [`docs/GUVENLIK.md`](docs/GUVENLIK.md); CI green. Non-Turkish readers:
 [`docs/EN/QUICKSTART.md`](docs/EN/QUICKSTART.md).
@@ -297,8 +297,8 @@ tek bir ihlal üretilir ve kapının **kırmızıya döndüğü**
 (`rc=1`, yalnız hedef FAIL) doğrulanır. Beklenen-bulgu vakasında kapı `rc=0`
 kalabilir, ama ihlal sonrası beklenen uyarı/işaret çıktıda **bulunmalıdır**. Her
 iki modda da temiz tabanda bulgunun yokluğu ortak ön koşuldur; taban kirliyse
-veya ihlal sonrası beklenen iz yoksa vaka geçmez. Katalog 146 vakadır:
-117 ateşleyen (109 HATA + 8 TERMINAL) + 29 beklenen-bulgu. Beklenen-bulgu vakalarından `QR-02-DENGE`,
+veya ihlal sonrası beklenen iz yoksa vaka geçmez. Katalog 149 vakadır:
+119 ateşleyen (111 HATA + 8 TERMINAL) + 30 beklenen-bulgu. Beklenen-bulgu vakalarından `QR-02-DENGE`,
 `quote_ratio.py` içindeki dengesiz düz tırnak uyarısını ayrı bir vaka olarak
 kilitler; böylece uyarı dalı runner tarafından atlanmaz. Model, ağ ve yerel
 katalog gerekmez.
@@ -343,7 +343,8 @@ değişirse kontrol kırmızı olur. Denetim hiçbir dosyayı sessizce atlamaz:
 4 MB üstü ve UTF-8 çözülemeyen dosyalar ikili güvenli bayt aramasıyla taranır,
 okunamayan dosya onay listesinde gerekçesiyle yoksa FAIL verir; PASS satırı
 `taranan`, `incelenmedi` (onaylı/onaysız ayrımıyla) ve `onay` sayaçlarını
-gösterir. Onaylı bir atlama da `incelenmedi` toplamına girer; `onay` defterdeki
+gösterir. IDD-44 ham kanıtı yalnız `incelenmedi`/`onay` eksenini taşır; aday
+sayısı ayrı `--sayim` kontrolündedir. Onaylı bir atlama da `incelenmedi` toplamına girer; `onay` defterdeki
 toplam kayıt sayısıdır ve envanterde aynı anlamı taşır. Gitignore'un yok
 saydığı dosyalar ayrı bir kümede listelenir: her biri `gorulmedi` listesindeki
 bir desen + gerekçeyle eşleşmezse FAIL eder; eşleşenler `gorulmedi` sayacında
@@ -411,7 +412,7 @@ tools/             bu deponun kendi araçları (doğrulama, yayın aktarımı)
 | Sentetik temiz teslim | `make temiz-teslim` → makale metni taşımayan temiz kök `rc=0`; 5 kenar kökü beklenen kodlarla sınanır |
 | Mutasyon kapsamı | `make kapsam` → `docs/MUTASYON_KAPSAM.md` güncel mi (üretilmiş tablo) |
 | Kamu temizliği | `make kamu-lint` → özel mutlak yol, kaldırılmış alan ve sahte hash taraması; `make kamu-selftest` → negatif fikstürler PASS; `make dogrula` ön koşulu |
-| Kanıt kapısı negatifi | `make kanit-negatif` → KANIT-00..07'nin her biri; KANIT-07 ortam farkını `ORTAM_FARKLI` ile gösterir, ağaç kanıtı geçerli kalır; ana ağaç değişmez |
+| Kanıt kapısı negatifi | `make kanit-negatif` → KANIT-00..07'nin her biri; KANIT-07 ortam farkını `ORTAM_FARKLI` ile gösterir, ağaç kanıtı geçerli kalır; ana ağaç değişmez. Bu batarya `make dogrula` ön koşuludur; sayılan sekiz kaleme eklenmez |
 | Bedava canlı katalog kanaryası | `.github/workflows/katalog-canary.yml` → haftalık, required değil; canlı `python3 tools/katalog_kontrol.py` (`--kayit` yok; deftere satır yazmaz); bulgu varsa issue açar. Defter kaydı için: `make katalog-kontrol` |
 | Ağsız katalog negatifi | `.github/workflows/katalog-agsiz-kaniti.yml` → yalnız `workflow_dispatch`; erişilemeyen `--api-url` ile `OLCULMEDI`/`rc=2` beklenir. Kapi kırmızı döner; iş, bu kırmızının doğru oluştuğunu doğrularsa yeşil kalır |
 | İddia defteri | `make iddia` → README/docs sayısal iddialarını üreten komutla ve ham kanıt satırıyla yeniden ölçer; tutmayan satır `IDD-*` ile kırmızı |
@@ -419,12 +420,14 @@ tools/             bu deponun kendi araçları (doğrulama, yayın aktarımı)
 | Ham kanıt yenileme | `make iddia-yaz` → bilinçli değişiklikten sonra `tools/iddia_olcum.json` anlık görüntüsünü yeniler |
 | Kanıt paketi | `make kanit` → ignored `kanit-cikti/attestation.json` + `kanit-paketi/` (commit, komut çıkışları, bulgu kimlikleri, SHA-256 manifesti); tracked kayıt için `make kanit-yaz` |
 | Paket doğrulama | `make kanit-paket-dogrula` → `sonuc.json` şeması, paket attestation'ı, `manifest.sha256` ve ham komut kayıtları |
+| CI imzalı kanıt | CI adımı `python3 tools/kanit_zinciri.py --ci-kanit ...` → CI run kimliği, artifact digest'i ve paket komutlarını `ci-kanit.json` içinde birleştirir; GitHub artifact attestation imzası `atlas-ci-kanit` artifact'ında; doğrulama `gh attestation verify` |
 | Bağımlılık denetimi | `make guvenlik` → `pip-audit`; her bulgu `docs/GUVENLIK.md` içinde adıyla |
 | Commit/push koruması | `make kur` → `core.hooksPath=.githooks`; canlı DSN commit edilemez |
 | Runner doğrulaması | `make dogrula-ci` — yalnız o ortamda ölçülebilen kalemler hükme girer, öz-testler rapor |
 | Doküman sözleşmesi | `make dokuman-sozlesmesi` — README/docs make hedefleri ve CI job adları gerçek `Makefile`/workflow ile karşılaştırılır; bayat hedef veya ad kırmızı |
 | Sürekli doğrulama | `.github/workflows/dogrula.yml` — `dogrula`, `iddia` (push/PR hızlı), `iddia-tam` (haftalık tam) ve `taze-klon-sozlesmesi` (push/haftalık/elle) job'ları; taze klon işi PR'da koşmaz, çünkü `origin/main`i ölçer |
 | Dış labdan aktarım | `tools/yayinla.py --lab <yol>` (kuru koşu) · `--uygula` (yazar) |
+| Public→özel backport | `make backport-kontrol ATLAS_OZEL=<yol>` | Özel OLG-1 `OZEL_AGAC`, tam öz-test ve `make yayinla` 0/0/0 |
 
 `tools/yayinla.py` yalnız **açık listedeki** mekanizma yollarını taşır; liste dışına
 çıkmaz, hedefte liste dışı dosya bırakmaz ve yazmadan önce sır taraması yapar —
@@ -646,19 +649,19 @@ kapısı `KANIT-05` ile kırmızı olur. Ayrıntılı sınırlar ve negatif kont
 
 ## Mutasyon kapsamı
 
-`make mutasyon` 146 vakanın gerçekten ateşlediğini kanıtlar: HATA vakalarında
+`make mutasyon` 149 vakanın gerçekten ateşlediğini kanıtlar: HATA vakalarında
 sessiz temiz taban → tek ihlal → `rc=1`; TERMINAL vakalarında `rc=2` +
 `GATE_TAMPERED`/`TERMINAL FAIL`; beklenen-bulgu vakalarında sessiz temiz taban →
 tek ihlal → işaretli bulgu (`rc=0` olabilir). **Her kuralın** durumu ise
 [`docs/MUTASYON_KAPSAM.md`](docs/MUTASYON_KAPSAM.md) içinde tek tek yazılıdır. Tablo
 `tools/kapsam.py` tarafından üretilir (elle yazılmaz) ve üç durum ayırır:
 
-- **TEST EDİLDİ** — 93 kural (ateşleyen HATA/TERMINAL vakasıyla)
+- **TEST EDİLDİ** — 95 kural (ateşleyen HATA/TERMINAL vakasıyla)
 - **BEKLENEN BULGU** — 25 kural (yalnız P1/beklenen-bulgu sözleşmesiyle;
   kapsam sayısına eklenmez)
-- **ENVANTER DIŞI — ölü kimlik** — 3 kimlik, her biri ölçülmüş bir gerekçeyle:
-  başlıkta bildirilen ama kodda hiçbir dalın basmadığı kimlikler (DEP-02, API-03,
-  OZT-04). Kural sayılmazlar, envanter sayısına girmezler; ölçüm AST ile
+- **ENVANTER DIŞI — ölü kimlik** — 1 kimlik, ölçülmüş bir gerekçeyle:
+  başlıkta bildirilen ama kodda hiçbir dalın basmadığı kimlik (OZT-04).
+  Kural sayılmaz, envanter sayısına girmez; ölçüm AST ile
   her koşuda yeniden alınır (`tools/kapsam.py --oztest`)
 - **ENVANTER DIŞI — dış referans** — 1 kimlik: `DEC-027` bir karar referansıdır,
   `verify_doi.py` bu kuralı uygulamaz

@@ -4,7 +4,7 @@ PY_AUDIT ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo $(
 # `make iddia IDD=IDD-48` tek iddia izi; ARGS ile tam iddia bayraklari gecirilebilir.
 IDDIA_ARGS ?= $(if $(IDD),--iz $(IDD),)
 
-.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-gecmis sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest yayin-manifesti yayin-manifesti-dogrula katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
+.PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-kenar-mutasyon sir-gecmis borc sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest backport-kontrol yayin-manifesti yayin-manifesti-dogrula katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
 
 yardim:
 	@echo "make dogrula   tek giris: bagimlilik on kontrolu + temiz teslim on kontrolu + hijyen + sozdizimi + sir taramasi + kapi oz-testi + uc oz-test (ATLAS_LAB varsa parite)"
@@ -24,11 +24,13 @@ yardim:
 	@echo "make durum-yaz  tek uretilmis DURUM sayfasini yenile (docs/DURUM.md)"
 	@echo "make durum-kontrol  DURUM sayfasi kaynaklara gore bayat mi (CI)"
 	@echo "make durum-selftest  DURUM bayatlik kapisinin negatif testleri (gecici kok)"
+	@echo "make borc      kanit borcu sicilini guncel tarihle denetle"
 	@echo "make mutasyon  kapi sozlesmeleri: temiz taban + ihlal; hata rc!=0, beklenen-bulgu isaretli"
 	@echo "make mutasyon-anlatim  katalogdan 109/91/18 ve guncel sayilari turet; README/docs/iddia ile karsilastir"
 	@echo "make mutasyon-anlatim-selftest  anlatim kapisinin pozitif + negatif vakalari"
 	@echo "make mutasyon-kisa  6 vakalik hizli duman seti (HATA/TERMINAL/BEKLENEN_BULGU)"
 	@echo "make sir-mutasyon  dort sir kapisi kenarinin FAIL->PASS mutasyon kanitini dogrula"
+	@echo "make sir-kenar-mutasyon  dort kenar duzeltmesini 17 vakalik sette 17/17 -> 16/17 gecici kopyada dogrula"
 	@echo "make sir-gecmis  tum git ref'lerini ve satir bolunmus sirlari fail-closed tara"
 	@echo "make sir-gecmis-selftest  gecmis/satir bolunme/sig klon negatif testleri"
 	@echo "make oztest-mutasyon  hedef kapi bozulunca ilgili oz-testin PASS->FAIL oldugunu olc; bos govdeli testleri tara"
@@ -41,7 +43,7 @@ yardim:
 	@echo "make kapsam-yaz  kapsam tablosunu yeniden uret"
 	@echo "make kapsam-selftest  kapsam ratchet'inin gecici kopyada kirmizi/yesil testleri"
 	@echo "make kapi-sozlesme-test  ATLAS-KAPI-CIKTI/v1 sema ve sozlesme testleri"
-	@echo "make model-kimlik  emekli model kimligi: kor noktasiz tarama + acik onay listesi"
+	@echo "make model-kimlik  emekli model kimligi: tarama + IDD ekseni + aday sayimi + oztest"
 	@echo "make kamu-lint  ozel yol/eski alan/sahte hash geri sizma taramasi"
 	@echo "make kamu-selftest  kamu lint negatif fiksturleri"
 	@echo "make kamu-arama  repo kapsamli GitHub kod aramasi; yalniz incomplete_results=false 0'lari kanit"
@@ -66,13 +68,14 @@ yardim:
 	@echo "make kur       commit/push korumasini bu klonda etkinlestir"
 	@echo "make oztest    yalniz oz-test paketleri"
 	@echo "make yayinla   dis labdan aktarim (ATLAS_LAB=<yol>; kuru kosu; drift varsa hata)"
+	@echo "make backport-kontrol  bes kamu belgesi ozel labla ayni mi (ATLAS_OZEL=<yol>)"
 	@echo "make yayinla UYGULA=1  aktarimi yaz"
 	@echo "make yayin-manifesti  plan disi public yayin manifestini uret (ATLAS_LAB=<yol>)"
 	@echo "make yayin-manifesti-dogrula  manifest + 216 hash + parity + sir + attestation"
 
 
 # Eksik Python modulu kapilardan once, tek ve net bir kurulum hukmune
-dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-gecmis
+dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-gecmis kanit-negatif
 	@$(PY) tools/dogrula.py
 
 dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim dokuman-sozlesmesi sir-gecmis
@@ -127,6 +130,9 @@ durum-kontrol:
 durum-selftest:
 	@$(PY) tools/durum_selftest.py
 
+borc:
+	@$(PY) tools/borc.py
+
 mutasyon:
 	@$(PY) tools/mutasyon_bataryasi.py
 
@@ -147,6 +153,9 @@ mutasyon-kisa:
 
 sir-mutasyon:
 	@$(PY) tools/sir_kapisi_mutasyon.py --kontrol
+
+sir-kenar-mutasyon:
+	@$(PY) tools/sir_kenar_mutasyon.py
 
 sir-gecmis:
 	@$(PY) KOD_SABLONLAR/scripts/secret_scan.py --git-gecmis
@@ -195,6 +204,8 @@ kapi-sozlesme-test:
 
 model-kimlik:
 	@$(PY) tools/model_kimlik.py --kontrol
+	@$(PY) tools/model_kimlik.py --sayim
+	@$(PY) tools/model_kimlik.py --oztest
 
 kamu-lint:
 	@$(PY) tools/kamu_lint.py --kontrol
@@ -304,6 +315,14 @@ oztest:
 yayinla:
 	@if [ -z "$(ATLAS_LAB)" ]; then echo "ATLAS_LAB degiskeni gerekli" >&2; exit 2; fi
 	@$(PY) tools/yayinla.py --lab "$(ATLAS_LAB)" $(if $(UYGULA),--uygula,)
+
+# Public -> ozel lab backport'u: bes kamu belgesi ayni mi (IDD-44/README.tr.md:430).
+backport-kontrol:
+	@if [ -z "$(ATLAS_OZEL)" ]; then echo "ATLAS_OZEL degiskeni gerekli" >&2; exit 2; fi
+	@for f in AGENTS.md README.tr.md docs/README.md docs/EN/QUICKSTART.md docs/DEVIR-2026-11-22-1923.md; do \
+	  cmp -s "$$f" "$(ATLAS_OZEL)/$$f" || { echo "BACKPORT FARK: $$f" >&2; exit 1; }; \
+	done
+	@echo "BACKPORT: TEMIZ — 5 dosya ayni"
 
 yayin-manifesti:
 	@if [ -z "$(ATLAS_LAB)" ]; then echo "ATLAS_LAB degiskeni gerekli" >&2; exit 2; fi

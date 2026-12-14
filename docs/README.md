@@ -1,6 +1,6 @@
 # docs/ — yayımlanan ölçüm ve öğrenim kayıtları
 
-Geri dönüş: [depo README'si](../README.tr.md) · [kısa tur](ATLAS-KISA-TUR.md) · [yayın sözleşmesi](YAYIN-SOZLESMESI.md) · [English quickstart](EN/QUICKSTART.md)
+Geri dönüş: [depo README'si](../README.tr.md) · [kısa tur](ATLAS-KISA-TUR.md) · [vaka çalışması](VAKA-CALISMASI.md) · [yayın sözleşmesi](YAYIN-SOZLESMESI.md) · [backport sözleşmesi](BACKPORT-SOZLESMESI.md) · [English quickstart](EN/QUICKSTART.md)
 
 Bu klasör laboratuvarın **kendi üzerine** tuttuğu kayıtları taşır: canlı koşu
 ölçümleri, denetim raporları, ders defteri ve kanonik olgu tablosu. Amaç, deponun
@@ -36,7 +36,7 @@ Aktarım yolu `tools/yayinla.py` ve kapsam tablosudur (aşağıda).
 ## Parite notu — 2026-11-23
 
 Bu depo özel çalışma kopyasının yayımlanabilir kopyasıdır ve parite tamdır:
-`planda=218 · yeni=0 · degisen=0 · ayni=218 · silinecek=0`. Eski `arsiv`
+`planda=219 · yeni=0 · degisen=0 · ayni=219 · silinecek=0`. Eski `arsiv`
 remote'u (`ATLAS_Research_Lab`) `7948525`te durur; oradan bu depoya bir aktarım,
 43 dosyada attestation ve kanıt araçları, OLGULAR/model politikası ve DERSLER
 iyileştirmelerini geri alır. Bu yüzden aktarım yönü tek yönlüdür: özel çalışma
@@ -80,8 +80,8 @@ kopyasında çalışır ve iki sözleşmeden birini ölçer:
    mutasyon sonrası çıktıda görünmelidir.
 
 Temiz taban veya sözleşme eksikse vaka `ATESLEMEDI` / `TABAN_KIRIK` olarak raporlanır
-ve betik `rc=1` ile çıkar. Güncel katalog **146 vaka = 117 ateşleyen (109 HATA + 8 TERMINAL)
-+ 29 beklenen-bulgu**; 118 doğrulanan kuralın 93'ü ateşleyen vakayla, 25'i yalnız
+ve betik `rc=1` ile çıkar. Güncel katalog **149 vaka = 119 ateşleyen (111 HATA + 8 TERMINAL)
++ 30 beklenen-bulgu**; 122 doğrulanan kuralın 95'i ateşleyen vakayla, 25'i yalnız
 beklenen-bulgu sözleşmesiyle kapsanır. Ölçülen kurallar ve katmanları çıktıda ada basmadır.
 
 **Neyi ölçmez:** kuralın *doğru tasarlandığını* ölçmez — yalnız kodun o ihlali
@@ -188,6 +188,7 @@ ağaçta** çalışır: `attestation.json` dışında commit edilmemiş değişi
 | `tree_sha256` | `files[]` üzerinden deterministik sha256 |
 | `tool_versions` | Üretim ortamının Python, OS, mimari, platform, `requirements-dev.txt` SHA-256'sı, `pip freeze` hash'i ile Make/Git sürümleri |
 | `scope` | Kapsam ve `attestation.json` istisnası |
+| `chain` | Önceki attestation kayıtlarının hash zinciri, `height`/`head_sha256` ve üretim anındaki CI `run_id`/`artifact_digest` alanları |
 
 `attestation.json` kendini kapsamaz. `commit` alanı, dosyayı ekleyen commit
 değil, üretimin yapıldığı HEAD'dir; böylece commit hash'i kendi içeriğine bağlı
@@ -211,12 +212,101 @@ farklıysa `make dogrula` farkı gösterir; ağaç kanıtı geçerli kalır. Dö
 alanlı (`python`, `git`, `make`, `platform`) v1 kayıtlar `ESKI_PARMAK_IZI`
 uyarısıyla kabul edilir; bu kayıtlarda parmak izi yoktur.
 
+`make kanit-negatif` bu kodların her birini geçici klonda gerçek bozulmayla
+ateşler. Batarya `make dogrula`nın ön koşuludur; yerel koşu da CI ile aynı
+KANIT-00..07 kapsamını görür. Sayılan sekiz kaleme eklenmez; hüküm sekiz
+kalemde kalır.
+
+### Kanıt zinciri — `make kanit-dogrula`
+
+`attestation.json` tek başına bir ağacı gösterir; zincir, bu kaydın **önceki
+kayıtlarla** bağını gösterir. Her yeni attestation, kendinden önceki attestation
+dosyalarının sha256'sını `chain.records` içinde taşır. `records` sıralıdır; her
+kayıt öncekinin `record_sha256` değerini taşır ve `head_sha256` son kaydı
+adlandırır. Böylece tek bir eski kayıt değişirse sonraki kayıtların hash'i tutmaz.
+
+Bağımsız doğrulayıcı `tools/kanit_zinciri.py` yalnız stdlib ve `git` kullanır;
+`kanit.py` veya `kanit_dogrula.py`den import etmez. `make kanit-dogrula` önce
+mevcut ağaç kapısını, sonra bu doğrulayıcıyı koşar:
+
+```bash
+python3 tools/kanit_zinciri.py --kanit attestation.json
+```
+
+Doğrulayıcı her kaydı git geçmişindeki gerçek `attestation.json` baytlarıyla
+karşılaştırır; eksik kayıt, bozuk `record_sha256`, yanlış `previous_record_sha256`
+veya kapsam dışı bir eski kayıt `ZINCIR-*` ile kırmızı olur. İlk zincir kaydı
+eski (zincirsiz) bir attestation ise o kayıt sınır kabul edilir; ondan önceki
+tarih bu zincirin kapsamı dışındadır.
+
+CI'da artifact digest'i ancak yükleme tamamlandıktan sonra oluşur. Attestation
+kendi artifact'ının içinde olduğu için digest'i kendi içine yazamaz (hash
+döngüsü). Bu yüzden ayrı bir **CI mührü** üretilir:
+
+```bash
+python3 tools/kanit_zinciri.py --muhurle \
+  --kanit kanit-paketi/attestation.json \
+  --muhur kanit-paketi/zincir-muhru.json \
+  --run-id "$GITHUB_RUN_ID" --artifact-digest "$ARTIFACT_DIGEST"
+python3 tools/kanit_zinciri.py \
+  --kanit kanit-paketi/attestation.json \
+  --muhur kanit-paketi/zincir-muhru.json \
+  --run-id "$GITHUB_RUN_ID" --artifact-digest "$ARTIFACT_DIGEST"
+```
+
+Mühür `ATLAS-KANIT-CI-MUHRU/v1` şemasındadır: attestation sha256'sı, commit,
+`tree_sha256`, zincir `height`/`head_sha256`, `run_id` ve artifact digest'i tek
+nesnede taşır. CI bu dosyayı `atlas-kanit-zinciri` artifact'ına yükler. Mühür,
+attestation'ın kendisini değil, yüklenen paketin digest'ini bağlar; paket ve
+mühür birlikte indirilip bağımsız doğrulanabilir.
+
+### CI imzalı kanıt — `ci-kanit.json`
+
+CI, paket yüklendikten sonra `tools/kanit_zinciri.py --ci-kanit` ile
+`ATLAS-CI-KANIT/v1` kaydı üretir. Kayıt şunları tek yerde taşır: GitHub run
+kimliği ve workflow ref'i, commit/tree, attestation ve zincir başlığı, paket
+artifact digest'i, `sonuc.json`/`makbuz.json` hash'leri ve her doğrulama
+komutunun ham son satırı. Böylece imza yalnız bir dosyayı değil, paketin
+ölçtüğü sonucu da bağlar.
+
+Üretici, `GITHUB_SHA` ile paketteki attestation commit'ini eşleştirir; eşleşmezse
+kayıt yazılmaz. Kayıt paket dizinine değil `ci-kanit/ci-kanit.json` yoluna
+yazılır; böylece paketin `manifest.sha256` kapsamı bozulmaz. CI imzadan önce
+kaydın şemasını, manifest hash'lerini ve komutların `makbuz.json` ile birebir
+bağını `--ci-kanit-dogrula` ile denetler. Kayıt, `actions/attest@v4` ile
+GitHub'ın Sigstore tabanlı artifact attestation'ı kullanılarak imzalanır.
+Predicate türü
+`https://atlas.dev/attestation/ci-kanit/v1`; imza ve sertifika Sigstore
+bundle'ındadır. CI aynı işte `gh attestation verify` çalıştırır; imza,
+workflow kimliği ve predicate türü tutmazsa iş kırmızı olur. PR'larda imza
+üretilmez; fork PR'i kendi kanıtını imzalamamalıdır.
+
+Yerel `attestation.json` değişmez. `atlas-ci-kanit` artifact'ı
+`ci-kanit/ci-kanit.json` ile Sigstore bundle'ını taşır; `atlas-kanit-paketi`
+artifact'ındaki digest ile birlikte indirilip doğrulanabilir. İndirilen kayıt ve
+bundle için:
+
+```bash
+gh attestation verify ci-kanit.json --repo <owner/repo> \
+  --bundle ci-kanit.bundle.jsonl \
+  --predicate-type https://atlas.dev/attestation/ci-kanit/v1 \
+  --signer-workflow <owner/repo>/.github/workflows/dogrula.yml
+```
+
+Ardından `ci-kanit.json` içindeki `package.artifact_digest` değeri, indirilen
+paket artifact'ının digest'iyle; `commands` alanı da paketteki `makbuz.json`
+komutlarıyla karşılaştırılır. `--ci-kanit-dogrula` bu karşılaştırmayı paket
+verildiğinde yapar ve komut kimliği, çıkış kodu, durum, ham satır ve hash'lerin
+birebir eşleşmesini ister.
+
 **Ne kanıtlar:** kayıt gerçek bir commit'ten üretilmiştir; o commit'in ağacındaki
 dosyaların sha256'ları kayıttakiyle aynıdır; kapı çalıştığı anda güncel HEAD
 aynı ağacı taşır (attestation dosyası hariç); araç sürümleri kayıtlıdır.
 
-**Ne kanıtlamaz:** imza, yazar/köken, dış zaman damgası veya değiştirilemezlik
-yoktur; yazma yetkisi olan biri kanıtı yeniden üretebilir. Testlerin geçtiğini,
+**Ne kanıtlamaz:** yerel `attestation.json` için imza, yazar/köken, dış zaman
+damgası veya değiştirilemezlik yoktur; yazma yetkisi olan biri onu yeniden
+üretebilir. Ayrı `ci-kanit.json` kaydı Sigstore ile imzalanır, ama bu yalnız CI
+koşusunu ve paket bağlar; yerel dosyayı imzalamaz. Testlerin geçtiğini,
 içeriğin doğru olduğunu, üretilen makalelerin varlığını veya `.git` dışındaki
 izlenmeyen dosyaları kapsamaz. `tool_versions` üretim ortamını **tanımlar**: Python, OS/mimari,
 `requirements-dev.txt` SHA-256'sı, `pip freeze` hash'i ile `make` ve `git`
@@ -334,7 +424,9 @@ eklendi ve `--dersler` PASS verir.
 `KANIT_GECERSIZ` olur. İkisi de tarihsel commit denetimine dönmez ve
 `CALISTIRILMADI` olarak gizlenmez. Negatif kontrol: attestation silindiğinde
 `KANIT_YOK`, kayıtlı commit/tree bozulduğunda `KANIT_GECERSIZ` ve
-`atlas_selftest` içinde `KALDI OLG-1` görülür. Bu kontrol CI'da
+`atlas_selftest` içinde `KALDI OLG-1` görülür. Makine bloğunda `kamu_kaniti`
+eksikse veya şema `OLGULAR/v1` ise `olgu_lint` `OLGU-02 SEMA_GECERSIZ` ile
+rc=1 verir; aynı geçici klon testi bu iki sentetik girdiyi de ölçer. Bu kontrol CI'da
 `make olgu-negatif` ile geçici bir klonda her koşuda yeniden ölçülür; ana ağaç
 değişmez.
 `make dogrula` bu depoda **8/8** verir; T1 PASS'tir. Kod değişince tracked
@@ -563,20 +655,22 @@ Böylece "gördüğü küme" ile "incelediği küme" arasındaki fark ya açık 
 gerekçeye bağlıdır ya da hüküm kırmızıdır. PASS satırı
 `aday=… · taranan=… · incelenmedi=… (onayli=… · onaysiz=…) · gorulmedi=… dosya (… gerekce) · onay=… kayit · aktif=0`
 sayaçlarını taşır. `incelenmedi` onaylı atlamaları da kapsar; `onay` defterdeki
-toplam kayıt sayısıdır ve `--envanter` aynı anlamı taşır.
+toplam kayıt sayısıdır ve `--envanter` aynı anlamı taşır. IDD-44 ham kanıtı yalnız
+`incelenmedi`/`onay` eksenini taşır; aday sayısı ayrı `--sayim` kontrolündedir.
 
 `onay` listesine yalnız istisna defterinin kendisi `tanim` olarak yazılabilir
 (kimliği tanımlamak için onu taşımak zorundadır); defter taranır, eşleşmeleri
 "tanım" sayılır. `okunamaz` kaydı yalnız gerçekten okunamayan dosya içindir ve
 dosya okunabilir hâle gelirse "onay gereksiz" diye FAIL eder; yani hiçbir dosya
-kendi kendini muaf ilan edemez. `--oztest` on beş vakayı kanıtlar: temiz ağaç
+kendi kendini muaf ilan edemez. `--oztest` on yedi vakayı kanıtlar: temiz ağaç
 (`incelenmedi=0`), tarihsel satırın muafiyeti, aktif metin, 4 MB üstü metin,
 ikili dosya (UTF-8 + UTF-16LE), onaysız incelenemeyen dosya, gitignore'lu
 dosyanın gerekçesiz görülmedi sayılmaması, gerekçeli görülmedi sayacı,
 gerekçesiz `gorulmedi` kaydının defterde reddi, onaylı atlama
 (onaylı/onaysız ayrımıyla), gereksiz onay, bozulan tarihsel
-satır, aktif dosyaya tanım onayı, defterin kendi `tanim` onayının zorunluluğu
-ve PASS raporunun `aday/taranan/incelenmedi/gorulmedi/onay/aktif` sayaçları.
+satır, aktif dosyaya tanım onayı, defterin kendi `tanim` onayının zorunluluğu,
+aday sayımı denetimi, yeni belge eklenince IDD ekseninin sabit kalması ve PASS
+raporunun `aday/taranan/incelenmedi/gorulmedi/onay/aktif` sayaçları.
 Okunamayan dosya yolu gerçek ağaçta da ölçüldü: `chmod 000` →
 `FAIL incelenmedi=1 (onayli=0 · onaysiz=1)`; aynı dosya `onay` listesine
 gerekçesiyle eklendiğinde `PASS incelenmedi=1 (onayli=1 · onaysiz=0) onay=2`;

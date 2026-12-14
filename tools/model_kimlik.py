@@ -31,6 +31,8 @@ KOR NOKTASIZ TARAMA
 
 KULLANIM
   python3 tools/model_kimlik.py --kontrol   # aday dosyalarin tamami + defter
+  python3 tools/model_kimlik.py --iddia     # yalniz incelenmedi/onay ekseni (IDD-44)
+  python3 tools/model_kimlik.py --sayim     # aday sayisi: enumerasyon == sayaclar
   python3 tools/model_kimlik.py --oztest    # sentetik pozitif/negatif vakalar
   python3 tools/model_kimlik.py --envanter  # mevcut eslesmeleri hash'le listele
 """
@@ -270,6 +272,8 @@ class Tarama(object):
 
     def __init__(self):
         self.taranan = 0
+        self.aday_beklenen = 0
+        self.gorulmedi_beklenen = 0
         self.bulunan = {}
         self.aktif = []
         self.tanim = []
@@ -333,6 +337,7 @@ def tara_kok(kok, kimlikler, izinli, onay, gorulmedi=None,
     kok = Path(kok)
     gorulmedi = gorulmedi or []
     adaylar = aday_dosyalar(kok)
+    sonuc.aday_beklenen = len(adaylar)
     for rel in adaylar:
         p = kok / rel
         try:
@@ -363,6 +368,7 @@ def tara_kok(kok, kimlikler, izinli, onay, gorulmedi=None,
     # Her biri defterdeki bir desen + gerekceye baglanir. Baglanmayan tek dosya
     # hukmu FAIL eder; boylece yeni bir ignored dosya sessizce gecemez.
     ignored = set(_git_ignored_dosyalar(kok) or []) - set(adaylar)
+    sonuc.gorulmedi_beklenen = len(ignored)
     for rel in sorted(ignored):
         kayit = next((k for k in gorulmedi
                       if fnmatch.fnmatchcase(rel, k['desen'])), None)
@@ -403,6 +409,8 @@ def hukum(sonuc, onay):
     if sonuc.taranan == 0:
         sorunlar.append('TARAMA BOS — aday dosya bulunamadi; kume '
                         'cozumlenemedi')
+    sayim_gecti, sayim_sorunlar = sayim_denetle(sonuc)
+    sorunlar.extend(sayim_sorunlar)
     return not sorunlar, sorunlar
 
 
@@ -423,6 +431,41 @@ def ozet_satiri(kimlikler, sonuc, onay):
                sonuc.incelenmedi_sayisi(), len(sonuc.onayli),
                len(sonuc.incelenmeyen), sonuc.gorulmedi_sayisi(),
                sonuc.gorulmedi_gerekce_sayisi(), len(onay)))
+
+
+def sayim_denetle(sonuc):
+    """Bagimsiz sayim: aday = taranan + incelenmedi; gorulmedi ayri kume."""
+    aday = sonuc.aday_beklenen
+    incelenen = sonuc.taranan + sonuc.incelenmedi_sayisi()
+    sorunlar = []
+    if aday != incelenen:
+        sorunlar.append('SAYIM aday=%d != taranan+incelenmedi=%d'
+                        % (aday, incelenen))
+    if sonuc.gorulmedi_beklenen != sonuc.gorulmedi_sayisi():
+        sorunlar.append('SAYIM gorulmedi=%d != gorulmedi listesi=%d'
+                        % (sonuc.gorulmedi_beklenen,
+                           sonuc.gorulmedi_sayisi()))
+    if sonuc.taranan == 0:
+        sorunlar.append('SAYIM taranan=0 — aday kumesi cozumlenemedi')
+    return not sorunlar, sorunlar
+
+
+def sayim_satiri(sonuc):
+    """Aday sayisi kontrolunun tek satiri; IDD-44'ten ayridir."""
+    return ('MODEL KIMLIK SAYIM: aday=%d dosya · taranan+incelenmedi=%d · '
+            'gorulmedi=%d dosya (%d gerekce)'
+            % (sonuc.aday_beklenen,
+               sonuc.taranan + sonuc.incelenmedi_sayisi(),
+               sonuc.gorulmedi_sayisi(),
+               sonuc.gorulmedi_gerekce_sayisi()))
+
+
+def iddia_satiri(sonuc, onay):
+    """IDD-44 icin sabit eksen: yalniz incelenmedi/onay; aday sayisi yok."""
+    return ('MODEL KIMLIK IDDIA: incelenmedi=%d dosya '
+            '(onayli=%d · onaysiz=%d) · onay=%d kayit'
+            % (sonuc.incelenmedi_sayisi(), len(sonuc.onayli),
+               len(sonuc.incelenmeyen), len(onay)))
 
 
 def _oz_agac(kok, dosyalar):
@@ -494,6 +537,23 @@ def oztest():
           'temiz', '; '.join(sorunlar))
     bekle(not sonuc.bayat and len(sonuc.bulunan) == 1
           and len(sonuc.tanim) == 1, 'tarihsel-muaf')
+
+    # IDD-44: yalniz incelenmedi/onay ekseni; yeni belge aday sayisini
+    # degistirir, bu ekseni degistirmez. Aday sayisi ayri --sayim kontrolunde.
+    _, _, onay_temiz, _ = defter_dogrula(veri)
+    temel_iddia = iddia_satiri(temiz_sonuc, onay_temiz)
+    sayim_gecti, sayim_sorunlar = sayim_denetle(temiz_sonuc)
+    bekle(sayim_gecti and temiz_sonuc.aday() == 3
+          and temiz_sonuc.aday_beklenen == 3,
+          'sayim', '; '.join(sayim_sorunlar))
+    ek = dict(taban)
+    ek['docs/yeni-belge.md'] = 'yeni belge\n'
+    gecti, sorunlar, sonuc_yeni = _oz_kos(ek, veri)
+    sayim_gecti2, sayim_sorunlar2 = sayim_denetle(sonuc_yeni)
+    bekle(gecti and sayim_gecti2
+          and sonuc_yeni.aday() == 4 and sonuc_yeni.taranan == 4
+          and iddia_satiri(sonuc_yeni, onay_temiz) == temel_iddia,
+          'yeni-belge-iddia', '; '.join(sorunlar + sayim_sorunlar2))
 
     ek = dict(taban)
     ek['docs/aktif.md'] = 'not\n' + satir + '\n'
@@ -688,6 +748,15 @@ def main(argv):
     sonuc = tara_kok(KOK, kimlikler, izinli, onay, gorulmedi)
     if '--envanter' in argv:
         return _yaz_envanter(sonuc, onay)
+    if '--iddia' in argv:
+        print(iddia_satiri(sonuc, onay))
+        return 0
+    if '--sayim' in argv:
+        sayim_gecti, sayim_sorunlar = sayim_denetle(sonuc)
+        print(sayim_satiri(sonuc))
+        for satir in sayim_sorunlar:
+            print('  %s' % satir)
+        return 0 if sayim_gecti else 1
 
     gecti, sorunlar = hukum(sonuc, onay)
     if not gecti:
