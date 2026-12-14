@@ -41,10 +41,11 @@ taban dosyası yoktur; güncel KOD sayısı da DURUM'dadır.
 
 - v1.7.484 (14 Aralık 2026, proje kaydı): **H5 dört kenar mutasyonu kalıcı hedefe ve kayda bağlandı; shallow kimlik kök nedeni yazıldı.**
   **Hedef.** `make sir-kenar-mutasyon` (`tools/sir_kenar_mutasyon.py`) dört kenarı (merge · rename · `++` · shallow) her koşuda taze `tempfile.mkdtemp` kopyasında uygular: taban 17/17 PASS, her mutasyon 16/17 FAIL, sonra `git status` başlangıçla aynı. CI adımı `make sir-mutasyon` sonrası.
-  **Sonuç.** `make sir-kenar-mutasyon` 4/4 PASS · taban 17/17 · H5-MUT-01 18/20 (iki test), diğer üçü 19/20 · tam set 20/20 · ana ağaç değişmedi.
+  **Sonuç — kenar hedefi.** `make sir-kenar-mutasyon` 4/4 PASS · taban 17/17 · her mutasyon 16/17 · ana ağaç değişmedi.
+  **Sonuç — tam set.** `make sir-mutasyon` 4/4 · H5-MUT-01 18/20 (iki test), diğer üçü 19/20 · tam set 20/20.
   **Kök neden.** `git clone` yerel kimlik taşımaz; hermetik `GIT_CONFIG_GLOBAL` + `[user] useConfigOnly=true` global kimliği de kapatır; `_kimlik(depo)` olmadan `_commit()` `Author identity unknown` verir → H5-MUT-04 19/20 FAIL. DERSLER 14.12 satırı ve DEVIR "Kök neden" bölümü kalıcı kayıt.
   **Kayıt.** `tools/sir_kapisi_mutasyon_kaniti.json` ve DEVIR bloğu v1.7.484; `attestation.json` yeni HEAD'e bağlandı; `make yayinla` 0/0/0, `backport` 5 dosya.
-  **Sınır.** `make dogrula` yalnız `kapsam oz-testi` (3/13) yüzünden kırmızı; `make iddia` 7 satır bayat; `make kamu-lint` 5 bulgu. Bunlar bu pencerenin dışında kaldı.
+  **Sınır.** `make dogrula` `kapsam oz-testi` (3/13) yüzünden kırmızı; `make durum-kontrol` 145/146; `make iddia` bayat; `make kamu-lint` 5 bulgu. Bunlar bu pencerenin dışında kaldı.
 - v1.7.483 (13 Aralık 2026, proje kaydı): **Mehdi Rehberi — tur 51: v1 tabanı ağaca geri yüklendi; karar ölçümle değil, önceden ilan edilmiş Pareto + eşitlik kuralıyla verildi.**
   **Karar yöntemi.** Lab sahibi "matematiksel olarak en uygun seçeneği hesapla" dedi. `araclar/karar_matrisi.py --karar v1`: yedi Boolean kriter (sıdk · emanet · adalet · ihtiyat · hesap · beyan · israf), **ağırlıklı toplam yok**, Pareto; dinî hüküm iddiası yok. **Pareto TIED**: S1 (tabanı geri yükle) doğrulanabilirlik + tespit edilebilirlikte önde, S2 (yalnız not yaz) **0 bayt**ta önde. Eşitlik kuralı **koşudan önce** dosyaya yazıldı: I7 fail-closed + Kural 25 → tespit edilebilirlik maliyetten önce. **Karar: S1.** Maliyet gizlenmedi: **+337 620** bayt (teslim PDF'inin **%28**'i, proje klasörünün **%0,082**'si).
   **Uygulama.** `git 15a29c2`'den `teslim/Mehdi-Tanima-Rehberi-v1-taban.pdf` geri yüklendi: **32** sayfa · **337 620** bayt · `78ff4f0313315478a7081b42a1641dee5cbedc3c07afe0e823e0c82721353f4c` — git'teki baytla **birebir**. Mevcut `v1.pdf` (140 sayfa · `5707b917…`) ve `v2.pdf`'ye **dokunulmadı**.

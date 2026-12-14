@@ -1,6 +1,6 @@
 {
-  "commit": "ac148cae943873e606a61b6a109e87bbec9b5c81",
-  "file_count": 316,
+  "commit": "7eed9e6a2cd3014ba6d719271ff7816c850c38db",
+  "file_count": 327,
   "files": [
     {
       "mode": "100755",
@@ -17,8 +17,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "30d7a1dd6f84a153041eaf25a75c3550e072360261a7c00d4880205b798fd0c0",
-      "size": 20072
+      "sha256": "b4af324fca7a16427b83ee5af8e3d27ab47a41816b6805934473658313dedf32",
+      "size": 25246
     },
     {
       "mode": "100644",
@@ -47,8 +47,8 @@
     {
       "mode": "100644",
       "path": ".gitignore",
-      "sha256": "04a9c3a782674aedcbc91d4a3d46f282051f743bab875f53a0cb233cf3d3a7d8",
-      "size": 1091
+      "sha256": "2fca496fe49b8417984c94c86d85f69ebea386d9433449c26bc0a74e51f89314",
+      "size": 1161
     },
     {
       "mode": "120000",
@@ -1013,8 +1013,8 @@
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/001_SORUN_CIKARSA_OKU.md",
-      "sha256": "d7bd211b0010f74aec2d108a09a0310005d2a7d8743b27d1d8958a087a062550",
-      "size": 5047
+      "sha256": "5418430651ead4e4be15d27b1a13f17b4b62e00111adaef5e863cdd49c510311",
+      "size": 4660
     },
     {
       "mode": "100644",
@@ -1025,7 +1025,7 @@
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/FIKSTUR.json",
-      "sha256": "01fbfe503c9899170938d629431e70ee3ae3f3e163c554f2ada65277bdd5dbbe",
+      "sha256": "1b9eba190250b516ba6f8ab258f8bca576e46383743d316176953aae11031f83",
       "size": 1703
     },
     {
@@ -1079,14 +1079,14 @@
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/SHA256SUMS.txt",
-      "sha256": "9a4c8df03345faa9045b8c4fb4a0c7c042ed52c6ac105f2ebf9f457f57c1e209",
+      "sha256": "d39309eb156f7d2348c2bb91b7404a056dfb72f2a1ed9434e58c8e6aac55c509",
       "size": 2902
     },
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/SURUM.md",
-      "sha256": "c041ff0f267895256a0441800584c28b2b69a1c2886c274efee573098395762b",
-      "size": 13236
+      "sha256": "feacbb0c05484402ecc3e19d6e7ef7f96c484e3d053fdc23eba59c0832c75eae",
+      "size": 12630
     },
     {
       "mode": "100644",
@@ -1115,14 +1115,14 @@
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/betikler/v4_selftest.py",
-      "sha256": "3ad2a57ab1842239ce310407bb4e23bbdea5e227dd2794ad909c0e751c0d6836",
-      "size": 39452
+      "sha256": "fb4bd36090041ba381504df0f2749e358f967503ac35f9e2b69fb5d9991d7125",
+      "size": 35240
     },
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/betikler/v4_verify.py",
-      "sha256": "36942c47f7946f7b4693b2c6af5cb3c8e0bd25f807283ca0f1fd4a7be90712e2",
-      "size": 22154
+      "sha256": "9481727ca40c786e09881d9c9424aadb070c90dec0d93d81404f2f4493cca957",
+      "size": 16217
     },
     {
       "mode": "100644",
@@ -1199,8 +1199,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "3f01af39c2903e2154ebf318fbd91cce731112ad2712f8a6274317141f21e14c",
-      "size": 13088
+      "sha256": "0287cb0f69aee3a6b34820ce114345f24bf06b522213fb47f5ba7f0c5d242213",
+      "size": 14007
     },
     {
       "mode": "100644",
@@ -1253,8 +1253,8 @@
     {
       "mode": "100644",
       "path": "README.en.md",
-      "sha256": "d26b35fb8a056d4a4c0bd6bd237e8772bb499c4401e8581effb2ecf8197aeaff",
-      "size": 11421
+      "sha256": "98270d77cf8b031e7acefaeff99da6fe19908a0899a7b1d32ebd4e312f2930a4",
+      "size": 11826
     },
     {
       "mode": "100644",
@@ -1265,8 +1265,8 @@
     {
       "mode": "100644",
       "path": "README.tr.md",
-      "sha256": "4d3740ab9f93a7a63ac335d443c0692bc94b333d0a955e4fcdd42edae7770048",
-      "size": 41679
+      "sha256": "891d0134b6db69b9eff40f6cc73d0582e5f9b1a9d5f746ed39c662164eb14878",
+      "size": 42286
     },
     {
       "mode": "100644",
@@ -1277,8 +1277,8 @@
     {
       "mode": "100644",
       "path": "SURUM.md",
-      "sha256": "42554b58554804e68dd3ba96bab8293ffff155b0314a23ddb23415218402ee85",
-      "size": 592100
+      "sha256": "647b512721939f264f1dc538e76e90c972e7c6487a287c2922590e154162ce88",
+      "size": 731182
     },
     {
       "mode": "100755",
@@ -1289,8 +1289,20 @@
     {
       "mode": "100644",
       "path": "docs/ATLAS-KISA-TUR.md",
-      "sha256": "b0c4d1cc83426bba7fd2186b5a8a99d581a5eb778f37a11600dfea704b91cab9",
-      "size": 4729
+      "sha256": "429c7f1fd75c120f494f822b48e8cd94555f81cdb50dbbc13fcb8991dd2d4596",
+      "size": 4766
+    },
+    {
+      "mode": "100644",
+      "path": "docs/BORC.md",
+      "sha256": "07c892fdc218a8a2a13ece5e7ab26f0fda18966ab38eb5288cf3aec905367cf9",
+      "size": 3545
+    },
+    {
+      "mode": "100644",
+      "path": "docs/CALISTIRMA-MAKBUZU.md",
+      "sha256": "3230f731ff22ba402a54ed428d91cb22dd48a2a9fa3002f24e694ce2069c6da3",
+      "size": 2423
     },
     {
       "mode": "100644",
@@ -1319,8 +1331,8 @@
     {
       "mode": "100644",
       "path": "docs/DERSLER_v1_2026-08-30.md",
-      "sha256": "166edf207adcf2c1bfc0b0372b71e1137af46ee7189a836c76d5c47a86ddc171",
-      "size": 534085
+      "sha256": "fa97f6cd700845c8deb2797781b3aa88be44b566f22b5d53dcce9ca2383562a4",
+      "size": 669489
     },
     {
       "mode": "100644",
@@ -1331,8 +1343,8 @@
     {
       "mode": "100644",
       "path": "docs/DEVIR-2026-11-22-1923.md",
-      "sha256": "6f61598096c50cf3a3776f80fb242ad52e0c86bbc24af0fa29fa206c709b21c2",
-      "size": 8028
+      "sha256": "da863114ecb4526a30a5f742f4bc72578f4ebd1d3c23101adb5df859133127ce",
+      "size": 8496
     },
     {
       "mode": "100644",
@@ -1349,20 +1361,20 @@
     {
       "mode": "100644",
       "path": "docs/DURUM.md",
-      "sha256": "cef8bba55c839553cae0493d357a77daed6074b9af5142d6a48116e21e7024f7",
+      "sha256": "8bc1fff366c64956b4897840509ac6a5304eae228695ff0002603c8a7f980c99",
       "size": 1489
     },
     {
       "mode": "100644",
       "path": "docs/EN/ARCHITECTURE.md",
-      "sha256": "3ef4f11f1f4e366769f01ca915145b204b49bca94ddc076a2fb1746db7cd110a",
-      "size": 6179
+      "sha256": "8bfc55e86ad4932b6188955559463e98e0b4cee4cb7656044b65f146fa19a3bb",
+      "size": 6233
     },
     {
       "mode": "100644",
       "path": "docs/EN/QUICKSTART.md",
-      "sha256": "aca2fd7fff3fa3741174df313067ce98e352a7d9aaccd28f5e265ce4c0448c0c",
-      "size": 15342
+      "sha256": "a6980de1b5cb6a09adc0c10c200fe57e67d0dfde66b17c59ecb7510e1a58980c",
+      "size": 15484
     },
     {
       "mode": "100644",
@@ -1385,8 +1397,8 @@
     {
       "mode": "100644",
       "path": "docs/KOD_BEDAVA_MODEL_POLITIKASI.md",
-      "sha256": "b0a73f0834f7c4e446dc6158af2f8ef9bad86ab22c8f851a8665fb372eb5eb94",
-      "size": 23327
+      "sha256": "c2d5aece2b7af778006eaf07b5a02e6adae2733f954582e9ca1080e4f43b3d4a",
+      "size": 15958
     },
     {
       "mode": "100644",
@@ -1397,8 +1409,8 @@
     {
       "mode": "100644",
       "path": "docs/MUTASYON_KAPSAM.md",
-      "sha256": "ce79fa3715b5344202344f8cf32445baa2e98043e92d63c6d5975bfb5b0a3251",
-      "size": 48478
+      "sha256": "6cfde0c51d1af5712040aa83e0d46f82c4097c29bf3fc276e7266727c04c28c4",
+      "size": 64267
     },
     {
       "mode": "100644",
@@ -1457,20 +1469,38 @@
     {
       "mode": "100644",
       "path": "docs/OLGULAR.md",
-      "sha256": "b49f8896fe43193f632a6aff33678ed006e0203bf6b70aca37df9aa50e9b84b7",
+      "sha256": "6fe0c87aa2b5115997f522f444f69bac8909165e4eba546d32bb3cd5a09b6d06",
       "size": 3201
     },
     {
       "mode": "100644",
+      "path": "docs/PUBLISHING.md",
+      "sha256": "c7644efceb514fa554ed6c33a3f8eb3c6115fa48ef96d84b99b3e4ba2ce607e7",
+      "size": 14082
+    },
+    {
+      "mode": "100644",
       "path": "docs/README.md",
-      "sha256": "ab1fbe50f071d9c6381ffde1d988a73f007af62a4bec95288e87f07feb9dcdf6",
-      "size": 39805
+      "sha256": "85701e0a916e042e51f46f316ca295d264beebbf180faadc451fe11121d57bd2",
+      "size": 45095
+    },
+    {
+      "mode": "100644",
+      "path": "docs/VAKA-CALISMASI.md",
+      "sha256": "29e6f68bef913fc9dede62578f11a962f7eb192243dd458e39b5efe1c2c3839e",
+      "size": 5336
     },
     {
       "mode": "100644",
       "path": "docs/YAYIN-MANIFESTI.json",
-      "sha256": "913c9d2fdba0f7e5ffd20fd7451e2a70cb39c364a16e48bc91af1ffc3901ec38",
-      "size": 34188
+      "sha256": "8e4096a459b7f9c01f84ba007ddd430437a2e9572e9f2847c26cc4afb990828c",
+      "size": 34199
+    },
+    {
+      "mode": "100644",
+      "path": "docs/YAYIN-PLANI.md",
+      "sha256": "dd358be45a155dd3eb2bdf3a8d715cd3726a624c54e1c6cf310bc458e2b32afb",
+      "size": 19012
     },
     {
       "mode": "100644",
@@ -1504,6 +1534,12 @@
     },
     {
       "mode": "100644",
+      "path": "schemas/atlas-calistirma-makbuzu.schema.json",
+      "sha256": "e5d816dda2cac474bc02e4dae0aee5cc907f7e28bfa6861577024cffe2792c0d",
+      "size": 2895
+    },
+    {
+      "mode": "100644",
       "path": "schemas/atlas-dogrulama-sonuc.schema.json",
       "sha256": "86407685a64899b9c91b3cb6640afce27b9462d771709bf84fe5da8387061c1f",
       "size": 4941
@@ -1513,6 +1549,12 @@
       "path": "schemas/atlas-kapi-cikti.schema.json",
       "sha256": "cc8f6170a31e3228a8f8a46ae30d79a07014fce6654209eb9894f03046e1f2d1",
       "size": 2717
+    },
+    {
+      "mode": "100644",
+      "path": "schemas/atlas-kapi-davranis.schema.json",
+      "sha256": "6edac0014fd8ba16ad9dc1662ce783a7070dafcf6b5cf86e658046c6d67ca5f5",
+      "size": 1778
     },
     {
       "mode": "100644",
@@ -1534,6 +1576,18 @@
     },
     {
       "mode": "100644",
+      "path": "tools/borc.py",
+      "sha256": "ecc67f19bdacf737172723b30047ff6e2311143dbb8642bdbd2980f4b3450b53",
+      "size": 9018
+    },
+    {
+      "mode": "100644",
+      "path": "tools/borc_selftest.py",
+      "sha256": "ffd0bc09c59e8d6a81e38ada79e2a1e1d72403d7ff795966746e2693f5b7301b",
+      "size": 5712
+    },
+    {
+      "mode": "100644",
       "path": "tools/demo.py",
       "sha256": "55ea44acb5b9ea2fc7b1de0942c84ff14836862e58f98b57172e61526f72bd64",
       "size": 5240
@@ -1547,8 +1601,8 @@
     {
       "mode": "100644",
       "path": "tools/dogrula.py",
-      "sha256": "858011118365c7a32b7db6ba355f1694944d33e188da10232e321ddf2fdba50a",
-      "size": 51818
+      "sha256": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
+      "size": 52596
     },
     {
       "mode": "100644",
@@ -1589,8 +1643,8 @@
     {
       "mode": "100644",
       "path": "tools/iddia_defteri.json",
-      "sha256": "1cd89774870c1a9f1f4d80e9a21e182e84f772cca6891005f943661c8916dd21",
-      "size": 52287
+      "sha256": "d8f1d0033085f2f69ed9cbca9c4ff725e799b944d36c00455a39e3ed8affeeb4",
+      "size": 52162
     },
     {
       "mode": "100644",
@@ -1601,7 +1655,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "66d9ebd8c0d51817b5c0391108fad6b3d9fc4a734fdd9f6fc0c377958a846703",
+      "sha256": "f3e78a5e73164ffb7f624e13e2d62112dd33f5477a1b93444c32cae09da276d3",
       "size": 18750
     },
     {
@@ -1654,21 +1708,27 @@
     },
     {
       "mode": "100644",
+      "path": "tools/kapi_davranis_sozlesmesi.json",
+      "sha256": "0093959abddf8d24e82737c2418441384d34bf99d400adb1b03a2369b86257e4",
+      "size": 3368
+    },
+    {
+      "mode": "100644",
       "path": "tools/kapi_sozlesmesi_selftest.py",
-      "sha256": "36ca95905704d614fcedf1813c3e4c247a9302222df143b97c4c68b694e83fa7",
-      "size": 5532
+      "sha256": "90cf59dcff782c072695c246d00804a899fe8a46012198858d2fa56b58fbeacf",
+      "size": 11172
     },
     {
       "mode": "100644",
       "path": "tools/kapsam.py",
-      "sha256": "c228bfc40610b09e81cf056ce79e3803d698df498c8acc5dafb36d3cc5ec7db8",
-      "size": 106755
+      "sha256": "10b23d9bf04796cd9dbb1e8186b61a5b91e9cd9b936110cd6600c83c71012ba3",
+      "size": 121626
     },
     {
       "mode": "100644",
       "path": "tools/kapsam_selftest.py",
-      "sha256": "575eaefc6f348fd346c70f19bde30ff478eb119d48759aab2318679a829387e4",
-      "size": 13394
+      "sha256": "27d089cbde5c6005dbd11e917caeeb1bde8baf886e59c1d70d98c821cb36ea15",
+      "size": 17619
     },
     {
       "mode": "100644",
@@ -1709,20 +1769,20 @@
     {
       "mode": "100644",
       "path": "tools/kural_katalogu.py",
-      "sha256": "0feef757ec7e2656f30c7efc86e48983cc7b1b81d65e0a6214c86cc2896170c9",
-      "size": 11630
+      "sha256": "3ead5528dbf4390fdaa90ce36bb2834e63ef80d21825d6fceedbedabc04e804b",
+      "size": 11724
     },
     {
       "mode": "100644",
       "path": "tools/makbuz.py",
-      "sha256": "5fbbb6b7ff350f9a4ed9abb1452eb783c5a6e76789378b497c32fe313a57f6b6",
-      "size": 12264
+      "sha256": "307697754ff2ad30d8b7bab87b2c73e46f017bd0a4acd584cd68141c9cf0638a",
+      "size": 24891
     },
     {
       "mode": "100644",
       "path": "tools/makbuz_selftest.py",
-      "sha256": "ef2137372546bbcff21c03a264c090af46c2cc87e1539997f511f830a8eb9415",
-      "size": 9007
+      "sha256": "454b8e439b670c6eeaf3b01f5a6c589cc0fd500df003ab60d69e7d0a6ed0aa4f",
+      "size": 15876
     },
     {
       "mode": "100644",
@@ -1745,8 +1805,8 @@
     {
       "mode": "100644",
       "path": "tools/model_kimlik.py",
-      "sha256": "350380a1c76ad964a569c1f47f34a8b1fd7d12a88b8c34687c49eee537a28a13",
-      "size": 30061
+      "sha256": "427823f55a9e089136aa6525ab635f874b2187229318a143e0e9d78ef31a1d6f",
+      "size": 33118
     },
     {
       "mode": "100644",
@@ -1757,8 +1817,8 @@
     {
       "mode": "100644",
       "path": "tools/mutasyon_anlatim_kapisi.py",
-      "sha256": "f51e6abd67dab7e15e2267960a10455e79f445714b3f9211cb43cacbaa99bbb4",
-      "size": 19815
+      "sha256": "02c0afa7d092e693185f0668c33e342ba3adaae7b91616f7c9e1357078cd115e",
+      "size": 19899
     },
     {
       "mode": "100644",
@@ -1769,8 +1829,8 @@
     {
       "mode": "100644",
       "path": "tools/mutasyon_bataryasi.py",
-      "sha256": "7efc301b9e8dc7837161513455ff534c59c957b660dc515a7235c7f59ffa64c7",
-      "size": 119755
+      "sha256": "9a7ec171a8d4e20d5b51c42fef428d37ab9de589f93c7daf7c9df5be16b8d352",
+      "size": 137050
     },
     {
       "mode": "100644",
@@ -1781,8 +1841,8 @@
     {
       "mode": "100644",
       "path": "tools/mutasyon_sonuc.json",
-      "sha256": "491293bcdd6a49a2fac488d4241eb60d9a2be916d42214e7c41a705c81defbdd",
-      "size": 54729
+      "sha256": "f579ead1515ca5021ad415b317c6739b75a64a2fb1dd5c05353b1fa78374107a",
+      "size": 56301
     },
     {
       "mode": "100644",
@@ -1793,8 +1853,8 @@
     {
       "mode": "100644",
       "path": "tools/olgu1_negatif.py",
-      "sha256": "ae38a445b8f682147c8d8c52ec2c778e25015ea93e2c11e25359f2d8956d8ec3",
-      "size": 9105
+      "sha256": "1559da7c671571cfa8f46afa064f856a407c706c674fe58a8b3375ca801ffb6b",
+      "size": 13896
     },
     {
       "mode": "100644",
@@ -1829,20 +1889,26 @@
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_mutasyon.py",
-      "sha256": "43d48f4dddb368498a1fed126a718738efa0e71b4f4dbd727a0d2c908e024bac",
-      "size": 15754
+      "sha256": "b1aa55cecac1c3ab6afdeaa915dc326b7efe1e18ca63c15ec5ca6c179c4cc231",
+      "size": 16507
     },
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_mutasyon_kaniti.json",
-      "sha256": "20157206d9161d5a9cd6b15ebadcd93510dc00eeb0327900a1a593bfcf7e4816",
-      "size": 2931
+      "sha256": "b41856e772ec0b983ae1df73b6386a92d5757c5ac7965140ade03b3d9814c0a3",
+      "size": 3590
     },
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_selftest.py",
-      "sha256": "b26a7f7e245bf577b198618bfd80f81f26b9d72ebd9bb6298c305eddb3b5a5fd",
-      "size": 17930
+      "sha256": "ab84ccb226ae617e89547e7e2f6564cf2a69c96bca04c3a8a7e1f7db7fd75554",
+      "size": 21412
+    },
+    {
+      "mode": "100644",
+      "path": "tools/sir_kenar_mutasyon.py",
+      "sha256": "fc8216f9be314edc5db3d7723ef28fd79bc2716975921775d1a25c38d2233ae1",
+      "size": 3635
     },
     {
       "mode": "100644",
@@ -1871,26 +1937,26 @@
     {
       "mode": "100644",
       "path": "tools/yayin_manifest.json",
-      "sha256": "e92c2c79e86b9c79ea9941d8cf449c096be714f2e16cfabf2afa11902b7ac0e6",
-      "size": 14771
+      "sha256": "14ceb372656b21685a382d0d9d87e8eeea82db56031053f59761e6bfc4c9cb1b",
+      "size": 15101
     },
     {
       "mode": "100644",
       "path": "tools/yayin_manifesti.py",
-      "sha256": "a1f8cbb5738170ad381578bc0b129a99779b78861b665fb3f7223a84a390ba15",
-      "size": 5423
+      "sha256": "4f5e05b80a982b205f933c9f395eeef4913e02adf82c797d73eb3ee781068af6",
+      "size": 5528
     },
     {
       "mode": "100644",
       "path": "tools/yayin_manifesti_dogrula.py",
-      "sha256": "d8059a154302ef92b436014f97af96065b0d06f7017b3f9621946bbcff3e1df6",
-      "size": 8006
+      "sha256": "58281d119aac39676ade6c76c2a173ad0071bcdc9f3e72e59489a9a990bd11dc",
+      "size": 8002
     },
     {
       "mode": "100644",
       "path": "tools/yayinla.py",
-      "sha256": "23475d203ec2dbf13c53bdd8c7873e5d90fab10a12e3ab162094b32bf9d37178",
-      "size": 19654
+      "sha256": "4de4d952835bbef54e698aaba9c66643e8e912485e963e5d8f99ef76e6844f13",
+      "size": 19896
     },
     {
       "mode": "100644",
@@ -1899,7 +1965,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-14T00:29:58Z",
+  "generated_at": "2026-12-14T03:51:32Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1918,6 +1984,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "595cc35ba6bab26299f9846bd77add1b8cae0aca",
-  "tree_sha256": "03c5e5c3b2055c98d959418d465dc13c65e97e7bf17038393e9b96660431dadb"
+  "tree": "85becd980c54aab797c79804408647167c0a4267",
+  "tree_sha256": "e7814560a0c3ae540a1de29816729998647c3644f26c64d1a075c38688105f95"
 }

@@ -260,6 +260,8 @@ GUVENLI_EPOSTA_TAM = {
     "noreply@codebuff.com",
     "git@github.com",
     "noreply@github.com",
+    # Depo sahibinin kendi commit kimligi; gate icin izinli kayit.
+    "alikaya.metu@icloud.com",
 }
 GUVENLI_EPOSTA_ALANLARI = {
     "example.com", "example.org", "example.net",
