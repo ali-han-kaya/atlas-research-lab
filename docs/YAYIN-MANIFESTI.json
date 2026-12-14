@@ -281,7 +281,7 @@
       "yol": "ATLAS_SABLONLAR/scripts/atlas_profil.py"
     },
     {
-      "sha256": "372240380e423a75fe4e44695e4a924a6c1e89cb95c92eaf9bbd9cbe490f501b",
+      "sha256": "697145284d36ec4058ec8ffa5caf02e0d1c17bdfa04062dcf5fabd99ca76373a",
       "yol": "ATLAS_SABLONLAR/scripts/atlas_selftest.py"
     },
     {
@@ -893,7 +893,7 @@
     "docs/DERSLER_v1_2026-08-30.md",
     "docs/OLGULAR.md"
   ],
-  "kamu_head": "4d81f5d01e302b0b6dfeee3b6f6f876d8faf3ad0",
+  "kamu_head": "3c9544daca43aa859b278d7dc41cc36a55a8818c",
   "kaynak_head": "36db6bb316a43967648723fa6dd28eba2aba44a5",
   "kaynak_profil": "yerel",
   "parite": {
