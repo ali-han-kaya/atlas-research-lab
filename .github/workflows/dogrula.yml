@@ -179,16 +179,16 @@ jobs:
       - name: Mutasyon anlatimi kapisi negatif testleri
         run: make mutasyon-anlatim-selftest
 
-      # Dort sir kapisi kenarinin duzeltmesi geri alininca ilgili selftest
+      # Dokuz sir kapisi kenarinin duzeltmesi geri alininca ilgili selftest
       # vakasinin FAIL verdigini ve duzeltmeyle PASS verdigini yeniden olcer.
       # Kayit JSON'u ve DEVIR blogu bu kosudan uretilir; bayatlarsa kirmizi.
       - name: Sir kapisi mutasyon kaniti
         run: make sir-mutasyon
 
-      # Dort kenar duzeltmesi (merge, rename, ++, shallow) 17 vakalik hizli
-      # sette gecici kopyada kosar: duzeltme varken 17/17 PASS, geri alininca
-      # 16/17 FAIL (tek vaka). Ana agac yalniz okunur; her kosuda yenilenir.
-      - name: Dort kenar mutasyonu (gecici kopya)
+      # Dokuz kenar duzeltmesi 30 vakalik hizli sette gecici kopyada kosar:
+      # duzeltme varken 30/30 PASS, geri alininca hedef vaka(lar) FAIL.
+      # Ana agac yalniz okunur; her kosuda yenilenir.
+      - name: Dokuz kenar mutasyonu (gecici kopya)
         run: make sir-kenar-mutasyon
 
       # Ikinci katman: hedef kapiyi bozunca ilgili oz-test kimligi PASS->FAIL
