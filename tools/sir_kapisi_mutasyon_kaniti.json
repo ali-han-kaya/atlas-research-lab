@@ -1,11 +1,11 @@
 {
   "schema": "ATLAS-SIR-MUTASYON/v1",
   "surum": "v1.7.484",
-  "kod_commit": "34823cdb1b8f2b29537a69807cfe129d7aeb733e",
+  "kod_commit": "c6570eb6492754937b25b313fdda16d140e6a9ba",
   "kaynak": "tools/sir_kapisi.py",
-  "kaynak_sha256": "cae55f145ba5faf877b2c952ce22a84aaf527e66997b62615c3cc142576c9f1b",
+  "kaynak_sha256": "8bb06b677a9917b101bc5da97cb54b3ec0169fbd5ba820e1b01b1dfb5ffcb57b",
   "selftest": "tools/sir_kapisi_selftest.py",
-  "selftest_sha256": "ab84ccb226ae617e89547e7e2f6564cf2a69c96bca04c3a8a7e1f7db7fd75554",
+  "selftest_sha256": "ca39c53690e330eac52118480aadde45dd7450b12e2d81953e84286f6270952f",
   "hermetik": {
     "HOME": "gecici",
     "GIT_CONFIG_NOSYSTEM": "1",
@@ -15,8 +15,8 @@
   "temel": {
     "komut": "python3 tools/sir_kapisi_selftest.py",
     "rc": 0,
-    "test_sayisi": "20/20",
-    "satir": "SIR KAPISI OZ-TEST: 20/20 gecti"
+    "test_sayisi": "37/37",
+    "satir": "SIR KAPISI OZ-TEST: 37/37 gecti"
   },
   "vakalar": [
     {
@@ -26,30 +26,30 @@
       "test": "merge commit canliyi yakalar",
       "mutasyon": "git show komutundan --first-parent kaldirildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "18/20",
-      "fail_satiri": "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (8ac6ca404156775ea39dde0d059bcf0256da9872..HEAD)",
+      "fail_test_sayisi": "35/37",
+      "fail_satiri": "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (412c535f0611dbc2326fbc6146e2a73dc3c2cf3b..HEAD)",
       "fail_satirlari": [
-        "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (8ac6ca404156775ea39dde0d059bcf0256da9872..HEAD)",
+        "merge commit canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (412c535f0611dbc2326fbc6146e2a73dc3c2cf3b..HEAD)",
         "merge commit pre-push hook ile engellenir FAIL push rc=0 (beklenen 1)"
       ],
       "pass_rc": 0,
-      "pass_test_sayisi": "20/20",
+      "pass_test_sayisi": "37/37",
       "pass_satiri": "merge commit canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
       "id": "H5-MUT-02",
       "kenar": "rename",
-      "duzeltme": "staged --diff-filter=ACMR -M",
+      "duzeltme": "staged --diff-filter=ACMRTU -M",
       "test": "rename staged canliyi yakalar",
-      "mutasyon": "staged filtresi ACMR -M yerine ACM yapildi",
+      "mutasyon": "staged filtresi ACMRTU -M yerine ACMTU yapildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "19/20",
-      "fail_satiri": "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/Neon token yok",
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
       "fail_satirlari": [
-        "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/Neon token yok"
+        "rename staged canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI PASS — canli DSN/token/anahtar yok"
       ],
       "pass_rc": 0,
-      "pass_test_sayisi": "20/20",
+      "pass_test_sayisi": "37/37",
       "pass_satiri": "rename staged canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
@@ -59,13 +59,13 @@
       "test": "++ icerik satiri canliyi yakalar",
       "mutasyon": "+++ ile baslayan eklenmis icerik satiri atlandi",
       "fail_rc": 1,
-      "fail_test_sayisi": "19/20",
+      "fail_test_sayisi": "36/37",
       "fail_satiri": "++ icerik satiri canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)",
       "fail_satirlari": [
         "++ icerik satiri canliyi yakalar FAIL rc=0 (beklenen 1) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)"
       ],
       "pass_rc": 0,
-      "pass_test_sayisi": "20/20",
+      "pass_test_sayisi": "37/37",
       "pass_satiri": "++ icerik satiri canliyi yakalar PASS rc=1 · canli-dsn"
     },
     {
@@ -75,14 +75,149 @@
       "test": "shallow clone yeni siri yakalar",
       "mutasyon": "klonun _kimlik(depo) cagrisi kaldirildi",
       "fail_rc": 1,
-      "fail_test_sayisi": "19/20",
+      "fail_test_sayisi": "36/37",
       "fail_satiri": "shallow clone yeni siri yakalar FAIL ISTISNA: Author identity unknown",
       "fail_satirlari": [
         "shallow clone yeni siri yakalar FAIL ISTISNA: Author identity unknown"
       ],
       "pass_rc": 0,
-      "pass_test_sayisi": "20/20",
+      "pass_test_sayisi": "37/37",
       "pass_satiri": "shallow clone yeni siri yakalar PASS rc=1 · canli-dsn"
+    },
+    {
+      "id": "H5-MUT-05",
+      "kenar": "git show olculemedi",
+      "duzeltme": "git show rc!=0 -> rc=2",
+      "test": "olculemedi show",
+      "mutasyon": "git show rc!=0 durumunda continue edildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "olculemedi show              FAIL rc=0 (beklenen 2) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)",
+      "fail_satirlari": [
+        "olculemedi show              FAIL rc=0 (beklenen 2) · SIR-KAPISI: aralik temiz (HEAD^..HEAD)"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "olculemedi show              PASS rc=2 · OLCULEMEDI (git show)"
+    },
+    {
+      "id": "H5-MUT-06",
+      "kenar": "staged git diff olculemedi",
+      "duzeltme": "git diff rc!=0 -> rc=2",
+      "test": "olculemedi diff",
+      "mutasyon": "staged git diff rc'si yok sayildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "olculemedi diff              FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+      "fail_satirlari": [
+        "olculemedi diff              FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "olculemedi diff              PASS rc=2 · OLCULEMEDI (git diff)"
+    },
+    {
+      "id": "H5-MUT-07",
+      "kenar": "UTF-8 olculemedi",
+      "duzeltme": "cozulemedi sayimi rc=2",
+      "test": "olculemedi utf8",
+      "mutasyon": "UTF-8 cozulemeyen dosya sayimi yok sayildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "33/37",
+      "fail_satiri": "olculemedi utf8              FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+      "fail_satirlari": [
+        "olculemedi utf8              FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+        "olculemedi tum dosya         FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+        "olculemedi dosyalar          FAIL rc=0 (beklenen 2) · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+        "karisik atlanan sayilir      FAIL rc=0 (beklenen 2) · ATLANDI resim.gif · ikili uzanti"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "olculemedi utf8              PASS rc=2 · UTF-8 dosyasi sayildi (dosyalar + staged)"
+    },
+    {
+      "id": "H5-MUT-08",
+      "kenar": "binary push",
+      "duzeltme": "binary diffte yeni blob taranir",
+      "test": "binary push canliyi yakalar",
+      "mutasyon": "binary diff algisi kaldirildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "34/37",
+      "fail_satiri": "binary push canliyi yakalar  FAIL rc=0 (beklenen 1) · SIR-KAPISI UYARI: eski gecmis 1 commit · 0 desen · deger BASILMADI",
+      "fail_satirlari": [
+        "aralik ikili sayilir         FAIL atlanan sayisi yok · SIR-KAPISI: aralik temiz (8b7bf451881a6a8fe7bf17a2e95c357e2832e827..HEAD)",
+        "push bilinen ikiliyi sayar   FAIL atlanan sayisi yok · SIR-KAPISI UYARI: eski gecmis 1 commit · 0 desen · deger BASILMADI",
+        "binary push canliyi yakalar  FAIL rc=0 (beklenen 1) · SIR-KAPISI UYARI: eski gecmis 1 commit · 0 desen · deger BASILMADI"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "binary push canliyi yakalar  PASS rc=1 · binary diff yeni blob tarandi"
+    },
+    {
+      "id": "H5-MUT-09",
+      "kenar": "eski gecmis olculemedi",
+      "duzeltme": "eski gecmis yoksa rc=2",
+      "test": "olculemedi eski",
+      "mutasyon": "eski gecmis uyarisi PASS'a dondu",
+      "fail_rc": 1,
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "olculemedi eski              FAIL rc=0 (beklenen 2) · SIR-KAPISI UYARI: eski gecmis taranamadi · deger BASILMADI",
+      "fail_satirlari": [
+        "olculemedi eski              FAIL rc=0 (beklenen 2) · SIR-KAPISI UYARI: eski gecmis taranamadi · deger BASILMADI"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "olculemedi eski              PASS rc=2 · OLCULEMEDI (eski gecmis)"
+    },
+    {
+      "id": "H5-MUT-10",
+      "kenar": "tum atlanan sessiz",
+      "duzeltme": "atlanan dosya sayisi yazilir",
+      "test": "tum atlanan sayilir",
+      "mutasyon": "atlanan dosya raporu kaldirildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "34/37",
+      "fail_satiri": "tum atlanan sayilir          FAIL atlanan sayisi yok · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+      "fail_satirlari": [
+        "karisik atlanan sayilir      FAIL atlanan/OKUNAMADI yok · OKUNAMADI bozuk.md · UTF-8 cozulemedi",
+        "staged ikili sayilir         FAIL atlanan sayisi yok · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+        "tum atlanan sayilir          FAIL atlanan sayisi yok · SIR-KAPISI PASS — canli DSN/token/anahtar yok"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "tum atlanan sayilir          PASS rc=0 · 1 dosya taranmadi yazildi"
+    },
+    {
+      "id": "H5-MUT-11",
+      "kenar": "commit/tag mesaji",
+      "duzeltme": "mesaj ayni satir ayristiricisiyla taranir",
+      "test": "mesaj canliyi yakalar",
+      "mutasyon": "commit mesaji taramasi kaldirildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "mesaj canliyi yakalar        FAIL pre-push mesaji: push rc=0 (beklenen basarili=False) · SIR-KAPISI UYARI: eski gecmis 1 commit · 1 desen (canli-dsn=1) · deger BASILMADI",
+      "fail_satirlari": [
+        "mesaj canliyi yakalar        FAIL pre-push mesaji: push rc=0 (beklenen basarili=False) · SIR-KAPISI UYARI: eski gecmis 1 commit · 1 desen (canli-dsn=1) · deger BASILMADI"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "mesaj canliyi yakalar        PASS commit + tag mesaji yakalandi"
+    },
+    {
+      "id": "H5-MUT-12",
+      "kenar": "yol cakismasi",
+      "duzeltme": "NFC + casefold yol anahtari",
+      "test": "yol cakismasi commit engeller",
+      "mutasyon": "yol anahtari normalize/casefold edilmeden karsilastirildi",
+      "fail_rc": 1,
+      "fail_test_sayisi": "36/37",
+      "fail_satiri": "yol cakismasi commit engeller FAIL harf: commit rc=0 · SIR-KAPISI PASS — canli DSN/token/anahtar yok",
+      "fail_satirlari": [
+        "yol cakismasi commit engeller FAIL harf: commit rc=0 · SIR-KAPISI PASS — canli DSN/token/anahtar yok"
+      ],
+      "pass_rc": 0,
+      "pass_test_sayisi": "37/37",
+      "pass_satiri": "yol cakismasi commit engeller PASS commit engellendi: harf + NFC/NFD · rename gecti · push engelledi"
     }
   ]
 }
