@@ -1,5 +1,5 @@
 {
-  "commit": "aaffeb11f2c18177e13375a18917360b87a81392",
+  "commit": "1913cdc1d599496d1d888b256152d51b8af80b8b",
   "file_count": 335,
   "files": [
     {
@@ -23,8 +23,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "7419fe22a971774c5bada3a5087d0bdd9896b320dae62f137957529c3c15e18e",
-      "size": 26338
+      "sha256": "02fcfdd315586e4e8fc1dd25f134058a4271578680c4532d3a4063f4b9a6b456",
+      "size": 26391
     },
     {
       "mode": "100644",
@@ -1205,8 +1205,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "70d75469584d89a62b6e27517df4b471fc4573c313f476a8e4544a28b9cdd90e",
-      "size": 15450
+      "sha256": "2f36bfdb63794cca7058877e0ec3e879afdac3048bd343c8f23b1893dc4a53f2",
+      "size": 15413
     },
     {
       "mode": "100644",
@@ -2009,11 +2009,11 @@
     {
       "mode": "100644",
       "path": "tools/yol_cakismasi_selftest.py",
-      "sha256": "f36389215588898d3d2fde994788f855ac2b261c0a0afa18cb7a569cca516d12",
-      "size": 5668
+      "sha256": "a2e054b9a17b6bbab2813263e00e80ac95935c8cc68311b95927c13982b1677e",
+      "size": 8081
     }
   ],
-  "generated_at": "2026-12-21T14:43:17Z",
+  "generated_at": "2026-12-21T14:57:25Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -2032,6 +2032,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "7fcbb44d16bc4825d7ffe3c70fce520c3403ccc0",
-  "tree_sha256": "e9c75d50599ce7938e92b30de73c96586e076156f902c28c2ca9c6e0ffd0fbdb"
+  "tree": "26050cdb74e5dce10b9a471626aa065596fe3a21",
+  "tree_sha256": "f14ea5e0b6d8833a2ff3bc18240682fd6f797fce396f4fc018a9730ca7583ccf"
 }
