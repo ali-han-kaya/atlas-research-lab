@@ -64,7 +64,8 @@ jobs:
 
       # NFC/casefold yol cakismasi: ayni gorunen iki yol macOS'ta tek dosyaya
       # duser, case-sensitive sistemde agaci kirletir. Bugunku 3 cift regresyonu
-      # da bu adimda kosar; make dogrula ve dogrula-ci ayni hedefi on kosul yapar.
+      # da bu adimda kosar; make dogrula ayni hedefi on kosul yapar, CI bu adimi
+      # acikca kosar (boylece ayni is iki kez kosmaz).
       - name: NFC/casefold yol cakismasi (git ls-tree)
         run: make yol-cakismasi yol-cakismasi-selftest
 

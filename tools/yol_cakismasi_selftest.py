@@ -7,11 +7,11 @@ Bugun (21.12.2026) bildirilen uc gercek cifti tek bir git agacinda kurar:
   - KOMUT_TOOLKIT_v4/yahudikaynaklar/Şekina (...).md (NFC/NFD)
   - KOMUT_TOOLKIT_v4/yahudikaynaklar/Şekina_ (...).pdf (NFC/NFD)
 Aracin bu uc cifti (6 yol, 3 grup) yakaladigini, temiz agacta sustugunu,
-yalniz harf farkini da yakaladigini ve olculemeyen rev'de fail-closed
-kaldigini olcer.
+yalniz harf farkini da yakaladigini, olculemeyen rev ve bozuk UTF-8 yolunda
+fail-closed kaldigini ve Make/CI baglantisinin durdugunu olcer.
 
 Kullanim: python3 tools/yol_cakismasi_selftest.py
-CIKIS: 0 = 4/4 gecti · 1 = en az bir vaka kirmizi
+CIKIS: 0 = 6/6 gecti · 1 = en az bir vaka kirmizi
 """
 import os
 import shutil
@@ -124,6 +124,55 @@ def _vaka_hata(tmp):
     return None
 
 
+def _vaka_utf8_bozuk(tmp):
+    depo = tmp / 'utf8'
+    depo.mkdir()
+    ortam = dict(os.environ, GIT_TERMINAL_PROMPT='0',
+                 GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
+    r = subprocess.run(['git', 'init', '-q'], cwd=str(depo),
+                       capture_output=True, env=ortam)
+    if r.returncode != 0:
+        return 'git init basarisiz'
+    r = subprocess.run(['git', 'hash-object', '-w', '--stdin'],
+                       input=b'x\n', cwd=str(depo), capture_output=True,
+                       env=ortam)
+    if r.returncode != 0:
+        return 'blob yazilamadi'
+    blob = r.stdout.strip().decode('ascii')
+    # POSIX argv fsencode + surrogateescape: ham 0xff bayti korunur.
+    r = subprocess.run(['git', 'update-index', '--add', '--cacheinfo',
+                        '100644', blob, 'bozuk-\udcff.md'],
+                       cwd=str(depo), capture_output=True, env=ortam)
+    if r.returncode != 0:
+        return 'bozuk UTF-8 fiksturu kurulamadi: %s' % (
+            r.stderr.decode('utf-8', 'replace').strip()[:160])
+    r = subprocess.run(['git', 'write-tree'], cwd=str(depo),
+                       capture_output=True, env=ortam)
+    if r.returncode != 0:
+        return 'write-tree basarisiz'
+    agac = r.stdout.strip().decode('ascii')
+    rc, cikti = _calistir(depo, '--rev', agac)
+    if rc != 2 or 'YOL-CAKISMASI HATA' not in cikti:
+        return 'bozuk UTF-8 fail-closed degil: rc=%d · %s' % (
+            rc, cikti.strip()[:200])
+    return None
+
+
+def _vaka_baglanti(tmp):
+    makefile = (KOK / 'Makefile').read_text(encoding='utf-8')
+    dogrula = [s for s in makefile.splitlines() if s.startswith('dogrula:')]
+    if not dogrula or 'yol-cakismasi' not in dogrula[0] \
+            or 'yol-cakismasi-selftest' not in dogrula[0]:
+        return 'make dogrula on kosulu yol-cakismasi hedeflerini icermiyor'
+    if 'tools/yol_cakismasi.py' not in makefile \
+            or 'tools/yol_cakismasi_selftest.py' not in makefile:
+        return 'Makefile arac/test yollarini icermiyor'
+    wf = (KOK / '.github/workflows/dogrula.yml').read_text(encoding='utf-8')
+    if 'run: make yol-cakismasi yol-cakismasi-selftest' not in wf:
+        return 'CI adimi make yol-cakismasi hedeflerini cagirmiyor'
+    return None
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='yol_cakismasi_'))
     vakalar = [
@@ -131,6 +180,8 @@ def main():
         ('temiz agac', _vaka_temiz),
         ('harf/casefold cifti', _vaka_harf),
         ('olculemeyen rev', _vaka_hata),
+        ('bozuk UTF-8 yolu', _vaka_utf8_bozuk),
+        ('make/CI baglantisi', _vaka_baglanti),
     ]
     gecen = 0
     try:

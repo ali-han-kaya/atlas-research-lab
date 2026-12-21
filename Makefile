@@ -85,7 +85,7 @@ yardim:
 dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest sir-gecmis kanit-negatif yol-cakismasi yol-cakismasi-selftest
 	@$(PY) tools/dogrula.py
 
-dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest dokuman-sozlesmesi sir-gecmis yol-cakismasi yol-cakismasi-selftest
+dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest dokuman-sozlesmesi sir-gecmis
 	@$(PY) tools/dogrula.py --ci
 
 # Katalog oz-testlerinden de once kosar; eksik modul varsa kapilar baslamaz.
