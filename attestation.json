@@ -1,7 +1,13 @@
 {
-  "commit": "bc385aae1374f43e2d74be53e168992a1e677c83",
-  "file_count": 327,
+  "commit": "bf74f17b9d4c5156011a98d97826719466cb39bf",
+  "file_count": 333,
   "files": [
+    {
+      "mode": "100755",
+      "path": ".githooks/commit-msg",
+      "sha256": "909345f84948517dc899ded46ee541ef6ff7cae0cff2782e6a8a0a735a8be0b7",
+      "size": 129
+    },
     {
       "mode": "100755",
       "path": ".githooks/pre-commit",
@@ -17,8 +23,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "b4af324fca7a16427b83ee5af8e3d27ab47a41816b6805934473658313dedf32",
-      "size": 25246
+      "sha256": "c51bb532b3ca5fe349bef50bd1f68f67afc3d37c44bc5d4955d2cedb2b73ff26",
+      "size": 26012
     },
     {
       "mode": "100644",
@@ -1079,7 +1085,7 @@
     {
       "mode": "100644",
       "path": "KOMUT_TOOLKIT_v4/ARACLAR/SHA256SUMS.txt",
-      "sha256": "d39309eb156f7d2348c2bb91b7404a056dfb72f2a1ed9434e58c8e6aac55c509",
+      "sha256": "65bc215aa461bb513abea6413e822c483dc79b2d8afbc38531ffddd5f87acfa8",
       "size": 2902
     },
     {
@@ -1199,8 +1205,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "0287cb0f69aee3a6b34820ce114345f24bf06b522213fb47f5ba7f0c5d242213",
-      "size": 14007
+      "sha256": "b0464f642429629f8687d8eb5664261ad28405efac2968b193b763843ce2f96e",
+      "size": 15060
     },
     {
       "mode": "100644",
@@ -1295,7 +1301,7 @@
     {
       "mode": "100644",
       "path": "docs/BORC.md",
-      "sha256": "07c892fdc218a8a2a13ece5e7ab26f0fda18966ab38eb5288cf3aec905367cf9",
+      "sha256": "6fa0d6b0e2c9a6c0429bbe610d9bc8e4b1b49c8030d9e47b145c51a98381e044",
       "size": 3545
     },
     {
@@ -1343,8 +1349,8 @@
     {
       "mode": "100644",
       "path": "docs/DEVIR-2026-11-22-1923.md",
-      "sha256": "da863114ecb4526a30a5f742f4bc72578f4ebd1d3c23101adb5df859133127ce",
-      "size": 8496
+      "sha256": "f77e6b5497dcc0d114b9b3ceb8b4b6590826553c2bef0be8a9e256f3e9cb94cc",
+      "size": 12202
     },
     {
       "mode": "100644",
@@ -1373,7 +1379,7 @@
     {
       "mode": "100644",
       "path": "docs/EN/QUICKSTART.md",
-      "sha256": "a6980de1b5cb6a09adc0c10c200fe57e67d0dfde66b17c59ecb7510e1a58980c",
+      "sha256": "34054e3b6e946fbdba8ddb6dd36c17399167a2e25d45a313f4e2f313e43b95f6",
       "size": 15484
     },
     {
@@ -1565,8 +1571,8 @@
     {
       "mode": "100755",
       "path": "scripts/kur_hooks.sh",
-      "sha256": "792cf812d0c725137913008c38be2c902d630d6d23d605c0464e77de5a2d250d",
-      "size": 358
+      "sha256": "8a238c7c7d2046cf093365ff341fe8b883f947167fcc4a32790d43c006530543",
+      "size": 400
     },
     {
       "mode": "100755",
@@ -1601,8 +1607,8 @@
     {
       "mode": "100644",
       "path": "tools/dogrula.py",
-      "sha256": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
-      "size": 52596
+      "sha256": "c6760053bc27b6ae98f43b66683053de4b1216bbfdd5fdfe04e17e2a20b09a2a",
+      "size": 51949
     },
     {
       "mode": "100644",
@@ -1643,7 +1649,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_defteri.json",
-      "sha256": "d8f1d0033085f2f69ed9cbca9c4ff725e799b944d36c00455a39e3ed8affeeb4",
+      "sha256": "6d9c78ea9e5b7cbc955127422829a1b951abe4ee2bedc3f5f064e35956f442c8",
       "size": 52162
     },
     {
@@ -1655,7 +1661,7 @@
     {
       "mode": "100644",
       "path": "tools/iddia_olcum.json",
-      "sha256": "f3e78a5e73164ffb7f624e13e2d62112dd33f5477a1b93444c32cae09da276d3",
+      "sha256": "6dab63b79bc7d7f9055018af55e37ed3f04b68c3c9cfe78e126897c2766f8ca1",
       "size": 18750
     },
     {
@@ -1853,8 +1859,8 @@
     {
       "mode": "100644",
       "path": "tools/olgu1_negatif.py",
-      "sha256": "1559da7c671571cfa8f46afa064f856a407c706c674fe58a8b3375ca801ffb6b",
-      "size": 13896
+      "sha256": "f3ee07450ff53d8670821ba9418a0279e95749158b470e7c3a196c001c381114",
+      "size": 13899
     },
     {
       "mode": "100644",
@@ -1876,39 +1882,69 @@
     },
     {
       "mode": "100644",
+      "path": "tools/sir_desenleri.py",
+      "sha256": "88ab1917f0329fd19958fe97888817281cd25b0f08fbfcc1f52b249eb8ac15b6",
+      "size": 1661
+    },
+    {
+      "mode": "100644",
+      "path": "tools/sir_desenleri_selftest.py",
+      "sha256": "c6f1c74b024f50a7d67b5abfb2272ec702020d7ece37593fb42c2987a99676a1",
+      "size": 8461
+    },
+    {
+      "mode": "100644",
+      "path": "tools/sir_gecmis.py",
+      "sha256": "db1b2b8fed5499c16cd905bd3378bdfa0bab6e47f77052a29b805d029cfb501e",
+      "size": 6534
+    },
+    {
+      "mode": "100644",
       "path": "tools/sir_gecmis_selftest.py",
       "sha256": "b748c186dcd0cacf05f82755bff02f21551c1b55166b23a2917d2b5639c7d183",
       "size": 10409
     },
     {
+      "mode": "100644",
+      "path": "tools/sir_gecmis_taban.json",
+      "sha256": "fbb5fb4f764229ba3382839ec8ce6fb7c304b3d08e7b311f455d6a0b95c98201",
+      "size": 381
+    },
+    {
+      "mode": "100644",
+      "path": "tools/sir_gecmis_taban_selftest.py",
+      "sha256": "d6d597cfb455b3e3a8bfb5fae75d5505cd960ddcb65f90221dc79f27dcbb3066",
+      "size": 10986
+    },
+    {
       "mode": "100755",
       "path": "tools/sir_kapisi.py",
-      "sha256": "cae55f145ba5faf877b2c952ce22a84aaf527e66997b62615c3cc142576c9f1b",
-      "size": 11357
+      "sha256": "8bb06b677a9917b101bc5da97cb54b3ec0169fbd5ba820e1b01b1dfb5ffcb57b",
+      "size": 26814
     },
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_mutasyon.py",
-      "sha256": "b1aa55cecac1c3ab6afdeaa915dc326b7efe1e18ca63c15ec5ca6c179c4cc231",
-      "size": 16507
+      "sha256": "7e4d1b18c333ada7b48c2f2e46f08ad528722ed23638b235c1843ff2598c4042",
+      "size": 21716
     },
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_mutasyon_kaniti.json",
-      "sha256": "b41856e772ec0b983ae1df73b6386a92d5757c5ac7965140ade03b3d9814c0a3",
-      "size": 3590
+      "sha256": "05084039883d493de8a53769d0321fcc1fd511a0109f24a4f164b59bfa9d6535",
+      "size": 10235
     },
     {
       "mode": "100644",
       "path": "tools/sir_kapisi_selftest.py",
-      "sha256": "ab84ccb226ae617e89547e7e2f6564cf2a69c96bca04c3a8a7e1f7db7fd75554",
-      "size": 21412
+      "sha256": "ca39c53690e330eac52118480aadde45dd7450b12e2d81953e84286f6270952f",
+      "size": 47868
     },
     {
       "mode": "100644",
       "path": "tools/sir_kenar_mutasyon.py",
-      "sha256": "fc8216f9be314edc5db3d7723ef28fd79bc2716975921775d1a25c38d2233ae1",
-      "size": 3635
+      "sha256": "a6409a91f947d88c2546edaae4edfb10e6207257cbfe6c3a2d202ca58bf638ca",
+      "size": 4398
     },
     {
       "mode": "100644",
@@ -1931,14 +1967,14 @@
     {
       "mode": "100644",
       "path": "tools/yayin_kapisi.py",
-      "sha256": "247fe42b79b3f26843b89d4abc929c6194ca3a221ac7e2977c6ef84b641269c6",
-      "size": 17784
+      "sha256": "5f41481ee965e3fd831a915fdcf3c28b3d4f36508835b21c8632823b3ca15849",
+      "size": 17212
     },
     {
       "mode": "100644",
       "path": "tools/yayin_manifest.json",
-      "sha256": "14ceb372656b21685a382d0d9d87e8eeea82db56031053f59761e6bfc4c9cb1b",
-      "size": 15101
+      "sha256": "02ca703964e7f3e308be2b5a0cc0bc618c8f0c433386cb1e9465c06b1c8a1387",
+      "size": 15337
     },
     {
       "mode": "100644",
@@ -1955,17 +1991,17 @@
     {
       "mode": "100644",
       "path": "tools/yayinla.py",
-      "sha256": "4de4d952835bbef54e698aaba9c66643e8e912485e963e5d8f99ef76e6844f13",
-      "size": 19896
+      "sha256": "6fbccf1ddfbe9d00f79d89515c700b5c47bde1705c433a2f18aa3771035f3d0e",
+      "size": 19445
     },
     {
       "mode": "100644",
       "path": "tools/yayinla_selftest.py",
-      "sha256": "2e911a7cf9f66e82434008b802fa3fc57c6e7e344e3268e187b2526fa5b15e48",
-      "size": 8252
+      "sha256": "8e5d79c7b69a4457ea6451aa06c6793600a9626fb8b98547b7be7e9b46e14cd5",
+      "size": 8358
     }
   ],
-  "generated_at": "2026-12-14T04:19:23Z",
+  "generated_at": "2026-12-21T13:33:36Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1984,6 +2020,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "14a603cb9f09dd9f4c60894df36db2f95cdabc63",
-  "tree_sha256": "dc3c07cd6aa0644773121643e0e88181c758d693919713fd211a83131a9a0cef"
+  "tree": "46dbd565666e01f1730b8290458ce38c74ea6e35",
+  "tree_sha256": "8ecc0d8024116ada533932bc19da5a077a0e2e17804a51df148c3cccd3a2e585"
 }
