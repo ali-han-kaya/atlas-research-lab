@@ -1,6 +1,6 @@
 {
-  "commit": "a2146478555c3c9141637e2b2616c01d35f25079",
-  "file_count": 333,
+  "commit": "aaffeb11f2c18177e13375a18917360b87a81392",
+  "file_count": 335,
   "files": [
     {
       "mode": "100755",
@@ -23,8 +23,8 @@
     {
       "mode": "100644",
       "path": ".github/workflows/dogrula.yml",
-      "sha256": "63f1291eeb350a9a49b3a5ca9aae305d096aaa2616f4ecc90d92f9d8a9fc4cbc",
-      "size": 25985
+      "sha256": "7419fe22a971774c5bada3a5087d0bdd9896b320dae62f137957529c3c15e18e",
+      "size": 26338
     },
     {
       "mode": "100644",
@@ -1205,8 +1205,8 @@
     {
       "mode": "100644",
       "path": "Makefile",
-      "sha256": "b0464f642429629f8687d8eb5664261ad28405efac2968b193b763843ce2f96e",
-      "size": 15060
+      "sha256": "70d75469584d89a62b6e27517df4b471fc4573c313f476a8e4544a28b9cdd90e",
+      "size": 15450
     },
     {
       "mode": "100644",
@@ -1973,8 +1973,8 @@
     {
       "mode": "100644",
       "path": "tools/yayin_manifest.json",
-      "sha256": "02ca703964e7f3e308be2b5a0cc0bc618c8f0c433386cb1e9465c06b1c8a1387",
-      "size": 15337
+      "sha256": "e94a757dacd2c2b82587e0f4be1f4ae677a4331a192a1ab6d014616a2c35a2c9",
+      "size": 15406
     },
     {
       "mode": "100644",
@@ -1999,9 +1999,21 @@
       "path": "tools/yayinla_selftest.py",
       "sha256": "8e5d79c7b69a4457ea6451aa06c6793600a9626fb8b98547b7be7e9b46e14cd5",
       "size": 8358
+    },
+    {
+      "mode": "100644",
+      "path": "tools/yol_cakismasi.py",
+      "sha256": "97aae3a86c750902cd3b48f0a69da302bb3677bf333187f831fb8c9e9e8bb492",
+      "size": 3115
+    },
+    {
+      "mode": "100644",
+      "path": "tools/yol_cakismasi_selftest.py",
+      "sha256": "f36389215588898d3d2fde994788f855ac2b261c0a0afa18cb7a569cca516d12",
+      "size": 5668
     }
   ],
-  "generated_at": "2026-12-21T13:49:38Z",
+  "generated_at": "2026-12-21T14:43:17Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -2020,6 +2032,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "ee557f4b5a0d24c74f7b5b3e16fd64495146b82f",
-  "tree_sha256": "d965a26daad20678c9259e9a87199206391bfddc587af64d633d772a32e2592a"
+  "tree": "7fcbb44d16bc4825d7ffe3c70fce520c3403ccc0",
+  "tree_sha256": "e9c75d50599ce7938e92b30de73c96586e076156f902c28c2ca9c6e0ffd0fbdb"
 }
