@@ -24,9 +24,9 @@ Temiz taban kiriksa negatif kontrole gecilmez: bozuk kopyada alinan kirmizi
 kanit sayilmaz.
 
 Kullanim: python3 tools/olgu1_negatif.py
-Ozel agacta public-only isaretlerinin hicbiri yoksa batarya ATLANDI (rc=0);
+Yerel agacta public-only isaretlerinin hicbiri yoksa batarya ATLANDI (rc=0);
 public kaniti olmayan bir agacta negatif kontrol kurulumu anlamsizdir.
-CIKIS: 0 = yedi sozlesme de tuttu (sekiz kontrol) veya ozel agacta atlandi ·
+CIKIS: 0 = yedi sozlesme de tuttu (sekiz kontrol) veya yerel agacta atlandi ·
        1 = sapma veya kurulum hatasi
 """
 import hashlib
@@ -293,7 +293,7 @@ def senaryo(gecici, head, bekle):
 
 def main():
     if not atlas_profil.kamu_agaci(KOK):
-        print("OLG-1 NEGATIF KONTROL: ATLANDI — ozel agac (public-only batarya)")
+        print("OLG-1 NEGATIF KONTROL: ATLANDI — yerel agac (public-only batarya)")
         return 0
 
     hatalar = []
