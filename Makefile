@@ -4,7 +4,7 @@ PY_AUDIT ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo $(
 # `make iddia IDD=IDD-48` tek iddia izi; ARGS ile tam iddia bayraklari gecirilebilir.
 IDDIA_ARGS ?= $(if $(IDD),--iz $(IDD),)
 
-.PHONY: sir-desen-parite sir-gecmis-taban sir-gecmis-taban-yaz sir-gecmis-taban-selftest
+.PHONY: sir-desen-parite sir-gecmis-taban sir-gecmis-taban-yaz sir-gecmis-taban-selftest yol-cakismasi yol-cakismasi-selftest
 .PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-kenar-mutasyon sir-gecmis borc sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest backport-kontrol yayin-manifesti yayin-manifesti-dogrula katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
 
 yardim:
@@ -32,6 +32,8 @@ yardim:
 	@echo "make mutasyon-kisa  6 vakalik hizli duman seti (HATA/TERMINAL/BEKLENEN_BULGU)"
 	@echo "make sir-mutasyon  on iki sir kapisi kenarinin FAIL->PASS mutasyon kanitini dogrula"
 	@echo "make sir-desen-parite  sir_kapisi, dogrula ve yayinla ayni desen listesini kullaniyor mu"
+	@echo "make yol-cakismasi  git agacinda NFC/casefold yol cakismasi taramasi"
+	@echo "make yol-cakismasi-selftest  bugunku 3 cift dahil yol cakismasi regresyon testi"
 	@echo "make sir-kenar-mutasyon  dokuz kenar duzeltmesini 30/30 -> 29/30 gecici kopyada dogrula"
 	@echo "make sir-gecmis  tum git ref'lerini ve satir bolunmus sirlari fail-closed tara"
 	@echo "make sir-gecmis-selftest  gecmis/satir bolunme/sig klon negatif testleri"
@@ -80,10 +82,10 @@ yardim:
 
 
 # Eksik Python modulu kapilardan once, tek ve net bir kurulum hukmune
-dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest sir-gecmis kanit-negatif
+dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest sir-gecmis kanit-negatif yol-cakismasi yol-cakismasi-selftest
 	@$(PY) tools/dogrula.py
 
-dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest dokuman-sozlesmesi sir-gecmis
+dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest dokuman-sozlesmesi sir-gecmis yol-cakismasi yol-cakismasi-selftest
 	@$(PY) tools/dogrula.py --ci
 
 # Katalog oz-testlerinden de once kosar; eksik modul varsa kapilar baslamaz.
@@ -164,6 +166,12 @@ sir-kenar-mutasyon:
 
 sir-desen-parite:
 	@$(PY) tools/sir_desenleri_selftest.py
+
+yol-cakismasi:
+	@$(PY) tools/yol_cakismasi.py
+
+yol-cakismasi-selftest:
+	@$(PY) tools/yol_cakismasi_selftest.py
 
 sir-gecmis:
 	@$(PY) KOD_SABLONLAR/scripts/secret_scan.py --git-gecmis

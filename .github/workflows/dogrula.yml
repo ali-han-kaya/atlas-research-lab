@@ -62,6 +62,12 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all)"
           python3 KOD_SABLONLAR/scripts/secret_scan.py --tum
 
+      # NFC/casefold yol cakismasi: ayni gorunen iki yol macOS'ta tek dosyaya
+      # duser, case-sensitive sistemde agaci kirletir. Bugunku 3 cift regresyonu
+      # da bu adimda kosar; make dogrula ve dogrula-ci ayni hedefi on kosul yapar.
+      - name: NFC/casefold yol cakismasi (git ls-tree)
+        run: make yol-cakismasi yol-cakismasi-selftest
+
       # Git gecmisi ayri bir saldiri yuzeyidir: calisma agacindan silinen bir
       # sir eski commit/blob'larda kalabilir. Bolunmus satir ve kisisel e-posta
       # negatiflerini once ayri adimda olc; gercek gecmis taramasi dogrula-ci'nin

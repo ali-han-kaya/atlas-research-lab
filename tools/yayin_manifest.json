@@ -334,7 +334,9 @@
     "tools/yayin_manifesti.py",
     "tools/yayin_manifesti_dogrula.py",
     "tools/yayinla.py",
-    "tools/yayinla_selftest.py"
+    "tools/yayinla_selftest.py",
+    "tools/yol_cakismasi.py",
+    "tools/yol_cakismasi_selftest.py"
   ],
   "schema": "ATLAS-YAYIN/v1",
   "yasak_uzantilar": [
