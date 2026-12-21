@@ -1,0 +1,18 @@
+{
+  "commit": "bc385aae1374f43e2d74be53e168992a1e677c83",
+  "commit_sayisi": 792,
+  "ilk_commit": "5d2106be103e00cfb9393e4280c0c3814d951d1e",
+  "kurallar": {
+    "aws": 0,
+    "canli-dsn": 0,
+    "github": 0,
+    "google": 0,
+    "ikili-atlandi": 1,
+    "neon-token": 0,
+    "openai": 0,
+    "private-key": 0,
+    "slack": 0
+  },
+  "schema": "ATLAS-SIR-GECMIS/v1",
+  "toplam": 0
+}

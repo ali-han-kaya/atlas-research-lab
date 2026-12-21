@@ -86,6 +86,8 @@ def hedef(tmp, satirlar=None, kayitlar=None, manifest=None, dosyalar=None):
     lab = Path(tmp) / "lab"
     (kok / "tools").mkdir(parents=True)
     shutil.copy2(ARAC, kok / "tools" / "yayinla.py")
+    shutil.copy2(KOK / "tools" / "sir_desenleri.py",
+                 kok / "tools" / "sir_desenleri.py")
     _json_yaz(kok / "tools" / "yayin_manifest.json", {
         "schema": "ATLAS-YAYIN/v1",
         "yasak_yollar": ["yasak/"],

@@ -4,6 +4,7 @@ PY_AUDIT ?= $(shell test -x .venv/bin/python && echo .venv/bin/python || echo $(
 # `make iddia IDD=IDD-48` tek iddia izi; ARGS ile tam iddia bayraklari gecirilebilir.
 IDDIA_ARGS ?= $(if $(IDD),--iz $(IDD),)
 
+.PHONY: sir-desen-parite sir-gecmis-taban sir-gecmis-taban-yaz sir-gecmis-taban-selftest
 .PHONY: dogrula dogrula-ci bagimlilik-kontrol kanit kanit-yaz proof dokuman-sozlesmesi kanit-dogrula kanit-paket-dogrula kanit-paket-selftest makbuz makbuz-dogrula makbuz-selftest kanit-negatif olgu-negatif durum-yaz durum-kontrol durum-selftest mutasyon mutasyon-anlatim mutasyon-anlatim-selftest mutasyon-kisa sir-mutasyon sir-kenar-mutasyon sir-gecmis borc sir-gecmis-selftest oztest-mutasyon oztest-mutasyon-yaz oztest demo demo-selftest temiz-teslim taze-klon fresh-clone kapsam kapsam-yaz kapsam-selftest kapi-sozlesme-test model-kimlik kamu-lint kamu-selftest kamu-arama kamu-arama-selftest yayin-kapisi yayinla-selftest backport-kontrol yayin-manifesti yayin-manifesti-dogrula katalog-kontrol katalog-yenile bedava-kontrol katalog-selftest ci-katalog-denetim katalog-kayit-dogrula katalog-kayit-selftest iddia iddia-iz iddia-hizli iddia-ag iddia-yaz iddia-selftest iddia-entegrasyon-selftest guvenlik kur yayinla yardim
 
 yardim:
@@ -29,10 +30,14 @@ yardim:
 	@echo "make mutasyon-anlatim  katalogdan 109/91/18 ve guncel sayilari turet; README/docs/iddia ile karsilastir"
 	@echo "make mutasyon-anlatim-selftest  anlatim kapisinin pozitif + negatif vakalari"
 	@echo "make mutasyon-kisa  6 vakalik hizli duman seti (HATA/TERMINAL/BEKLENEN_BULGU)"
-	@echo "make sir-mutasyon  dort sir kapisi kenarinin FAIL->PASS mutasyon kanitini dogrula"
-	@echo "make sir-kenar-mutasyon  dort kenar duzeltmesini 17 vakalik sette 17/17 -> 16/17 gecici kopyada dogrula"
+	@echo "make sir-mutasyon  on iki sir kapisi kenarinin FAIL->PASS mutasyon kanitini dogrula"
+	@echo "make sir-desen-parite  sir_kapisi, dogrula ve yayinla ayni desen listesini kullaniyor mu"
+	@echo "make sir-kenar-mutasyon  dokuz kenar duzeltmesini 30/30 -> 29/30 gecici kopyada dogrula"
 	@echo "make sir-gecmis  tum git ref'lerini ve satir bolunmus sirlari fail-closed tara"
 	@echo "make sir-gecmis-selftest  gecmis/satir bolunme/sig klon negatif testleri"
+	@echo "make sir-gecmis-taban  ilk commit..HEAD tam gecmisi kural bazinda tabanla karsilastir (haftalik)"
+	@echo "make sir-gecmis-taban-yaz  tam gecmis tabanini elle yenile"
+	@echo "make sir-gecmis-taban-selftest  taban artisi ve pre-push onbellek negatif testleri"
 	@echo "make oztest-mutasyon  hedef kapi bozulunca ilgili oz-testin PASS->FAIL oldugunu olc; bos govdeli testleri tara"
 	@echo "make demo      ince sarmalayici: ./demo (kod ayrimi icin ./demo; make her hatada 2 doner)"
 	@echo "make demo-selftest  demo 0/1/2 sozlesmesini gecici fiksturlerle sinar"
@@ -75,10 +80,10 @@ yardim:
 
 
 # Eksik Python modulu kapilardan once, tek ve net bir kurulum hukmune
-dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-gecmis kanit-negatif
+dogrula: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest sir-gecmis kanit-negatif
 	@$(PY) tools/dogrula.py
 
-dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim dokuman-sozlesmesi sir-gecmis
+dogrula-ci: bagimlilik-kontrol katalog-selftest ci-katalog-denetim sir-desen-parite sir-gecmis-taban-selftest dokuman-sozlesmesi sir-gecmis
 	@$(PY) tools/dogrula.py --ci
 
 # Katalog oz-testlerinden de once kosar; eksik modul varsa kapilar baslamaz.
@@ -157,11 +162,25 @@ sir-mutasyon:
 sir-kenar-mutasyon:
 	@$(PY) tools/sir_kenar_mutasyon.py
 
+sir-desen-parite:
+	@$(PY) tools/sir_desenleri_selftest.py
+
 sir-gecmis:
 	@$(PY) KOD_SABLONLAR/scripts/secret_scan.py --git-gecmis
 
 sir-gecmis-selftest:
 	@$(PY) tools/sir_gecmis_selftest.py
+
+# Ilk commit..HEAD tam gecmisi; yalniz kural sayilari tabanla karsilastirilir.
+# Haftalik CI isi; pre-push ayni tabani eski gecmis onbellegi olarak okur.
+sir-gecmis-taban:
+	@$(PY) tools/sir_gecmis.py --kontrol --aralik "$$(git rev-list --max-parents=0 HEAD | tail -1)..HEAD"
+
+sir-gecmis-taban-yaz:
+	@$(PY) tools/sir_gecmis.py --yaz --aralik "$$(git rev-list --max-parents=0 HEAD | tail -1)..HEAD"
+
+sir-gecmis-taban-selftest:
+	@$(PY) tools/sir_gecmis_taban_selftest.py
 
 oztest-mutasyon:
 	@$(PY) tools/mutasyon_bataryasi.py --katalog-tutarlilik-oztest

@@ -655,11 +655,11 @@
     },
     {
       "id": "IDD-18",
-      "iddia": "H5 sir kapisi oz-testi 20/20",
+      "iddia": "H5 sir kapisi oz-testi 37/37",
       "kaynaklar": [
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 20/20 gecti"
+          "alinti": "  H5  sir kapisi oz-testi      PASS    SIR KAPISI OZ-TEST: 37/37 gecti"
         }
       ],
       "durum": "OLCULDU",
@@ -668,7 +668,7 @@
         "tools/dogrula.py",
         "--json"
       ],
-      "beklenen": "20/20",
+      "beklenen": "37/37",
       "kapi": {
         "kontrol": "H5"
       },
@@ -921,7 +921,7 @@
     },
     {
       "id": "IDD-26",
-      "iddia": "yayin plani 224 dosya; parite 0 yeni / 0 degisen / 0 silinen",
+      "iddia": "yayin plani 225 dosya; parite 0 yeni / 0 degisen / 0 silinen",
       "kaynaklar": [
         {
           "dosya": "README.tr.md",
@@ -929,7 +929,7 @@
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "planda=224 · yeni=0 · degisen=0 · ayni=224 · silinecek=0"
+          "alinti": "planda=225 · yeni=0 · degisen=0 · ayni=225 · silinecek=0"
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
@@ -941,11 +941,11 @@
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "part of the plan, so the 224-file count is deterministic."
+          "alinti": "part of the plan, so the 225-file count is deterministic."
         },
         {
           "dosya": "docs/EN/QUICKSTART.md",
-          "alinti": "**Approximate duration:** under a second (224 files hashed, no subprocesses)."
+          "alinti": "**Approximate duration:** under a second (225 files hashed, no subprocesses)."
         },
         {
           "dosya": "README.en.md",

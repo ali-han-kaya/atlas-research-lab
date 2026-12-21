@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""sir_kapisi_mutasyon.py — dort sır kapısı kenarının mutasyon kanıtı.
+"""sir_kapisi_mutasyon.py — on iki sır kapısı kenarının mutasyon kanıtı.
 
 NEDEN VAR
   Bir düzeltmenin gerçekten bir hatayı kapattığını göstermek için düzeltme
@@ -9,10 +9,10 @@ NEDEN VAR
   `tools/sir_kapisi_mutasyon_kaniti.json` içine yazar ve DEVIR'deki insan-okur
   bölümü aynı kayıttan üretir.
 
-  Kayıt süs değildir: `--kontrol` her koşuda dört mutasyonu yeniden uygular;
-  baseline 20/20'yi, H5-MUT-01'de iki merge testinin 18/20 FAIL çıktısını,
-  diğer üç vakada 19/20 FAIL çıktısını birebir arar; kaynak/test
-  SHA-256'larını ve sürümü denetler. CI'da `make sir-mutasyon` ile koşar.
+  Kayıt süs değildir: `--kontrol` her koşuda on iki mutasyonu yeniden uygular;
+  baseline 37/37'yi ve her mutasyonun beklenen FAIL test sayısını birebir
+  arar; kaynak/test SHA-256'larını ve sürümü denetler. CI'da `make
+  sir-mutasyon` ile koşar.
 
 HERMETİK ORTAM
   Geçici HOME ve `GIT_CONFIG_GLOBAL` kullanılır; global config'te
@@ -25,7 +25,7 @@ KULLANIM
   python3 tools/sir_kapisi_mutasyon.py --kontrol   # kaydı yeniden ölç ve doğrula
   python3 tools/sir_kapisi_mutasyon.py --yaz       # kaydı ve DEVIR bölümünü yenile
 
-CIKIS: 0 = dört vaka FAIL->PASS ve kayıt güncel · 1 = kanıt/kayıt uyuşmuyor
+CIKIS: 0 = on iki vaka FAIL->PASS ve kayıt güncel · 1 = kanıt/kayıt uyuşmuyor
 """
 import argparse
 import hashlib
@@ -47,7 +47,7 @@ SELFTEST = 'tools/sir_kapisi_selftest.py'
 SEMA = 'ATLAS-SIR-MUTASYON/v1'
 BASLANGIC = '<!-- SIR_MUTASYON_KANITI:BASLA -->'
 BITIS = '<!-- SIR_MUTASYON_KANITI:BITISI -->'
-BEKLENEN_TEST = 20
+BEKLENEN_TEST = 37
 BASLIK = 'SIR KAPISI OZ-TEST:'
 
 # Her vaka: (id, kenar, düzeltme, test adı, mutasyon açıklaması, dosya, eski, yeni)
@@ -68,12 +68,12 @@ VAKALAR = [
     {
         'id': 'H5-MUT-02',
         'kenar': 'rename',
-        'duzeltme': 'staged --diff-filter=ACMR -M',
+        'duzeltme': 'staged --diff-filter=ACMRTU -M',
         'test': 'rename staged canliyi yakalar',
-        'mutasyon': "staged filtresi ACMR -M yerine ACM yapildi",
+        'mutasyon': "staged filtresi ACMRTU -M yerine ACMTU yapildi",
         'dosya': KAPI,
-        'eski': "'--diff-filter=ACMR', '-M'",
-        'yeni': "'--diff-filter=ACM'",
+        'eski': "'--diff-filter=ACMRTU', '-M'",
+        'yeni': "'--diff-filter=ACMTU'",
     },
     {
         'id': 'H5-MUT-03',
@@ -95,6 +95,121 @@ VAKALAR = [
         'dosya': SELFTEST,
         'eski': "        _kimlik(depo)\n        _yaz(depo / 'new.md', CANLI + '\\n')",
         'yeni': "        _yaz(depo / 'new.md', CANLI + '\\n')",
+    },
+    {
+        'id': 'H5-MUT-05',
+        'kenar': 'git show olculemedi',
+        'duzeltme': 'git show rc!=0 -> rc=2',
+        'test': 'olculemedi show',
+        'mutasyon': "git show rc!=0 durumunda continue edildi",
+        'dosya': KAPI,
+        'eski': ("        if g.returncode != 0:\n"
+                 "            raise Olculemedi('commit okunamadi: %s' % sha[:8])\n"),
+        'yeni': ("        if g.returncode != 0:\n"
+                 "            continue\n"),
+    },
+    {
+        'id': 'H5-MUT-06',
+        'kenar': 'staged git diff olculemedi',
+        'duzeltme': 'git diff rc!=0 -> rc=2',
+        'test': 'olculemedi diff',
+        'mutasyon': "staged git diff rc'si yok sayildi",
+        'dosya': KAPI,
+        'eski': ("    if r.returncode != 0:\n"
+                 "        raise Olculemedi('staged liste okunamadi')\n"),
+        'yeni': "",
+    },
+    {
+        'id': 'H5-MUT-07',
+        'kenar': 'UTF-8 olculemedi',
+        'fail_sayisi': 4,  # UTF-8 + iki OKUNAMADI + karisik atlanan vakasi
+        'duzeltme': 'cozulemedi sayimi rc=2',
+        'test': 'olculemedi utf8',
+        'mutasyon': "UTF-8 cozulemeyen dosya sayimi yok sayildi",
+        'dosya': KAPI,
+        'eski': ("    if cozulemedi:\n"
+                 "        for yol, sebep in cozulemedi:\n"
+                 "            print('OKUNAMADI %s · %s' % (yol, sebep))\n"
+                 "        print('SIR-KAPISI OLCULEMEDI — %d dosya okunamadi/UTF-8 cozulemedi'\n"
+                 "              % len(cozulemedi))\n"
+                 "        return 2\n"),
+        'yeni': "",
+    },
+    {
+        'id': 'H5-MUT-08',
+        'kenar': 'binary push',
+        'duzeltme': 'binary diffte yeni blob taranir',
+        'test': 'binary push canliyi yakalar',
+        'fail_sayisi': 3,
+        'mutasyon': "binary diff algisi kaldirildi",
+        'dosya': KAPI,
+        'eski': ("            if (satir.startswith('Binary files ')\n"
+                 "                    or satir.startswith('GIT binary patch')):\n"
+                 "                binary = True\n"
+                 "                continue\n"),
+        'yeni': "",
+    },
+    {
+        'id': 'H5-MUT-09',
+        'kenar': 'eski gecmis olculemedi',
+        'duzeltme': 'eski gecmis yoksa rc=2',
+        'test': 'olculemedi eski',
+        'mutasyon': "eski gecmis uyarisi PASS'a dondu",
+        'dosya': KAPI,
+        'eski': ("    if eski is None:\n"
+                 "        print('SIR-KAPISI OLCULEMEDI — eski gecmis taranamadi')\n"
+                 "        return 2\n"),
+        'yeni': ("    if eski is None:\n"
+                 "        print('SIR-KAPISI UYARI: eski gecmis taranamadi · deger BASILMADI')\n"),
+    },
+    {
+        'id': 'H5-MUT-10',
+        'kenar': 'tum atlanan sessiz',
+        'fail_sayisi': 3,  # atlanan sayisi + staged + karisik vakasi
+        'duzeltme': 'atlanan dosya sayisi yazilir',
+        'test': 'tum atlanan sayilir',
+        'mutasyon': "atlanan dosya raporu kaldirildi",
+        'dosya': KAPI,
+        'eski': ("    if atlanan:\n"
+                 "        for yol, sebep in atlanan:\n"
+                 "            print('ATLANDI %s · %s' % (yol, sebep))\n"
+                 "        print('SIR-KAPISI: %d dosya taranmadi (ikili uzanti)'\n"
+                 "              % len(atlanan))\n"),
+        'yeni': "",
+    },
+    {
+        'id': 'H5-MUT-11',
+        'kenar': 'commit/tag mesaji',
+        'duzeltme': 'mesaj ayni satir ayristiricisiyla taranir',
+        'test': 'mesaj canliyi yakalar',
+        'mutasyon': "commit mesaji taramasi kaldirildi",
+        'dosya': KAPI,
+        'eski': ("        mesaj_g = subprocess.run(['git', 'show', '-s', '--format=%B', sha],\n"
+                 "                                 capture_output=True)\n"
+                 "        if mesaj_g.returncode != 0:\n"
+                 "            raise Olculemedi('commit mesaji okunamadi: %s' % sha[:8])\n"
+                 "        try:\n"
+                 "            mesaj = mesaj_g.stdout.decode('utf-8')\n"
+                 "        except UnicodeDecodeError:\n"
+                 "            raise Olculemedi('commit mesaji UTF-8 cozulemedi: %s' % sha[:8])\n"
+                 "        for _s, _y, no, kural, imza in tara(mesaj, '(commit mesaji)', fikstur):\n"
+                 "            bulgular.append((kisa, '(commit mesaji)', no, kural, imza))\n"),
+        'yeni': "",
+    },
+    {
+        'id': 'H5-MUT-12',
+        'kenar': 'yol cakismasi',
+        'duzeltme': 'NFC + casefold yol anahtari',
+        'test': 'yol cakismasi commit engeller',
+        'mutasyon': "yol anahtari normalize/casefold edilmeden karsilastirildi",
+        'dosya': KAPI,
+        'eski': ("def _yol_anahtari(yol):\n"
+                 "    \"\"\"Casefold + NFC anahtari: harf ve normalizasyon farkini esitler.\"\"\"\n"
+                 "    return unicodedata.normalize(\n"
+                 "        'NFC', unicodedata.normalize('NFC', yol).casefold())\n"),
+        'yeni': ("def _yol_anahtari(yol):\n"
+                 "    \"\"\"Casefold + NFC anahtari: harf ve normalizasyon farkini esitler.\"\"\"\n"
+                 "    return yol\n"),
     },
 ]
 
@@ -177,9 +292,11 @@ def _kopya(tmp):
     (tmp / 'home').mkdir()
     shutil.copy2(KOK / KAPI, tmp / KAPI)
     shutil.copy2(KOK / SELFTEST, tmp / SELFTEST)
+    shutil.copy2(KOK / 'tools' / 'sir_desenleri.py',
+                 tmp / 'tools' / 'sir_desenleri.py')
     shutil.copy2(KOK / 'tools' / 'yayin_kapisi.py',
                  tmp / 'tools' / 'yayin_kapisi.py')
-    for ad in ('pre-commit', 'pre-push'):
+    for ad in ('pre-commit', 'pre-push', 'commit-msg'):
         shutil.copy2(KOK / '.githooks' / ad, tmp / '.githooks' / ad)
     cfg = tmp / 'home' / '.gitconfig'
     yaz(cfg, '[user]\n\tuseConfigOnly = true\n')

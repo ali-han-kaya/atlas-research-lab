@@ -1,5 +1,5 @@
 {
-  "commit": "bedc643d1d14aba732f4061d6b224364520e7e2b",
+  "commit": "bc385aae1374f43e2d74be53e168992a1e677c83",
   "file_count": 327,
   "files": [
     {
@@ -1277,8 +1277,8 @@
     {
       "mode": "100644",
       "path": "SURUM.md",
-      "sha256": "ce9d1f304314d61ed6144d7b0cbba47ab8000a69665e73d322197a575b895143",
-      "size": 731285
+      "sha256": "502bf2f3bfe5b5b8811048d8de2647d299787b2eb4f9624680dbb22ec770c49b",
+      "size": 731311
     },
     {
       "mode": "100755",
@@ -1965,7 +1965,7 @@
       "size": 8252
     }
   ],
-  "generated_at": "2026-12-14T04:13:42Z",
+  "generated_at": "2026-12-14T04:19:23Z",
   "schema": "ATLAS-KANIT/v1",
   "scope": {
     "excludes": [
@@ -1984,6 +1984,6 @@
     "python": "3.9.6",
     "requirements_dev_sha256": "416a152db6b05442b571987ddcd01ceb743a95e548642deef14c659e67a2ab25"
   },
-  "tree": "e707b8f3db5a79bcd1772a9b9f0c9cfd213e6a9f",
-  "tree_sha256": "849e9fae245401e2723d02e86d119b45104d460304e2f8da0b75e9e9e645750b"
+  "tree": "14a603cb9f09dd9f4c60894df36db2f95cdabc63",
+  "tree_sha256": "dc3c07cd6aa0644773121643e0e88181c758d693919713fd211a83131a9a0cef"
 }

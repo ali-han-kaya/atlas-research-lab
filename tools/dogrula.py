@@ -73,6 +73,8 @@ from pathlib import Path
 
 import kapi_cikti
 
+from sir_desenleri import ANAHTAR, SIR_KALIPLARI
+
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HIZLI = '--hizli' in sys.argv
 CI = '--ci' in sys.argv
@@ -85,15 +87,6 @@ ATLA_DIZIN = {'.git', '__pycache__', 'node_modules', '.pytest_cache',
 ATLA_UZANTI = {'.pyc', '.pyo'}
 KURULUM_HATASI = False
 
-SIR_KALIPLARI = [
-    ('postgres-dsn', re.compile(r'postgres(?:ql)?://[^\s:/]+:[^\s@]+@')),
-    ('neon', re.compile(r'npg_[A-Za-z0-9]{8,}')),
-    ('openai', re.compile(r'sk-(?:proj-)?[A-Za-z0-9]{24,}')),
-    ('github', re.compile(r'ghp_[A-Za-z0-9]{30,}')),
-    ('aws', re.compile(r'AKIA[0-9A-Z]{16}')),
-    ('slack', re.compile(r'xox[bap]-[A-Za-z0-9-]{10,}')),
-    ('google', re.compile(r'AIza[0-9A-Za-z_-]{35}')),
-]
 # Kendi sir tarayicisinin test fiksturleri DESEN/DOSYA ile degil, tam satir
 # SHA-256'siyla susturulur. Manifest aracin kendi deposundadir; hedefin
 # getirdigi bir manifest otomatik okunmaz.
@@ -106,10 +99,6 @@ FIKSTUR_DOSYALARI = {
     'docs/OLCUM-02-CANLI-KOSU.md',
     'KOMUT_TOOLKIT_v4/ARACLAR/betikler/v4_selftest.py',
 }
-# Gercek PEM anahtarinin basligin ALTINDA uzun base64 govdesi vardir. Ornek
-# komutlarda gecen `-----BEGIN ... KEY-----\\nMII...` bu desene uymaz; ham grep
-# saymak yerine gercek bicimi ariyoruz.
-ANAHTAR = re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{64,}')
 
 # kid -> (izinli kimlikler, ciktida aranan ek kanit, gerekce)
 # T1 (OLG-1) artik attestation ile kosar; attestation arzasi CALISTIRILMADI

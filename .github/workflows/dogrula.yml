@@ -112,7 +112,7 @@ jobs:
 
       # H5 selftestinin global git kimligine sessizce bagli kalmadigini
       # her kosuda ayrica olc: bos HOME ve kapali global/system git config
-      # ile de 20/20 gecmeli. Test kendi gecici depolarina local kimlik
+      # ile de 37/37 gecmeli. Test kendi gecici depolarina local kimlik
       # yazar; bu adim o sozlesmeyi hermetik ortamda dogrular. `make
       # dogrula-ci`'den ONCE kosar; o adim dusse bile kanit gorunur kalir.
       - name: H5 selftest (hermetik git ortami)
@@ -598,6 +598,27 @@ jobs:
   # vermezse (rc=1) adim kirmizi olur. Manifest denetimi `dogrula`
   # isinde ayrica kosar; bu is yalniz yayin kapsami/aktarim listesi
   # uyusmazligini haftalik olarak olcer.
+  # Haftalik tam gecmis: --aralik yalniz oz-testte kaliyordu. Ilk commit..HEAD
+  # araligi gercek tarihcede taranir; kural sayilari tabanla karsilastirilir.
+  # Tabanda olmayan/artan bir kural kirmizi olur (deger basilmaz). Ayni taban
+  # pre-push'un eski gecmis onbellegidir; her push'ta tum tarihce taranmaz.
+  sir-gecmis-taban:
+    name: sir tam gecmis (haftalik)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ilk commit..HEAD tam gecmis taban kontrolu
+        run: make sir-gecmis-taban
+
   yayin-parite:
     name: yayin paritesi (haftalik)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

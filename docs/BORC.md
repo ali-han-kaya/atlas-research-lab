@@ -16,7 +16,7 @@ Her satir icin son inceleme tarihi ve inceleme omru birlikte tutulur. Son gecerl
 | ID | Durum | Iddia | Ilk kaynak | Gerekce | Son inceleme | Omur (gun) | Son gecerlilik |
 |---|---|---|---|---|---|---|---|
 | IDD-25 | AG | canli katalogda allowlist 9/9 gecerli | `README.tr.md` | models.dev canli katalogu; ag ister, varsayilan kosuda atlanir | 2026-11-27 | 30 | 2026-12-27 |
-| IDD-26 | OLCULMEDI | yayin plani 224 dosya; parite 0 yeni / 0 degisen / 0 silinen | `README.tr.md` | tools/yayinla.py --lab dis lab yolunu ister; public klonda yeniden uretilemez | 2026-11-27 | 90 | 2027-02-25 |
+| IDD-26 | OLCULMEDI | yayin plani 225 dosya; parite 0 yeni / 0 degisen / 0 silinen | `README.tr.md` | tools/yayinla.py --lab dis lab yolunu ister; public klonda yeniden uretilemez | 2026-11-27 | 90 | 2027-02-25 |
 | IDD-27 | BEYAN | make dogrula suresi 196 s | `README.tr.md` | 2026-11-24 macOS 27.2 arm64 Python 3.9.6 taze /tmp klonu olcumu; makineye bagli, kapida yeniden kosulmaz | 2026-11-24 | 90 | 2027-02-22 |
 | IDD-28 | BEYAN | make mutasyon suresi 169 s | `README.tr.md` | ayni makine ve /tmp klonunda 2026-11-24 olcumu; makineye bagli | 2026-11-24 | 90 | 2027-02-22 |
 | IDD-29 | BEYAN | ./demo suresi 1 s altinda | `README.tr.md` | ayni makine ve oturumda 2026-11-19 olcumu; makineye bagli | 2026-11-19 | 90 | 2027-02-17 |

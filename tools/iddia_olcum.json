@@ -1,6 +1,6 @@
 {
   "_aciklama": "Her OLCULDU iddiasinin son olculen HAM cikti satiri. tools/iddia.py bu satirin guncel komut ciktisinda birebir ayni olmasini ve beyanla tutmasini ister. girdi_haritasi olculen dosya/dizini onu kullanan IDD-* satirlarina baglar.",
-  "zaman": "2026-12-13T16:03:43Z",
+  "zaman": "2026-12-21T13:23:51Z",
   "girdi_haritasi": {
     "tools/dogrula.py": [
       "IDD-01",
@@ -334,11 +334,11 @@
         "--json"
       ],
       "rc": 0,
-      "ham": "dogrula H5 PASS 20/20",
-      "deger": "20/20",
+      "ham": "dogrula H5 PASS 37/37",
+      "deger": "37/37",
       "girdi_sha256": {
-        "tools/dogrula.py": "9bdfa2172cb5f6d74ec38c79e2232a4106ebb9568e979895235901c573b62bcb",
-        "tools/sir_kapisi_selftest.py": "f2a297e06e98237ae533d61d550eda4e35255e8b7cd24389107f46c761937b5d"
+        "tools/dogrula.py": "c6760053bc27b6ae98f43b66683053de4b1216bbfdd5fdfe04e17e2a20b09a2a",
+        "tools/sir_kapisi_selftest.py": "ca39c53690e330eac52118480aadde45dd7450b12e2d81953e84286f6270952f"
       }
     },
     "IDD-19": {

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Commit mesaji da sir taramasindan gecer; --staged mesaji gormez.
+python3 tools/sir_kapisi.py --mesaj "$1" || exit $?

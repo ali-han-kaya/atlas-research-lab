@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""sir_kenar_mutasyon.py — dort kenar duzeltmesinin 17/17 -> 16/17 kaniti.
+"""sir_kenar_mutasyon.py — dokuz kenar duzeltmesinin 30/30 -> 29/30 kaniti.
 
 NEDEN VAR
-  `make sir-mutasyon` tam 20 vakalik selftesti gecici kopyada kosar ve kanit
+  `make sir-mutasyon` tam 37 vakalik selftesti gecici kopyada kosar ve kanit
   JSON'u uretir. Bu hedef daha hizli ve daha dar bir sozlesmeyi her CI
-  kosusunda yeniden olcer: push vakalari haric 17 vaka. Dort kenar duzeltmesi
-  (merge, rename, ++, shallow kimlik) geri alininca ilgili vaka FAIL vermeli
-  (16/17), duzeltme varken 17/17 PASS vermelidir.
+  kosusunda yeniden olcer: push vakalari haric 30 vaka. Dokuz kenar duzeltmesi
+  (merge, rename, ++, shallow kimlik, git show/diff olculemedi, UTF-8 sayimi,
+  atlanan sayisi, yol cakismasi) geri alininca hedef vakalar FAIL vermeli,
+  duzeltme varken 30/30 PASS vermelidir. Binary blob, eski gecmis ve mesaj
+  mutasyonlari push/kanca testlerine bagli oldugu icin tam `make sir-mutasyon`
+  setinde kalir.
 
   Ana agac yalniz okunur. Her kosu `tempfile.mkdtemp` altinda taze bir kopya
   kurar; mutasyon o kopyada uygulanir ve kopya silinir. Betik basinda ve
@@ -16,7 +19,7 @@ NEDEN VAR
 KULLANIM
   python3 tools/sir_kenar_mutasyon.py
 
-CIKIS: 0 = taban 17/17 · dort mutasyon 16/17 · ana agac temiz
+CIKIS: 0 = taban 30/30 · dokuz mutasyon hedef vakayi FAIL eder · ana agac temiz
        1 = sayi, hedef vaka veya agac temizligi uyusmuyor
 """
 import os
@@ -40,8 +43,11 @@ from sir_kapisi_mutasyon import (  # noqa: E402 - arac ayni dizinden gelir
 )
 from sir_kapisi_selftest import PUSH_VAR  # noqa: E402 - vaka kumesi tek kaynak
 
+# Push testlerine bagli mutasyonlar (binary blob, eski gecmis) burada kosmaz.
+VAKALAR = [v for v in VAKALAR if v['test'] not in PUSH_VAR]
+
 SELFTEST = 'tools/sir_kapisi_selftest.py'
-BEKLENEN = 20 - len(PUSH_VAR)
+BEKLENEN = 37 - len(PUSH_VAR)
 
 
 def kos(tmp, env):
@@ -83,21 +89,28 @@ def main():
         ozet1 = _ozet(cikti1)
         fails = [s for s in _satirlari_ayikla(cikti1) if ' FAIL ' in s]
         fail_satiri = _satir(cikti1, vaka['test'])
-        if (rc1 != 1 or _test_sayisi(ozet1) != '%d/%d' % (BEKLENEN - 1, BEKLENEN)
-                or len(fails) != 1 or not fail_satiri
+        # H5-MUT-07 tum okuma hatalarini, H5-MUT-10 atlanan/okunamayan
+        # tum yolunu bozar; ilgili vakalar birlikte duser.
+        beklenen_fail = {'H5-MUT-07': 4, 'H5-MUT-10': 3}.get(vaka['id'], 1)
+        if (rc1 != 1
+                or _test_sayisi(ozet1) != '%d/%d' % (
+                    BEKLENEN - beklenen_fail, BEKLENEN)
+                or len(fails) != beklenen_fail or not fail_satiri
                 or ' FAIL ' not in fail_satiri):
             raise RuntimeError(
-                '%s: beklenen 16/17 FAIL: rc=%d · fail=%d · %s'
-                % (vaka['id'], rc1, len(fails), ozet1 or cikti1[-400:]))
-        print('  %-9s %-8s 16/17 FAIL · %s'
-              % (vaka['id'], vaka['kenar'], fail_satiri))
+                '%s: beklenen %d/%d FAIL: rc=%d · fail=%d · %s'
+                % (vaka['id'], BEKLENEN - beklenen_fail, BEKLENEN, rc1,
+                   len(fails), ozet1 or cikti1[-400:]))
+        print('  %-9s %-8s %d/%d FAIL · %s'
+              % (vaka['id'], vaka['kenar'], BEKLENEN - beklenen_fail,
+                 BEKLENEN, fail_satiri))
 
     sonra = agac_durumu()
     if sonra != once:
         raise RuntimeError('ana agac kirletildi:\n%s' % sonra)
-    print('KENAR MUTASYON: PASS — %d/%d kenar · taban 17/17 · '
-          'her mutasyon 16/17 FAIL · ana agac temiz'
-          % (len(VAKALAR), len(VAKALAR)))
+    print('KENAR MUTASYON: PASS — %d/%d kenar · taban %d/%d · '
+          'her mutasyon hedef vakayi FAIL eder · ana agac temiz'
+          % (len(VAKALAR), len(VAKALAR), BEKLENEN, BEKLENEN))
     return 0
 
 

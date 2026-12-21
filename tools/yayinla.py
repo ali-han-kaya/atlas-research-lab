@@ -22,6 +22,8 @@ import re
 import shutil
 import sys
 
+from sir_desenleri import ANAHTAR, SIR_KALIPLARI
+
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # --- DAHIL LISTESI (tek kaynak; yeni yol buraya yazilmadan yayimlanmaz) ------
@@ -111,17 +113,7 @@ KORUNAN = {'SECURITY.md', 'README.md', 'LICENSE', 'Makefile', '.gitignore', 'doc
            'docs/assets/demo-red.gif'}
 KORUNAN_KOKLER = ('.github', 'tools')
 
-SIR_KALIPLARI = [
-    ('postgres-dsn', re.compile(r'postgres(?:ql)?://[^\s:/]+:[^\s@]+@')),
-    ('neon', re.compile(r'npg_[A-Za-z0-9]{8,}')),
-    ('openai', re.compile(r'sk-(?:proj-)?[A-Za-z0-9]{24,}')),
-    ('github', re.compile(r'ghp_[A-Za-z0-9]{30,}')),
-    ('aws', re.compile(r'AKIA[0-9A-Z]{16}')),
-    ('slack', re.compile(r'xox[bap]-[A-Za-z0-9-]{10,}')),
-    ('google', re.compile(r'AIza[0-9A-Za-z_-]{35}')),
-]
 FIKSTUR_ONEK = ('AKIAXXX', 'AKIA1234567890')
-ANAHTAR = re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{64,}')
 
 # Belgelenmis sahte/teslim fiksturleri: dosya + TAM satir SHA-256'si.
 # Defter TARANAN agactan degil, bu depodan okunur; boylece kaynak agac

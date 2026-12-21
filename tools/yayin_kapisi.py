@@ -54,6 +54,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from sir_desenleri import ANAHTAR, SIR_KALIPLARI
+
 KOK = Path(__file__).resolve().parents[1]
 MANIFEST = "tools/yayin_manifest.json"
 SEMA = "ATLAS-YAYIN/v1"
@@ -70,20 +72,7 @@ OZEL_YOL = [
     re.compile(r"[A-Za-z]:[\\/]" + "Users" + r"[\\/]", re.IGNORECASE),
 ]
 
-# Yalniz yuksek guvenilirlikli token/sir desenleri. Ornek cumlelerde gecen
-# `sk-...` gibi kisa yer tutucular eslesmez; gercek uzunluk aranir.
-SIR_DESENLERI = [
-    ("postgres-dsn", re.compile(r"postgres(?:ql)?://[^\s:/]+:[^\s@]+@")),
-    ("neon", re.compile(r"npg_[A-Za-z0-9]{8,}")),
-    ("openai", re.compile(r"sk-(?:proj-)?[A-Za-z0-9]{24,}")),
-    ("github", re.compile(r"ghp_[A-Za-z0-9]{30,}")),
-    ("aws", re.compile(r"AKIA[0-9A-Z]{16}")),
-    ("slack", re.compile(r"xox[bap]-[A-Za-z0-9-]{10,}")),
-    ("google", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
-]
-OZEL_ANAHTAR = re.compile(
-    r"-----BEGIN [A-Z ]*PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{64,}"
-)
+# Tek kaynak: tools/sir_desenleri.py.
 
 # Makale iskeletinin guclu, yanlis-pozitifi dusuk izleri. `\section{` gibi
 # genel komutlar bilerek yoktur: sablon belgeleri onu mesru kullanabilir.
@@ -212,7 +201,7 @@ def _icerik_bulgular(rel, metin, sir_fikstur):
                 break
         if fikstur:
             continue
-        for ad, desen in SIR_DESENLERI:
+        for ad, desen in SIR_KALIPLARI:
             if desen.search(satir):
                 bulgular.append(_bulgu("YAYIN-03", rel, no,
                                        "sir/token deseni: %s" % ad))
@@ -221,7 +210,7 @@ def _icerik_bulgular(rel, metin, sir_fikstur):
         if ad in metin:
             bulgular.append(_bulgu("YAYIN-06", rel, 1,
                                    "makale iskeleti: %s" % ad.replace("\\", "")))
-    for eslesme in OZEL_ANAHTAR.finditer(metin):
+    for eslesme in ANAHTAR.finditer(metin):
         no = metin[:eslesme.start()].count("\n") + 1
         satirlar = metin.splitlines()
         satir = satirlar[no - 1] if no - 1 < len(satirlar) else ""
